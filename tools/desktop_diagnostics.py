@@ -56,7 +56,7 @@ class DebugRun:
                 if event_path.is_file():
                     self._state = state
                     self.record("debug_run_resumed_after_restart")
-        except (OSError, ValueError, TypeError):
+        except (OSError, ValueError, TypeError, AttributeError):
             self._state = None
 
     @property
@@ -138,7 +138,7 @@ class DebugRun:
                     "unrelated environment variables",
                 ],
             }
-            target = self.logs_dir / "LeagueHelper-Debug-%s.zip" % state["run_id"]
+            target = self.logs_dir / ("LeagueHelper-Debug-%s.zip" % state["run_id"])
             event_path = self.logs_dir / state["event_log"]
             with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
                 if event_path.is_file():
