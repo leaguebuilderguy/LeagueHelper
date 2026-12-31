@@ -122,28 +122,39 @@ class OverlayNativeStyleTests(unittest.TestCase):
 
     def test_ui_actions_are_queued_until_the_native_window_exists(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
-        app._ui_thread_id = 0
+        app._ui_thread_id = threading.get_ident()
         app._window_lock = threading.RLock()
         app._pending_ui_actions = []
         app.window = types.SimpleNamespace(native=None)
         app.supervisor = types.SimpleNamespace(logger=mock.Mock())
         calls = []
+        native = types.SimpleNamespace(
+            IsHandleCreated=True, IsDisposed=False, BeginInvoke=mock.Mock()
+        )
+        system = types.ModuleType("System")
+        system.Action = lambda callback: callback
 
         self.assertTrue(app._dispatch_ui(lambda value: calls.append(value), "queued"))
         self.assertEqual(calls, [])
         self.assertEqual(len(app._pending_ui_actions), 1)
 
-        app._on_webview_started()
-        self.assertEqual(calls, ["queued"])
+        app.window.native = native
+        with mock.patch.dict(sys.modules, {"System": system}):
+            self.assertTrue(app._flush_pending_ui_actions())
+
+        native.BeginInvoke.assert_called_once()
         self.assertEqual(app._pending_ui_actions, [])
-        self.assertEqual(app._ui_thread_id, threading.get_ident())
+        native.BeginInvoke.call_args.args[0]()
+        self.assertEqual(calls, ["queued"])
 
     def test_ui_actions_from_tray_thread_use_winforms_begin_invoke(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
         app._ui_thread_id = -1
         app._window_lock = threading.RLock()
         app._pending_ui_actions = []
-        native = types.SimpleNamespace(BeginInvoke=mock.Mock())
+        native = types.SimpleNamespace(
+            IsHandleCreated=True, IsDisposed=False, BeginInvoke=mock.Mock()
+        )
         app.window = types.SimpleNamespace(native=native)
         app.supervisor = types.SimpleNamespace(logger=mock.Mock())
         calls = []
