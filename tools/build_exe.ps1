@@ -63,13 +63,26 @@ $arguments = @(
     '--collect-all', 'PIL'
 )
 $addData = @(
-    'ui;ui', 'knowledge;knowledge', 'agent;agent', 'tools;tools',
-    'AutoCoach.ps1;.', 'Get-DraftData.ps1;.', 'Get-LiveGame.ps1;.',
-    'Get-MyProfile.ps1;.', 'common.ps1;.', 'VERSION;.',
-    'build_intent.txt;.', 'coach_modes.json;.', 'coach_modes.txt;.',
-    'coach_model.txt;.', 'Start-Ui.cmd;.', 'Start-AutoCoach.cmd;.',
-    'Start-LeagueHelper.cmd;.', 'README.md;.', 'LICENSE;.',
-    'LEAGUEHELPER-ADVANCED-QUICKSTART.md;.'
+    ((Join-Path $repoRoot 'ui') + ';ui'),
+    ((Join-Path $repoRoot 'knowledge') + ';knowledge'),
+    ((Join-Path $repoRoot 'agent') + ';agent'),
+    ((Join-Path $repoRoot 'tools') + ';tools'),
+    ((Join-Path $repoRoot 'AutoCoach.ps1') + ';.'),
+    ((Join-Path $repoRoot 'Get-DraftData.ps1') + ';.'),
+    ((Join-Path $repoRoot 'Get-LiveGame.ps1') + ';.'),
+    ((Join-Path $repoRoot 'Get-MyProfile.ps1') + ';.'),
+    ((Join-Path $repoRoot 'common.ps1') + ';.'),
+    ((Join-Path $repoRoot 'VERSION') + ';.'),
+    ((Join-Path $repoRoot 'build_intent.txt') + ';.'),
+    ((Join-Path $repoRoot 'coach_modes.json') + ';.'),
+    ((Join-Path $repoRoot 'coach_modes.txt') + ';.'),
+    ((Join-Path $repoRoot 'coach_model.txt') + ';.'),
+    ((Join-Path $repoRoot 'Start-Ui.cmd') + ';.'),
+    ((Join-Path $repoRoot 'Start-AutoCoach.cmd') + ';.'),
+    ((Join-Path $repoRoot 'Start-LeagueHelper.cmd') + ';.'),
+    ((Join-Path $repoRoot 'README.md') + ';.'),
+    ((Join-Path $repoRoot 'LICENSE') + ';.'),
+    ((Join-Path $repoRoot 'LEAGUEHELPER-ADVANCED-QUICKSTART.md') + ';.')
 )
 foreach ($entry in $addData) { $arguments += @('--add-data', $entry) }
 $arguments += $desktopEntry
@@ -90,8 +103,8 @@ foreach ($worker in $workerBuilds) {
         '--distpath', $workerRoot,
         '--workpath', (Join-Path $buildRoot $worker.Name),
         '--specpath', (Join-Path $buildRoot 'spec'),
-        '--add-data', 'ui;ui',
-        '--add-data', 'knowledge;knowledge',
+        '--add-data', ((Join-Path $repoRoot 'ui') + ';ui'),
+        '--add-data', ((Join-Path $repoRoot 'knowledge') + ';knowledge'),
         $worker.Entry
     )
     & $pyinstaller @workerArgs
