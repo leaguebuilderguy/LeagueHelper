@@ -14,6 +14,7 @@ class DebugRunTests(unittest.TestCase):
             logs = root / "logs"
             logs.mkdir()
             (logs / "desktop.log").write_text("desktop diagnostic output", encoding="utf-8")
+            (logs / "update.log").write_text("installer handoff output", encoding="utf-8")
             (root / "gemini_api_key.dpapi").write_text("secret", encoding="utf-8")
             (root / "timeline.db").write_text("private history", encoding="utf-8")
 
@@ -29,6 +30,7 @@ class DebugRunTests(unittest.TestCase):
                 names = set(archive.namelist())
                 self.assertIn("manifest.json", names)
                 self.assertIn("logs/desktop.log", names)
+                self.assertIn("logs/update.log", names)
                 event_name = next(name for name in names if name.startswith("debug-run-"))
                 events = [json.loads(line) for line in archive.read(event_name).decode().splitlines()]
                 self.assertTrue(any(event["event"] == "verification_result" for event in events))
