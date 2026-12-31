@@ -169,6 +169,17 @@ class OverlayNativeStyleTests(unittest.TestCase):
         native.BeginInvoke.call_args.args[0]()
         self.assertEqual(calls, ["ran"])
 
+    def test_quit_closes_native_form_without_waiting_for_overlay_shown_event(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        native = mock.Mock()
+        app.window = types.SimpleNamespace(native=native, destroy=mock.Mock())
+        app.supervisor = types.SimpleNamespace(logger=mock.Mock())
+
+        app._destroy_overlay_window()
+
+        native.Close.assert_called_once_with()
+        app.window.destroy.assert_not_called()
+
     def test_bundled_download_mark_cleanup_is_windows_only_and_scoped(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
