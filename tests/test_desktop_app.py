@@ -305,6 +305,15 @@ class AutomaticUpdateTests(unittest.TestCase):
         self.assertIn('pystray.MenuItem("Record Test Result"', source)
         self.assertIn('pystray.MenuItem("Export Debug Bundle"', source)
 
+    def test_installer_handoff_waits_for_the_game_process_to_exit(self):
+        helper = (Path(__file__).resolve().parents[1] / "tools" / "apply_installer_update.ps1").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Get-Process -Name 'League of Legends'", helper)
+        self.assertIn("Start-Sleep -Seconds 15", helper)
+        self.assertLess(helper.index("Get-Process -Name 'League of Legends'"),
+                        helper.index("$installer = Start-Process"))
+
 
 if __name__ == "__main__":
     unittest.main()
