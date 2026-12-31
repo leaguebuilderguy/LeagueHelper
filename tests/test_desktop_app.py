@@ -80,6 +80,28 @@ class DesktopPathTests(unittest.TestCase):
             )
 
 
+class OverlayLayoutTests(unittest.TestCase):
+    def test_default_overlay_geometry_is_top_right(self):
+        with tempfile.TemporaryDirectory() as temp:
+            bounds = desktop_app.load_overlay_geometry(temp, screen_width=1600)
+        self.assertEqual(bounds, {"x": 1076, "y": 32, "width": 500, "height": 310})
+
+    def test_overlay_geometry_round_trips_and_clamps_size(self):
+        with tempfile.TemporaryDirectory() as temp:
+            desktop_app.save_overlay_geometry(temp, {
+                "x": 145, "y": 70, "width": 5000, "height": 20
+            })
+            bounds = desktop_app.load_overlay_geometry(temp)
+        self.assertEqual(bounds, {"x": 145, "y": 70, "width": 1400, "height": 180})
+
+    def test_invalid_overlay_geometry_uses_safe_default(self):
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "overlay_layout.json").write_text("{broken", encoding="utf-8")
+            bounds = desktop_app.load_overlay_geometry(temp, screen_width=1280)
+        self.assertEqual(bounds["x"], 756)
+        self.assertEqual(bounds["width"], desktop_app.OVERLAY_WIDTH)
+
+
 class HealthAndLifecycleTests(unittest.TestCase):
     def test_health_probe_accepts_degraded_but_valid_leaguehelper_response(self):
         class Response:
