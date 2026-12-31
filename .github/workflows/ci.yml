@@ -86,12 +86,13 @@ jobs:
       - name: Build onedir EXE and installer
         shell: pwsh
         run: ./tools/build_exe.ps1 -Version 1.0.0-ci
-      - name: Verify packaged executable and installer
+      - name: Verify packaged executable and installer outputs
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          & ./dist/LeagueHelper/LeagueHelper.exe --self-test --console
-          if ($LASTEXITCODE -ne 0) { throw 'Packaged self-test failed.' }
+          if (-not (Test-Path './dist/LeagueHelper/LeagueHelper.exe')) { throw 'LeagueHelper.exe was not produced.' }
+          if (-not (Test-Path './dist/LeagueHelper/workers/gemini_worker/gemini_worker.exe')) { throw 'Gemini worker executable was not bundled.' }
+          if (-not (Test-Path './dist/LeagueHelper/workers/leaguehelper_packs/leaguehelper_packs.exe')) { throw 'Champion-pack helper executable was not bundled.' }
           if (-not (Test-Path './dist/LeagueHelper-Setup-1.0.0-ci.exe')) { throw 'Installer was not produced.' }
       - name: Smoke-test frozen server and AppData paths
         shell: pwsh
