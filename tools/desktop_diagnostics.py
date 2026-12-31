@@ -109,13 +109,6 @@ class DebugRun:
                 raise RuntimeError("No debugging run is active.")
             self.record("debug_bundle_exported")
             state = dict(self._state)
-            self._state = None
-            try:
-                self.state_path.unlink(missing_ok=True)
-            except OSError:
-                self._state = state
-                raise
-
             ended_at = utc_now()
             manifest = {
                 "product": "LeagueHelper",
@@ -144,11 +137,14 @@ class DebugRun:
                 if event_path.is_file():
                     archive.write(event_path, state["event_log"])
                     manifest["included_files"].append(state["event_log"])
-                for candidate in sorted(self.logs_dir.glob("desktop.log*")):
-                    if candidate.is_file():
-                        archive.write(candidate, "logs/" + candidate.name)
-                        manifest["included_files"].append("logs/" + candidate.name)
+                for pattern in ("desktop.log*", "update.log*"):
+                    for candidate in sorted(self.logs_dir.glob(pattern)):
+                        if candidate.is_file():
+                            archive.write(candidate, "logs/" + candidate.name)
+                            manifest["included_files"].append("logs/" + candidate.name)
                 archive.writestr("manifest.json", json.dumps(manifest, indent=2))
+            self._state = None
+            self.state_path.unlink(missing_ok=True)
             if self.logger:
                 self.logger.info("Debugging bundle exported to %s", target)
             return target
