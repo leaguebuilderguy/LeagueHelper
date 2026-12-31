@@ -931,7 +931,7 @@ function installCardDragging(){
       var width = clamp(resize.width + event.clientX - resize.x, 320, 1400);
       var height = clamp(resize.height + event.clientY - resize.y, 180, 1000);
       try {
-        if (window.pywebview && window.pywebview.api) window.pywebview.api.resize_overlay(width, height);
+        if (window.pywebview && window.pywebview.api) window.pywebview.api.resize_overlay({width: width, height: height});
       } catch (e) {}
     });
     function finishResize(event) {
