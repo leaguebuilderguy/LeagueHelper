@@ -272,7 +272,12 @@ Normal initially; potentially HEAVY depending on complexity and research require
 Improve Gemini/OpenCode provider reliability and selection.
 
 Classification:
-Normal initially; potentially HEAVY if core orchestration changes are required.
+Normal initially; classify as HEAVY if provider transport, fallback or core orchestration changes are required.
+
+Known limitations to investigate:
+- The architecture review records that the OpenCode path passes the prompt on the command line with a 28,000-character cap. Static knowledge files alone measure about 27,600 characters for jungle and 30,400 for mid before live game data, so these prompts are expected to exceed the limit. This is a code/size-based risk, not a claim that a live request has been reproduced.
+- Provider selection is configuration-based: OpenCode is selected only when no Gemini key is saved. A failed Gemini request does not automatically fall back to OpenCode.
+- Validate the current code path and actual CLI behavior before designing a fix. Preserve provider-independent prompt and output contracts.
 
 [BACKLOG]
 Improve champion-specific tactical reasoning.
@@ -298,6 +303,9 @@ PR #11 implemented adjustable overlay opacity, optional hide-when-idle, selectab
 Further card spacing and visual refinement (defer to dedicated design review).
 
 [BACKLOG]
+Automatic update checks for installed desktop builds (startup/idle or another user-approved schedule). The current installed updater is manual from the system tray; automatic checks are not implemented. Preserve explicit user approval before installing an update.
+
+[BACKLOG]
 Additional dashboard customization.
 
 [BACKLOG]
@@ -312,6 +320,11 @@ Optional appearance and presentation improvements.
 These features should not become dependencies of the coaching engine.
 
 The optional objective replica can be disabled or ignored without affecting the core product.
+
+## Release-readiness gates
+
+[BACKLOG]
+Review the current Riot third-party application policy and the licensing/provenance of any third-party champion-pack content before wider distribution. The README explicitly marks this review as pending; do not treat the current technical compliance design as a completed policy review.
 
 ---
 
