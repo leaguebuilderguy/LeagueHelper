@@ -110,7 +110,7 @@ jobs:
           Set-Content -LiteralPath $dll -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
           $webviewLib = Join-Path $appDir '_internal/webview/lib'
           if (Test-Path -LiteralPath $webviewLib) {
-            Get-ChildItem -LiteralPath $webviewLib -Filter '*.dll' -File | ForEach-Object {
+            Get-ChildItem -LiteralPath $webviewLib -Filter '*.dll' -File -Recurse | ForEach-Object {
               Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
             }
           }
@@ -124,7 +124,7 @@ jobs:
           }
           if (Test-Path -LiteralPath $webviewLib) {
             $remaining = @()
-            Get-ChildItem -LiteralPath $webviewLib -Filter '*.dll' -File | ForEach-Object {
+            Get-ChildItem -LiteralPath $webviewLib -Filter '*.dll' -File -Recurse | ForEach-Object {
               if (Get-Item -LiteralPath $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
                 $remaining += $_.FullName
               }
