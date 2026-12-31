@@ -80,6 +80,34 @@ class DesktopPathTests(unittest.TestCase):
             )
 
 
+class OverlayNativeStyleTests(unittest.TestCase):
+    def test_overlay_is_tool_window_not_taskbar_app_window(self):
+        app_window = 0x00040000
+        tool_window = 0x00000080
+        layered = 0x00080000
+        transparent = 0x00000020
+        no_activate = 0x08000000
+        original = app_window | transparent | no_activate | 0x100
+        normal = desktop_app.overlay_extended_style(original, interactive=False)
+        self.assertFalse(normal & app_window)
+        self.assertTrue(normal & tool_window)
+        self.assertTrue(normal & layered)
+        self.assertTrue(normal & transparent)
+        self.assertTrue(normal & no_activate)
+        editing = desktop_app.overlay_extended_style(original, interactive=True)
+        self.assertFalse(editing & app_window)
+        self.assertTrue(editing & tool_window)
+        self.assertFalse(editing & transparent)
+        self.assertFalse(editing & no_activate)
+
+    def test_tray_uses_its_own_message_loop_thread(self):
+        source = (Path(__file__).resolve().parents[1] / "tools" / "desktop_app.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('target=self.icon.run, name="LeagueHelperTray"', source)
+        self.assertNotIn("self.icon.run_detached()", source)
+
+
 class OverlayLayoutTests(unittest.TestCase):
     def test_default_overlay_geometry_is_top_right(self):
         with tempfile.TemporaryDirectory() as temp:
