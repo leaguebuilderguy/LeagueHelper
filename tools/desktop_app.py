@@ -730,11 +730,11 @@ class DesktopApplication:
 
     def _dispatch_ui(self, callback, *args):
         """Run native WebView operations on pywebview's owning WinForms UI thread."""
-        native = getattr(self.window, "native", None) if self.window is not None else None
-        if not self._native_window_ready(native):
-            with self._window_lock:
+        with self._window_lock:
+            native = getattr(self.window, "native", None) if self.window is not None else None
+            if not self._native_window_ready(native):
                 self._pending_ui_actions.append((callback, args))
-            return True
+                return True
 
         try:
             self._schedule_ui_callback(native, callback, args)
@@ -747,10 +747,10 @@ class DesktopApplication:
 
     def _flush_pending_ui_actions(self):
         """Schedule requests queued before pywebview created its native WinForms handle."""
-        native = getattr(self.window, "native", None) if self.window is not None else None
-        if not self._native_window_ready(native):
-            return False
         with self._window_lock:
+            native = getattr(self.window, "native", None) if self.window is not None else None
+            if not self._native_window_ready(native):
+                return False
             pending = self._pending_ui_actions
             self._pending_ui_actions = []
         for callback, args in pending:
@@ -1423,12 +1423,10 @@ def _self_test():
         # Python.NET bootstrap and bundled WebView2 interop assemblies.
         import webview.platforms.edgechromium  # noqa: F401
 
-    # Exercise pystray's real callback-arity validation during the Windows build.
-    for check_id, label in desktop_diagnostics.VERIFICATION_CHECKS:
-        pystray.MenuItem(
-            label,
-            verification_menu_action(lambda *_: None, check_id, label)
-        )
+    # Construct the complete tray menu and let pystray validate every action.
+    probe = DesktopApplication.__new__(DesktopApplication)
+    probe.supervisor = type("SelfTestSupervisor", (), {"resources": root})()
+    probe._make_tray()
 
     ok = bool(root.is_dir() and data_dir.is_dir())
     print("LeagueHelper packaged self-test: %s" % ("passed" if ok else "failed"))
