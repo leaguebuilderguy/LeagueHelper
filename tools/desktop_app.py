@@ -629,6 +629,7 @@ class DesktopApplication:
         self._tray_thread = None
         self._window_lock = threading.RLock()
         self._overlay_edit_mode = False
+        self._geometry_save_timer = None
 
     def _toggle_overlay(self, *_):
         with self._window_lock:
@@ -730,6 +731,13 @@ class DesktopApplication:
         threading.Timer(0.45, self._apply_overlay_clickthrough).start()
         self.supervisor.logger.info("Overlay layout edit mode %s",
                                     "enabled" if self._overlay_edit_mode else "disabled")
+
+    def _schedule_save_overlay_geometry(self, *_):
+        if self._geometry_save_timer is not None:
+            self._geometry_save_timer.cancel()
+        self._geometry_save_timer = threading.Timer(0.35, self._save_overlay_geometry)
+        self._geometry_save_timer.daemon = True
+        self._geometry_save_timer.start()
 
     def _save_overlay_geometry(self, *_):
         if os.name != "nt":
@@ -859,8 +867,8 @@ class DesktopApplication:
                     self.window.events.shown += self._apply_overlay_clickthrough
                     self.window.events.loaded += self._apply_overlay_clickthrough
                     self.window.events.closing += self._on_overlay_closing
-                    self.window.events.moved += self._save_overlay_geometry
-                    self.window.events.resized += self._save_overlay_geometry
+                    self.window.events.moved += self._schedule_save_overlay_geometry
+                    self.window.events.resized += self._schedule_save_overlay_geometry
                 except Exception:
                     self.supervisor.logger.debug("Some WebView2 window events are unavailable")
                 self.supervisor.logger.info("WebView2 overlay initialized (initially hidden)")
