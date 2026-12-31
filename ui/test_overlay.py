@@ -134,6 +134,11 @@ class IndexControlsTest(unittest.TestCase):
         self.assertIn('href="/overlay"', self.html)
         self.assertIn('id="overlayBtn"', self.html)
 
+    def test_overlay_settings_explain_preview_and_desktop_shortcuts(self):
+        self.assertIn('open overlay preview', self.html)
+        self.assertIn('Ctrl+Shift+F10', self.html)
+        self.assertIn('Ctrl+Shift+F11', self.html)
+
     def test_voice_controls(self):
         for marker in ('id="voiceBtn"', 'id="voiceState"', 'speechSynthesis',
                        'SpeechSynthesisUtterance', 'TTS_MIN_INTERVAL_MS'):
