@@ -139,6 +139,12 @@ class IndexControlsTest(unittest.TestCase):
         self.assertIn('Ctrl+Shift+F10', self.html)
         self.assertIn('Ctrl+Shift+F11', self.html)
 
+    def test_installer_managed_update_state_points_to_system_tray(self):
+        self.assertIn("'managed_install'", self.html)
+        self.assertIn('Use tray menu', self.html)
+        self.assertIn('system-tray menu to check for updates', self.html)
+        self.assertIn('autoCheckRow.hidden = managed', self.html)
+
     def test_voice_controls(self):
         for marker in ('id="voiceBtn"', 'id="voiceState"', 'speechSynthesis',
                        'SpeechSynthesisUtterance', 'TTS_MIN_INTERVAL_MS'):
