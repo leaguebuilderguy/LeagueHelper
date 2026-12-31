@@ -199,7 +199,7 @@ class OverlayNativeStyleTests(unittest.TestCase):
                 unlink.side_effect = [None, None, FileNotFoundError()]
                 cleared = desktop_app.clear_bundled_download_marks(root, platform="nt")
 
-            self.assertEqual(cleared, 1)
+            self.assertEqual(cleared, 2)
             self.assertEqual(
                 [call.args[0] for call in unlink.call_args_list],
                 [str(pythonnet_dll) + ":Zone.Identifier",
