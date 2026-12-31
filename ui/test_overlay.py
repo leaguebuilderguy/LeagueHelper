@@ -102,6 +102,21 @@ class OverlayMarkupTest(unittest.TestCase):
         self.assertIn('<h2', self.lower)
         self.assertIn('aria-label', self.lower)
 
+    def test_overlay_editor_exposes_recovery_and_customization_controls(self):
+        for needle in (
+            'pywebview-drag-region',
+            'MOVE OVERLAY',
+            'overlayOpacity',
+            'overlayPreset',
+            'overlayHideIdle',
+            'overlayEditorDone',
+            'card-resize-handle',
+            'hide-no-game',
+            'leaguehelper.overlay.preferences.v1',
+            'scale(',
+        ):
+            self.assertIn(needle, self.html, 'overlay editor must include %s' % needle)
+
     def test_server_routes_overlay(self):
         with open(SERVER, 'r', encoding='utf-8') as f:
             src = f.read()
