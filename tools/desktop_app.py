@@ -706,6 +706,7 @@ class DesktopApplication:
             pystray.MenuItem("Check for Updates", self._check_for_updates),
             pystray.MenuItem("Toggle Borderless Overlay", self._toggle_overlay),
             pystray.MenuItem("Edit Overlay Layout", self._toggle_overlay_edit_mode),
+            pystray.MenuItem("Reset Overlay Layout", self._reset_overlay_layout),
             pystray.MenuItem("Restart AutoCoach", lambda icon, item: self._restart_from_tray()),
             pystray.MenuItem("Open Logs Folder", lambda icon, item: self.supervisor.open_logs()),
             pystray.MenuItem("Quit", self._on_quit)
@@ -738,6 +739,21 @@ class DesktopApplication:
         self._geometry_save_timer = threading.Timer(0.35, self._save_overlay_geometry)
         self._geometry_save_timer.daemon = True
         self._geometry_save_timer.start()
+
+    def _reset_overlay_layout(self, *_):
+        """Restore the overlay's default top-right window and card positions."""
+        if self.window is None:
+            return
+        try:
+            screen_width = ctypes.windll.user32.GetSystemMetrics(0)
+            x = max(0, screen_width - OVERLAY_WIDTH - 24)
+            self.window.move(x, 32)
+            self.window.resize(OVERLAY_WIDTH, OVERLAY_HEIGHT)
+            self.window.evaluate_js("window.__leagueHelperResetLayout()")
+            self._schedule_save_overlay_geometry()
+            self.supervisor.logger.info("Overlay layout reset to defaults")
+        except Exception:
+            self.supervisor.logger.exception("Could not reset overlay layout")
 
     def _save_overlay_geometry(self, *_):
         if os.name != "nt":
