@@ -888,7 +888,10 @@ class DesktopApplication:
                 except Exception:
                     self.supervisor.logger.debug("Some WebView2 window events are unavailable")
                 self.supervisor.logger.info("WebView2 overlay initialized (initially hidden)")
-                webview.start(gui="edgechromium", debug=self.console)
+                webview.start(
+                    gui="edgechromium", debug=self.console, private_mode=False,
+                    storage_path=str(self.supervisor.data_dir / "webview")
+                )
             except ImportError:
                 self.supervisor.logger.exception(
                     "pywebview is not installed; desktop tray/dashboard remain available, overlay is disabled"
