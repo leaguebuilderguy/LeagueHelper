@@ -371,7 +371,21 @@ var bgParam = String(qp('bg') || 'dark').toLowerCase();
 var bgMode = BG_MODES.indexOf(bgParam) >= 0 ? bgParam : 'dark';
 var chromaParam = String(qp('chroma') || '');
 var chromaHex = /^[0-9a-fA-F]{6}$/.test(chromaParam) ? chromaParam : '00B140';
-var presetName = parsePreset(qp('preset'));
+var OVERLAY_PREFS_KEY = 'leaguehelper.overlay.preferences.v1';
+function readOverlayPrefs(){
+  try {
+    var raw = localStorage.getItem(OVERLAY_PREFS_KEY);
+    var value = raw ? JSON.parse(raw) : {};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) value = {};
+    return {
+      opacity: clamp(num(value.opacity) == null ? 100 : num(value.opacity), 35, 100),
+      preset: PRESETS.indexOf(String(value.preset || '')) >= 0 ? String(value.preset) : '',
+      hideWhenIdle: value.hideWhenIdle === true
+    };
+  } catch (e) { return { opacity: 100, preset: '', hideWhenIdle: false }; }
+}
+var overlayPrefs = readOverlayPrefs();
+var presetName = overlayPrefs.preset || parsePreset(qp('preset'));
 var presetDefaults = PRESET_DEFAULTS[presetName] || PRESET_DEFAULTS['default'];
 var scaleParam = parseScale(qp('scale'), 1);
 var clockScaleParam = parseScale(qp('clockScale'), scaleParam * presetDefaults.clock);
@@ -527,6 +541,7 @@ function renderTimers(t){
 }
 
 function tick(){
+  renderOverlayVisibility();
   var t = clockNow();
   var clockEl = document.getElementById('clock');
   if (clockEl) {
@@ -927,6 +942,60 @@ var CARD_LAYOUT_KEY = 'leaguehelper.overlay.cards.v1';
 var cardNodes = null;
 var cardPositions = {};
 
+function saveOverlayPrefs(){
+  try { localStorage.setItem(OVERLAY_PREFS_KEY, JSON.stringify(overlayPrefs)); } catch (e) {}
+}
+function applyPreset(name){
+  presetName = parsePreset(name);
+  var defaults = PRESET_DEFAULTS[presetName] || PRESET_DEFAULTS['default'];
+  clockScaleParam = scaleParam * defaults.clock;
+  actionScaleParam = scaleParam * defaults.action;
+  timerScaleParam = scaleParam * defaults.timer;
+  overlayPrefs.preset = presetName;
+  saveOverlayPrefs();
+  applyConfig();
+  var select = document.getElementById('overlayPreset');
+  if (select) select.value = presetName;
+}
+function renderOverlayVisibility(){
+  if (!document.body) return;
+  document.body.classList.toggle('hide-no-game',
+    !!overlayPrefs.hideWhenIdle && !inGame && !layoutEditMode);
+}
+function installOverlayEditorControls(){
+  var opacity = document.getElementById('overlayOpacity');
+  if (opacity) {
+    opacity.value = String(overlayPrefs.opacity);
+    opacity.addEventListener('input', function(){
+      overlayPrefs.opacity = clamp(num(opacity.value) || 100, 35, 100);
+      saveOverlayPrefs();
+      applyConfig();
+    });
+  }
+  var preset = document.getElementById('overlayPreset');
+  if (preset) {
+    preset.value = presetName;
+    preset.addEventListener('change', function(){ applyPreset(preset.value); });
+  }
+  var hideIdle = document.getElementById('overlayHideIdle');
+  if (hideIdle) {
+    hideIdle.checked = !!overlayPrefs.hideWhenIdle;
+    hideIdle.addEventListener('change', function(){
+      overlayPrefs.hideWhenIdle = !!hideIdle.checked;
+      saveOverlayPrefs();
+      renderOverlayVisibility();
+    });
+  }
+  var reset = document.getElementById('overlayEditorReset');
+  if (reset) reset.addEventListener('click', function(){ window.__leagueHelperResetLayout(); });
+  var done = document.getElementById('overlayEditorDone');
+  if (done) done.addEventListener('click', function(){
+    try {
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.end_overlay_edit_mode();
+      else setOverlayEditMode(false);
+    } catch (e) { setOverlayEditMode(false); }
+  });
+}
 function readCardPositions(){
   try {
     var raw = localStorage.getItem(CARD_LAYOUT_KEY);
@@ -941,11 +1010,11 @@ function applyCardPositions(){
   if (!cardNodes) return;
   for (var i = 0; i < cardNodes.length; i++) {
     var node = cardNodes[i];
-    var key = node.id;
-    var pos = isObj(cardPositions[key]) ? cardPositions[key] : { x: 0, y: 0 };
+    var pos = isObj(cardPositions[node.id]) ? cardPositions[node.id] : { x: 0, y: 0, scale: 1 };
     var x = clamp(num(pos.x) || 0, -900, 900);
     var y = clamp(num(pos.y) || 0, -700, 700);
-    node.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    var scale = clamp(num(pos.scale) == null ? 1 : num(pos.scale), 0.6, 1.6);
+    node.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
   }
 }
 function installCardDragging(){
@@ -996,11 +1065,41 @@ function installCardDragging(){
   for (var i = 0; i < cardNodes.length; i++) {
     (function(node){
       var drag = null;
+      var cardResizeHandle = node.querySelector('.card-resize-handle');
+      if (cardResizeHandle) {
+        var cardResize = null;
+        cardResizeHandle.addEventListener('pointerdown', function(event){
+          if (!layoutEditMode || event.button !== 0) return;
+          event.preventDefault();
+          event.stopPropagation();
+          var current = isObj(cardPositions[node.id]) ? cardPositions[node.id] : {x:0,y:0,scale:1};
+          cardResize = { pointerId:event.pointerId, startX:event.clientX, startY:event.clientY,
+                         scale:clamp(num(current.scale) == null ? 1 : num(current.scale),0.6,1.6) };
+          try { cardResizeHandle.setPointerCapture(event.pointerId); } catch (e) {}
+        });
+        cardResizeHandle.addEventListener('pointermove', function(event){
+          if (!cardResize || cardResize.pointerId !== event.pointerId) return;
+          var delta = ((event.clientX - cardResize.startX) + (event.clientY - cardResize.startY)) / 220;
+          var current = isObj(cardPositions[node.id]) ? cardPositions[node.id] : {x:0,y:0};
+          cardPositions[node.id] = {x:num(current.x)||0,y:num(current.y)||0,
+                                   scale:clamp(cardResize.scale + delta,0.6,1.6)};
+          applyCardPositions();
+        });
+        function finishCardResize(event){
+          if (!cardResize || (event && cardResize.pointerId !== event.pointerId)) return;
+          cardResize = null;
+          saveCardPositions();
+        }
+        cardResizeHandle.addEventListener('pointerup', finishCardResize);
+        cardResizeHandle.addEventListener('pointercancel', finishCardResize);
+        cardResizeHandle.addEventListener('lostpointercapture', finishCardResize);
+      }
       node.addEventListener('pointerdown', function(event){
-        if (!layoutEditMode || event.button !== 0) return;
+        if (!layoutEditMode || event.button !== 0 ||
+            (event.target && event.target.classList && event.target.classList.contains('card-resize-handle'))) return;
         event.preventDefault();
         event.stopPropagation();
-        var current = isObj(cardPositions[node.id]) ? cardPositions[node.id] : {x:0,y:0};
+        var current = isObj(cardPositions[node.id]) ? cardPositions[node.id] : {x:0,y:0,scale:1};
         drag = {
           pointerId: event.pointerId,
           startX: event.clientX,
@@ -1014,7 +1113,9 @@ function installCardDragging(){
         if (!drag || drag.pointerId !== event.pointerId) return;
         cardPositions[node.id] = {
           x: clamp(drag.x + event.clientX - drag.startX, -900, 900),
-          y: clamp(drag.y + event.clientY - drag.startY, -700, 700)
+          y: clamp(drag.y + event.clientY - drag.startY, -700, 700),
+          scale: isObj(cardPositions[node.id]) && num(cardPositions[node.id].scale) != null
+            ? clamp(num(cardPositions[node.id].scale),0.6,1.6) : 1
         };
         applyCardPositions();
       });
@@ -1034,6 +1135,7 @@ function setOverlayEditMode(enabled){
   if (document.body) document.body.classList.toggle('layout-edit', layoutEditMode);
   if (!cardNodes) installCardDragging();
   applyCardPositions();
+  renderOverlayVisibility();
 }
 window.__leagueHelperSetEditMode = setOverlayEditMode;
 window.__leagueHelperResetLayout = function(){
@@ -1045,7 +1147,9 @@ window.__leagueHelperResetLayout = function(){
 function applyConfig(){
   var body = document.body;
   if (!body) return;
-  body.className = 'bg-' + bgMode + ' preset-' + presetName + (privacyStrict ? ' privacy-strict' : '');
+  body.className = 'bg-' + bgMode + ' preset-' + presetName +
+    (privacyStrict ? ' privacy-strict' : '') + (layoutEditMode ? ' layout-edit' : '');
+  body.style.opacity = String(clamp(overlayPrefs.opacity, 35, 100) / 100);
   try {
     body.style.setProperty('--scale', String(scaleParam));
     body.style.setProperty('--clock-scale', String(clockScaleParam));
@@ -1058,6 +1162,9 @@ function applyConfig(){
 function init(){
   applyConfig();
   installCardDragging();
+  installOverlayEditorControls();
+  applyConfig();
+  renderOverlayVisibility();
   tick();
   scheduleLoop(pollGameGuarded, pollParam);
   scheduleLoop(pollCoachGuarded, pollParam);
@@ -1093,6 +1200,7 @@ var testApi = {
   config: {
     bg: bgMode, chroma: chromaHex, scale: scaleParam, poll: pollParam,
     preset: presetName, privacy: privacyStrict ? 'strict' : 'normal',
+    opacity: overlayPrefs.opacity, hideWhenIdle: overlayPrefs.hideWhenIdle,
     clockScale: clockScaleParam, actionScale: actionScaleParam, timerScale: timerScaleParam
   }
 };
