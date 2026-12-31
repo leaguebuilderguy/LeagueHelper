@@ -721,6 +721,7 @@ class DesktopApplication:
         self._window_lock = threading.RLock()
         self._ui_thread_id = 0
         self._pending_ui_actions = []
+        self._ui_ready_thread = None
         self._overlay_edit_mode = False
         self._geometry_save_timer = None
         self.debug_run = desktop_diagnostics.DebugRun(supervisor.data_dir, logger=supervisor.logger)
@@ -739,20 +740,31 @@ class DesktopApplication:
         if debug_run is not None:
             debug_run.record(event, **details)
 
-    def _dispatch_ui(self, callback, *args):
-        """Run native WebView operations on pywebview's WinForms UI thread."""
-        if self._ui_thread_id and threading.get_ident() == self._ui_thread_id:
-            return callback(*args)
-
-        native = getattr(self.window, "native", None) if self.window is not None else None
+    def _native_window_ready(self, native):
         if native is None:
+            return False
+        try:
+            return bool(native.IsHandleCreated) and not bool(native.IsDisposed)
+        except AttributeError:
+            return True
+
+    def _schedule_ui_callback(self, native, callback, args):
+        from System import Action
+        native.BeginInvoke(Action(lambda callback=callback, args=args: callback(*args)))
+
+    def _dispatch_ui(self, callback, *args):
+        """Run native WebView operations on pywebview's owning WinForms UI thread."""
+        native = getattr(self.window, "native", None) if self.window is not None else None
+        if not self._native_window_ready(native):
             with self._window_lock:
                 self._pending_ui_actions.append((callback, args))
             return True
 
+        if self._ui_thread_id and threading.get_ident() == self._ui_thread_id:
+            return callback(*args)
+
         try:
-            from System import Action
-            native.BeginInvoke(Action(lambda: callback(*args)))
+            self._schedule_ui_callback(native, callback, args)
             return True
         except Exception:
             self.supervisor.logger.exception(
@@ -760,17 +772,35 @@ class DesktopApplication:
             )
             return False
 
-    def _on_webview_started(self):
-        """Mark the GUI thread and run actions queued before the native form existed."""
-        self._ui_thread_id = threading.get_ident()
+    def _flush_pending_ui_actions(self):
+        """Schedule requests queued before pywebview created its native WinForms handle."""
+        native = getattr(self.window, "native", None) if self.window is not None else None
+        if not self._native_window_ready(native):
+            return False
         with self._window_lock:
             pending = self._pending_ui_actions
             self._pending_ui_actions = []
         for callback, args in pending:
             try:
-                callback(*args)
+                self._schedule_ui_callback(native, callback, args)
             except Exception:
-                self.supervisor.logger.exception("Queued WebView2 UI action failed")
+                self.supervisor.logger.exception("Could not schedule a queued WebView2 UI action")
+        return True
+
+    def _wait_for_native_window(self):
+        """Wait briefly for pywebview to create its WinForms handle, then flush requests."""
+        deadline = time.monotonic() + 30.0
+        while time.monotonic() < deadline:
+            if self._flush_pending_ui_actions():
+                return
+            if self.window is None:
+                return
+            time.sleep(0.05)
+        if self._pending_ui_actions:
+            self.supervisor.logger.warning(
+                "WebView2 native window did not become ready; %d desktop action(s) remain queued",
+                len(self._pending_ui_actions)
+            )
 
     def _toggle_overlay(self, *_):
         return self._dispatch_ui(self._toggle_overlay_ui)
@@ -1299,8 +1329,15 @@ class DesktopApplication:
                     self.supervisor.logger.debug("Some WebView2 window events are unavailable")
                 self.supervisor.logger.info("WebView2 overlay initialized (initially hidden)")
                 self._record_debug_event("webview_overlay_initialized")
+                # pywebview creates the native WinForms handle inside start(), but all
+                # window operations must be dispatched to this main/UI thread.
+                self._ui_thread_id = threading.get_ident()
+                self._ui_ready_thread = threading.Thread(
+                    target=self._wait_for_native_window,
+                    name="LeagueHelperWebViewReady", daemon=True
+                )
+                self._ui_ready_thread.start()
                 webview.start(
-                    func=self._on_webview_started,
                     gui="edgechromium", debug=self.console, private_mode=False,
                     storage_path=str(self.supervisor.data_dir / "webview")
                 )
