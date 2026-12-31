@@ -114,9 +114,9 @@ jobs:
               Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
             }
           }
-          & $exe --self-test --console
-          if ($LASTEXITCODE -ne 0) {
-            throw "Packaged tray/.NET runtime self-test failed (exit $LASTEXITCODE)."
+          $selfTest = Start-Process -FilePath $exe -ArgumentList @('--self-test', '--console') -NoNewWindow -Wait -PassThru
+          if ($selfTest.ExitCode -ne 0) {
+            throw "Packaged tray/.NET runtime self-test failed (exit $($selfTest.ExitCode))."
           }
           $mark = Get-Item -LiteralPath $dll -Stream Zone.Identifier -ErrorAction SilentlyContinue
           if ($mark) {
