@@ -663,19 +663,7 @@ class OverlayBridge:
     def begin_overlay_drag(self):
         if not self.application._overlay_edit_mode or os.name != "nt":
             return False
-        hwnd = find_overlay_hwnd()
-        if not hwnd:
-            return False
-        user32 = ctypes.WinDLL("user32", use_last_error=True)
-        user32.ReleaseCapture.restype = ctypes.c_int
-        user32.SendMessageW.argtypes = [
-            ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t
-        ]
-        user32.SendMessageW.restype = ctypes.c_ssize_t
-        user32.ReleaseCapture()
-        user32.SendMessageW(ctypes.c_void_p(hwnd), 0x00A1, 2, 0)
-        self.application._record_debug_event("overlay_native_drag_requested")
-        return True
+        return self.application._dispatch_ui(self.application._begin_overlay_drag_ui)
 
     def resize_overlay(self, bounds):
         """Resize the native overlay window while layout edit mode is active."""
@@ -683,25 +671,14 @@ class OverlayBridge:
             return False
         if not isinstance(bounds, dict):
             return False
-        hwnd = find_overlay_hwnd()
-        if not hwnd:
+        try:
+            width = max(320, min(1400, int(bounds.get("width", OVERLAY_WIDTH))))
+            height = max(180, min(1000, int(bounds.get("height", OVERLAY_HEIGHT))))
+        except (TypeError, ValueError):
             return False
-        width = max(320, min(1400, int(bounds.get("width", OVERLAY_WIDTH))))
-        height = max(180, min(1000, int(bounds.get("height", OVERLAY_HEIGHT))))
-        user32 = ctypes.WinDLL("user32", use_last_error=True)
-        user32.SetWindowPos.argtypes = [
-            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
-            ctypes.c_int, ctypes.c_int, ctypes.c_uint32
-        ]
-        user32.SetWindowPos.restype = ctypes.c_int
-        # SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
-        changed = bool(user32.SetWindowPos(
-            ctypes.c_void_p(hwnd), None, 0, 0, width, height, 0x0002 | 0x0004 | 0x0010
-        ))
-        self.application._record_debug_event(
-            "overlay_resize_requested", width=width, height=height, success=changed
+        return self.application._dispatch_ui(
+            self.application._resize_overlay_ui, width, height
         )
-        return changed
 
 
 class DesktopApplication:
@@ -886,10 +863,16 @@ class DesktopApplication:
         self._dispatch_ui(self._destroy_overlay_window)
 
     def _destroy_overlay_window(self):
-        """Destroy the native window on its owning GUI thread."""
+        """Close the native form on its owning GUI thread, even if it was never shown."""
         if self.window is not None:
             try:
-                self.window.destroy()
+                native = getattr(self.window, "native", None)
+                if native is not None:
+                    # Window.destroy() waits for pywebview's shown event. This
+                    # overlay starts hidden, so close the owning WinForms form.
+                    native.Close()
+                else:
+                    self.window.destroy()
             except Exception:
                 self.supervisor.logger.exception("Could not destroy the WebView2 overlay window")
 
@@ -917,6 +900,44 @@ class DesktopApplication:
         )
         return pystray.Icon(APP_NAME, create_tray_image(self.supervisor.resources),
                             "LeagueHelper", menu)
+
+    def _begin_overlay_drag_ui(self):
+        if not self._overlay_edit_mode or os.name != "nt":
+            return False
+        hwnd = find_overlay_hwnd()
+        if not hwnd:
+            return False
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.ReleaseCapture.restype = ctypes.c_int
+        user32.SendMessageW.argtypes = [
+            ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t
+        ]
+        user32.SendMessageW.restype = ctypes.c_ssize_t
+        user32.ReleaseCapture()
+        user32.SendMessageW(ctypes.c_void_p(hwnd), 0x00A1, 2, 0)
+        self._record_debug_event("overlay_native_drag_requested")
+        return True
+
+    def _resize_overlay_ui(self, width, height):
+        if not self._overlay_edit_mode or os.name != "nt":
+            return False
+        hwnd = find_overlay_hwnd()
+        if not hwnd:
+            return False
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.SetWindowPos.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
+            ctypes.c_int, ctypes.c_int, ctypes.c_uint32
+        ]
+        user32.SetWindowPos.restype = ctypes.c_int
+        # SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
+        changed = bool(user32.SetWindowPos(
+            ctypes.c_void_p(hwnd), None, 0, 0, width, height, 0x0002 | 0x0004 | 0x0010
+        ))
+        self._record_debug_event(
+            "overlay_resize_requested", width=width, height=height, success=changed
+        )
+        return changed
 
     def _toggle_overlay_edit_mode(self, *_):
         """Toggle pointer editing on the WebView2 UI thread."""
