@@ -27,6 +27,7 @@ try {
     Add-Content -LiteralPath $updateLog -Value ("{0} INFO Game process is closed; applying verified installer." -f (Get-Date -Format o))
     $installer = Start-Process -FilePath $InstallerPath -ArgumentList @('/SILENT','/SUPPRESSMSGBOXES','/NORESTART','/CLOSEAPPLICATIONS') -Wait -PassThru
     if ($installer.ExitCode -ne 0) { throw "Installer exited with code $($installer.ExitCode)." }
+    Add-Content -LiteralPath $updateLog -Value ("{0} INFO Installer completed successfully." -f (Get-Date -Format o))
     if (Test-Path -LiteralPath $AppPath) {
         Start-Process -FilePath $AppPath -WorkingDirectory (Split-Path -Parent $AppPath)
     }
