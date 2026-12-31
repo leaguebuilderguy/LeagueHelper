@@ -16,7 +16,7 @@ $buildRoot = Join-Path $repoRoot 'build\desktop'
 $venv = Join-Path $repoRoot '.venv-desktop'
 $python = Join-Path $venv 'Scripts\python.exe'
 $pyinstaller = Join-Path $venv 'Scripts\pyinstaller.exe'
-$requirements = Join-Path $PSScriptRoot 'requirements-desktop.txt'
+$requirements = Join-Path $repoRoot 'packaging\requirements-desktop.txt'
 $desktopEntry = Join-Path $repoRoot 'tools\desktop_app.py'
 
 if (-not $Version) { $Version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw).Trim() }
@@ -31,7 +31,10 @@ if (-not (Test-Path -LiteralPath $python)) {
     python -m venv $venv
 }
 & $python -m pip install --upgrade pip
+if ($LASTEXITCODE -ne 0) { throw 'Could not upgrade pip in the desktop build environment.' }
 & $python -m pip install -r $requirements
+if ($LASTEXITCODE -ne 0) { throw 'Could not install desktop build requirements.' }
+if (-not (Test-Path -LiteralPath $pyinstaller)) { throw 'PyInstaller was not installed into the desktop build environment.' }
 
 if (Test-Path -LiteralPath $distRoot) { Remove-Item -LiteralPath $distRoot -Recurse -Force }
 if (Test-Path -LiteralPath $buildRoot) { Remove-Item -LiteralPath $buildRoot -Recurse -Force }
