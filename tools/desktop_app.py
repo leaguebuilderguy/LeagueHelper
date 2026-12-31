@@ -492,7 +492,7 @@ def find_overlay_hwnd(title=OVERLAY_TITLE, pid=None):
         buffer = ctypes.create_unicode_buffer(512)
         user32.GetWindowTextW(hwnd, buffer, len(buffer))
         if title.casefold() in buffer.value.casefold():
-            found.append(hwnd)
+            found.append(int(hwnd))
             return 0
         return 1
 
@@ -586,6 +586,10 @@ class DesktopApplication:
             self.supervisor.logger.exception("Failed to apply overlay click-through styles")
 
     def _on_overlay_closing(self):
+        # Closing by the user means hide; explicit tray Quit must let WebView
+        # destroy its HWND so the GUI loop can exit instead of being vetoed.
+        if self._quit_event.is_set():
+            return True
         try:
             self.window.hide()
             self._overlay_visible = False
