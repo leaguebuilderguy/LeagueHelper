@@ -547,6 +547,7 @@ def set_overlay_interactive_styles(hwnd, interactive=False):
                                     ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_uint32]
     user32.SetWindowPos.restype = ctypes.c_int
     exstyle = -20
+    ctypes.set_last_error(0)
     current = int(get_long(hwnd, exstyle))
     last_error = ctypes.get_last_error()
     if current == 0 and last_error:
@@ -585,6 +586,11 @@ class OverlayBridge:
         if not hwnd:
             return False
         user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.ReleaseCapture.restype = ctypes.c_int
+        user32.SendMessageW.argtypes = [
+            ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t
+        ]
+        user32.SendMessageW.restype = ctypes.c_ssize_t
         user32.ReleaseCapture()
         user32.SendMessageW(ctypes.c_void_p(hwnd), 0x00A1, 2, 0)
         return True
