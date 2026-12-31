@@ -122,6 +122,17 @@ jobs:
           if ($mark) {
             throw 'The packaged app did not remove the simulated Mark-of-the-Web from Python.Runtime.dll.'
           }
+          if (Test-Path -LiteralPath $webviewLib) {
+            $remaining = @()
+            Get-ChildItem -LiteralPath $webviewLib -Filter '*.dll' -File | ForEach-Object {
+              if (Get-Item -LiteralPath $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
+                $remaining += $_.FullName
+              }
+            }
+            if ($remaining.Count -gt 0) {
+              throw ('The packaged app left download marks on WebView2 interop DLLs: ' + ($remaining -join ', '))
+            }
+          }
       - name: Smoke-test frozen server and AppData paths
         shell: pwsh
         run: |
