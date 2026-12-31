@@ -107,6 +107,30 @@ class OverlayNativeStyleTests(unittest.TestCase):
         self.assertIn('target=self.icon.run, name="LeagueHelperTray"', source)
         self.assertNotIn("self.icon.run_detached()", source)
 
+    def test_exiting_edit_mode_does_not_resurface_a_hidden_overlay(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._overlay_edit_mode = True
+        app._overlay_visible = False
+        app.window = mock.Mock()
+        app.supervisor = mock.Mock()
+        with mock.patch("tools.desktop_app.threading.Timer") as timer:
+            self.assertTrue(app._set_overlay_edit_mode(False))
+        app.window.show.assert_not_called()
+        self.assertFalse(app._overlay_edit_mode)
+        timer.assert_called_once()
+
+    def test_entering_edit_mode_shows_a_hidden_overlay(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._overlay_edit_mode = False
+        app._overlay_visible = False
+        app.window = mock.Mock()
+        app.supervisor = mock.Mock()
+        with mock.patch("tools.desktop_app.threading.Timer"):
+            self.assertTrue(app._set_overlay_edit_mode(True))
+        app.window.show.assert_called_once()
+        self.assertTrue(app._overlay_visible)
+        self.assertTrue(app._overlay_edit_mode)
+
 
 class OverlayLayoutTests(unittest.TestCase):
     def test_default_overlay_geometry_is_top_right(self):
