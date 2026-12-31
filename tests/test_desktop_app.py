@@ -102,6 +102,18 @@ class OverlayLayoutTests(unittest.TestCase):
         self.assertEqual(bounds["width"], desktop_app.OVERLAY_WIDTH)
 
 
+class OverlayEditorMarkupTests(unittest.TestCase):
+    def test_overlay_editor_supports_card_dragging_and_reset(self):
+        html = (Path(__file__).resolve().parents[1] / "ui" / "overlay.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("window.__leagueHelperSetEditMode", html)
+        self.assertIn("window.__leagueHelperResetLayout", html)
+        self.assertIn("CARD_LAYOUT_KEY", html)
+        self.assertIn("begin_overlay_drag", html)
+        self.assertIn("resize_overlay", html)
+
+
 class HealthAndLifecycleTests(unittest.TestCase):
     def test_health_probe_accepts_degraded_but_valid_leaguehelper_response(self):
         class Response:
