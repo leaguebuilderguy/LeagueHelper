@@ -1157,10 +1157,10 @@ function applyConfig(){
     body.style.setProperty('--timer-scale', String(timerScaleParam));
     if (bgMode === 'chroma') body.style.setProperty('--chroma', '#' + chromaHex);
   } catch (e) {}
+  renderOverlayVisibility();
 }
 
 function init(){
-  applyConfig();
   installCardDragging();
   installOverlayEditorControls();
   applyConfig();
