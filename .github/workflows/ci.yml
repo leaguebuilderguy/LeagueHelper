@@ -108,6 +108,12 @@ jobs:
             throw 'Bundled Python.Runtime.dll was not found.'
           }
           Set-Content -LiteralPath $dll -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          $webviewLib = Join-Path $appDir '_internal/webview/lib'
+          if (Test-Path -LiteralPath $webviewLib) {
+            Get-ChildItem -LiteralPath $webviewLib -Filter '*.dll' -File | ForEach-Object {
+              Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+            }
+          }
           & $exe --self-test --console
           if ($LASTEXITCODE -ne 0) {
             throw "Packaged tray/.NET runtime self-test failed (exit $LASTEXITCODE)."
