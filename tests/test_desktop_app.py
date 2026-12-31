@@ -212,6 +212,25 @@ class OverlayNativeStyleTests(unittest.TestCase):
         native.Close.assert_called_once_with()
         app.window.destroy.assert_not_called()
 
+    def test_quit_dispatches_window_close_even_if_supervisor_shutdown_fails(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._quit_event = threading.Event()
+        app._hotkey_thread_id = 0
+        app.icon = mock.Mock()
+        app._record_debug_event = mock.Mock()
+        app._save_overlay_geometry = mock.Mock()
+        app._dispatch_ui = mock.Mock()
+        app.supervisor = types.SimpleNamespace(
+            logger=mock.Mock(),
+            shutdown=mock.Mock(side_effect=RuntimeError("shutdown failed"))
+        )
+
+        app._on_quit()
+
+        app.icon.stop.assert_called_once_with()
+        app.supervisor.logger.exception.assert_called_once()
+        app._dispatch_ui.assert_called_once_with(app._destroy_overlay_window)
+
     def test_bundled_download_mark_cleanup_is_windows_only_and_scoped(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
