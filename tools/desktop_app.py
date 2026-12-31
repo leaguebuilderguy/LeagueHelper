@@ -748,7 +748,7 @@ class DesktopApplication:
             self._overlay_edit_mode = False
             self.supervisor.logger.warning("Cannot edit overlay: WebView2 window is unavailable")
             return False
-        if not self._overlay_visible:
+        if enabled and not self._overlay_visible:
             try:
                 self.window.show()
                 self._overlay_visible = True
@@ -907,10 +907,15 @@ class DesktopApplication:
         user32.GetMessageW.argtypes = [ctypes.POINTER(MSG), ctypes.c_void_p,
                                        ctypes.c_uint, ctypes.c_uint]
         user32.GetMessageW.restype = ctypes.c_int
+        user32.PeekMessageW.argtypes = [ctypes.POINTER(MSG), ctypes.c_void_p,
+                                        ctypes.c_uint, ctypes.c_uint, ctypes.c_uint]
+        user32.PeekMessageW.restype = ctypes.c_int
         user32.PostThreadMessageW.argtypes = [ctypes.c_uint, ctypes.c_uint,
                                               ctypes.c_size_t, ctypes.c_ssize_t]
         user32.PostThreadMessageW.restype = ctypes.c_int
 
+        message = MSG()
+        user32.PeekMessageW(ctypes.byref(message), None, 0, 0, 0)  # create this thread's message queue
         modifiers = 0x0002 | 0x0004 | 0x4000  # CTRL | SHIFT | MOD_NOREPEAT
         registered = []
         try:
@@ -929,7 +934,6 @@ class DesktopApplication:
             self.supervisor.logger.info(
                 "Overlay shortcuts active: Ctrl+Shift+F10 show/hide; Ctrl+Shift+F11 edit/lock"
             )
-            message = MSG()
             while not self._quit_event.is_set():
                 result = user32.GetMessageW(ctypes.byref(message), None, 0, 0)
                 if result <= 0:
