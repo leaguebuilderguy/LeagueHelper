@@ -313,9 +313,10 @@ v1.0.4 Windows desktop startup and native interaction failures were reproduced i
 - pystray rejected a verification submenu lambda with more than two positional arguments, aborting tray construction.
 - The manually extracted onedir build could not load Python.Runtime.dll when Windows Mark-of-the-Web was present.
 - Tray/hotkey/JavaScript bridge callbacks could call WinForms window methods from non-GUI threads, making overlay and Quit actions unreliable.
+- The WinForms FormClosing handler inverted pywebview's cancellation result, vetoing explicit Quit and allowing a normal close to terminate the app.
 
 [FIX]
-Correct pystray callback arity, dispatch native WebView2 window operations to the owning WinForms UI thread, queue requests until the form is ready, and clear Zone.Identifier only from the app's known bundled .NET runtime assemblies. Add Windows packaging coverage that simulates a marked DLL and forces Python.NET to load.
+Correct pystray callback arity, dispatch native WebView2 window operations to the owning WinForms UI thread, queue requests until the form is ready, correct FormClosing cancellation semantics, and clear Zone.Identifier only from the app's known bundled .NET runtime assemblies. Add Windows packaging coverage that simulates a marked DLL and forces Python.NET to load.
 
 Status:
 Implementation and CI validation pending. Physical tray, overlay, edit-mode and Quit behavior must still be exercised on a real Windows desktop before marking the fix [DONE].
