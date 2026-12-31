@@ -641,10 +641,9 @@ class DesktopApplication:
             # Do not silently wait forever if the tray backend is unavailable:
             # the dashboard has already been opened as a recovery path.
             self.icon = self._make_tray()
-            self._tray_thread = threading.Thread(
-                target=self.icon.run, name="LeagueHelper-Tray", daemon=True
-            )
-            self._tray_thread.start()
+            # pystray's detached mode is designed for applications that run
+            # another GUI event loop (WebView2 in our case).
+            self.icon.run_detached()
 
             try:
                 import webview
