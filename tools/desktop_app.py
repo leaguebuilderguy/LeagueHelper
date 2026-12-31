@@ -530,6 +530,19 @@ def find_overlay_hwnd(title=OVERLAY_TITLE, pid=None):
     return found[0] if found else None
 
 
+def overlay_extended_style(current, interactive=False):
+    """Return extended window styles for a tray-only, editable/click-through overlay."""
+    layered, tool_window, app_window = 0x00080000, 0x00000080, 0x00040000
+    transparent, no_activate = 0x00000020, 0x08000000
+    current |= layered | tool_window
+    current &= ~app_window
+    if interactive:
+        current &= ~(transparent | no_activate)
+    else:
+        current |= transparent | no_activate
+    return current
+
+
 def set_overlay_interactive_styles(hwnd, interactive=False):
     """Switch the overlay between editable input and League click-through mode."""
     if os.name != "nt" or not hwnd:
@@ -552,12 +565,7 @@ def set_overlay_interactive_styles(hwnd, interactive=False):
     last_error = ctypes.get_last_error()
     if current == 0 and last_error:
         raise ctypes.WinError(last_error)
-    transparent, no_activate = 0x00000020, 0x08000000
-    current |= 0x00080000 | 0x00000080  # layered + tool window
-    if interactive:
-        current &= ~(transparent | no_activate)
-    else:
-        current |= transparent | no_activate
+    current = overlay_extended_style(current, interactive=interactive)
     ctypes.set_last_error(0)
     previous = int(set_long(hwnd, exstyle, current))
     last_error = ctypes.get_last_error()
@@ -578,6 +586,11 @@ class OverlayBridge:
     """pywebview bridge for native whole-window dragging while editing."""
     def __init__(self, application):
         self.application = application
+
+    def end_overlay_edit_mode(self):
+        """Exit edit mode from the overlay's own Done control."""
+        self.application._set_overlay_edit_mode(False)
+        return True
 
     def begin_overlay_drag(self):
         if not self.application._overlay_edit_mode or os.name != "nt":
@@ -717,12 +730,15 @@ class DesktopApplication:
                             "LeagueHelper", menu)
 
     def _toggle_overlay_edit_mode(self, *_):
-        """Temporarily enable pointer input, per-card dragging and window resizing."""
-        self._overlay_edit_mode = not self._overlay_edit_mode
+        """Toggle pointer editing for the overlay."""
+        self._set_overlay_edit_mode(not self._overlay_edit_mode)
+
+    def _set_overlay_edit_mode(self, enabled):
+        self._overlay_edit_mode = bool(enabled)
         if self.window is None:
             self._overlay_edit_mode = False
             self.supervisor.logger.warning("Cannot edit overlay: WebView2 window is unavailable")
-            return
+            return False
         if not self._overlay_visible:
             try:
                 self.window.show()
@@ -730,10 +746,11 @@ class DesktopApplication:
             except Exception:
                 self.supervisor.logger.exception("Could not show overlay for layout editing")
                 self._overlay_edit_mode = False
-                return
-        threading.Timer(0.45, self._apply_overlay_clickthrough).start()
+                return False
+        threading.Timer(0.25, self._apply_overlay_clickthrough).start()
         self.supervisor.logger.info("Overlay layout edit mode %s",
                                     "enabled" if self._overlay_edit_mode else "disabled")
+        return True
 
     def _schedule_save_overlay_geometry(self, *_):
         if self._geometry_save_timer is not None:
@@ -864,9 +881,13 @@ class DesktopApplication:
             # Do not silently wait forever if the tray backend is unavailable:
             # the dashboard has already been opened as a recovery path.
             self.icon = self._make_tray()
-            # pystray's detached mode is designed for applications that run
-            # another GUI event loop (WebView2 in our case).
-            self.icon.run_detached()
+            # Keep the Windows notification-area icon on its own message-loop
+            # thread. This is the documented Windows integration pattern and
+            # leaves the WebView2 GUI loop on the main thread.
+            self._tray_thread = threading.Thread(
+                target=self.icon.run, name="LeagueHelperTray", daemon=True
+            )
+            self._tray_thread.start()
 
             try:
                 import webview
