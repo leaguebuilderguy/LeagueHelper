@@ -94,6 +94,28 @@ jobs:
           if (-not (Test-Path './dist/LeagueHelper/workers/gemini_worker/gemini_worker.exe')) { throw 'Gemini worker executable was not bundled.' }
           if (-not (Test-Path './dist/LeagueHelper/workers/leaguehelper_packs/leaguehelper_packs.exe')) { throw 'Champion-pack helper executable was not bundled.' }
           if (-not (Test-Path './dist/LeagueHelper-Setup-1.0.0-ci.exe')) { throw 'Installer was not produced.' }
+      - name: Verify tray callbacks and downloaded-runtime recovery
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path './dist/LeagueHelper/LeagueHelper.exe').Path
+          $appDir = Split-Path -Parent $exe
+          $dll = Join-Path $appDir '_internal/pythonnet/runtime/Python.Runtime.dll'
+          if (-not (Test-Path -LiteralPath $dll)) {
+            $dll = Join-Path $appDir 'pythonnet/runtime/Python.Runtime.dll'
+          }
+          if (-not (Test-Path -LiteralPath $dll)) {
+            throw 'Bundled Python.Runtime.dll was not found.'
+          }
+          Set-Content -LiteralPath $dll -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          & $exe --self-test --console
+          if ($LASTEXITCODE -ne 0) {
+            throw "Packaged tray/.NET runtime self-test failed (exit $LASTEXITCODE)."
+          }
+          $mark = Get-Item -LiteralPath $dll -Stream Zone.Identifier -ErrorAction SilentlyContinue
+          if ($mark) {
+            throw 'The packaged app did not remove the simulated Mark-of-the-Web from Python.Runtime.dll.'
+          }
       - name: Smoke-test frozen server and AppData paths
         shell: pwsh
         run: |
