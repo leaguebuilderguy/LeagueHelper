@@ -484,6 +484,22 @@ When a newer stable release is available:
 
 The application must never silently install an update. Portable/source updater behavior remains separate.
 
+## ADR-022: Tray Requests Must Respect WebView2 UI Thread Ownership
+
+Status: Accepted
+
+Decision:
+
+The Windows system tray and global hotkey loop may run outside the pywebview GUI thread, but they must not directly manipulate the native WebView2/WinForms window.
+
+- Route show, hide, move, resize and destroy operations through the owning WinForms UI thread using its thread-safe dispatcher.
+- Queue requests that arrive before the native window is initialized.
+- Keep tray callbacks within pystray's supported callback signature.
+- On shutdown, stop background services and dispatch native window destruction to the GUI thread so the main WebView2 loop can exit cleanly.
+- For downloaded onedir builds, remove Mark-of-the-Web only from the app's bundled Python.Runtime.dll and pywebview interop DLLs before loading the backend. Do not remove download marks from arbitrary files.
+
+This preserves the existing browser dashboard, local server, user-data layout and runtime contracts.
+
 ## ADR-021: Physical Windows Acceptance Uses an Opt-In Diagnostic Run
 
 Status: Accepted
