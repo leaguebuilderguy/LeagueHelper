@@ -484,6 +484,22 @@ When a newer stable release is available:
 
 The application must never silently install an update. Portable/source updater behavior remains separate.
 
+## ADR-021: Physical Windows Acceptance Uses an Opt-In Diagnostic Run
+
+Status: Accepted
+
+Decision:
+
+The installed desktop app provides an explicit debugging run for the outstanding Windows/WebView2 acceptance checklist.
+
+The run records selected lifecycle, overlay, hotkey, updater and user-entered Pass/Fail/Blocked events. It persists across app restarts and can export a ZIP containing the run event log plus desktop.log and update.log rotations.
+
+The bundle excludes API keys, configuration files, SQLite timeline/history, runtime game snapshots and screenshots. Desktop logs may contain child-process output and game-context details, so the app must warn the user to inspect the bundle before sharing it.
+
+Diagnostic capture is opt-in. It must not become an always-on telemetry service or collect screen contents, game memory or unrelated personal data.
+
+A log event proves that code executed, not that a visual behavior worked. User-recorded results and actual Windows testing remain the acceptance evidence.
+
 ## ADR-022: Tray Requests Must Respect WebView2 UI Thread Ownership
 
 Status: Accepted
@@ -500,18 +516,3 @@ The Windows system tray and global hotkey loop may run outside the pywebview GUI
 
 This preserves the existing browser dashboard, local server, user-data layout and runtime contracts.
 
-## ADR-021: Physical Windows Acceptance Uses an Opt-In Diagnostic Run
-
-Status: Accepted
-
-Decision:
-
-The installed desktop app provides an explicit debugging run for the outstanding Windows/WebView2 acceptance checklist.
-
-The run records selected lifecycle, overlay, hotkey, updater and user-entered Pass/Fail/Blocked events. It persists across app restarts and can export a ZIP containing the run event log plus desktop.log and update.log rotations.
-
-The bundle excludes API keys, configuration files, SQLite timeline/history, runtime game snapshots and screenshots. Desktop logs may contain child-process output and game-context details, so the app must warn the user to inspect the bundle before sharing it.
-
-Diagnostic capture is opt-in. It must not become an always-on telemetry service or collect screen contents, game memory or unrelated personal data.
-
-A log event proves that code executed, not that a visual behavior worked. User-recorded results and actual Windows testing remain the acceptance evidence.
