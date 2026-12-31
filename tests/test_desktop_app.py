@@ -215,7 +215,7 @@ class OverlayNativeStyleTests(unittest.TestCase):
         app.window = mock.Mock()
         app.supervisor = mock.Mock()
         with mock.patch("tools.desktop_app.threading.Timer") as timer:
-            self.assertTrue(app._set_overlay_edit_mode(False))
+            self.assertTrue(app._set_overlay_edit_mode_ui(False))
         app.window.show.assert_not_called()
         self.assertFalse(app._overlay_edit_mode)
         timer.assert_called_once()
@@ -227,7 +227,7 @@ class OverlayNativeStyleTests(unittest.TestCase):
         app.window = mock.Mock()
         app.supervisor = mock.Mock()
         with mock.patch("tools.desktop_app.threading.Timer"):
-            self.assertTrue(app._set_overlay_edit_mode(True))
+            self.assertTrue(app._set_overlay_edit_mode_ui(True))
         app.window.show.assert_called_once()
         self.assertTrue(app._overlay_visible)
         self.assertTrue(app._overlay_edit_mode)
