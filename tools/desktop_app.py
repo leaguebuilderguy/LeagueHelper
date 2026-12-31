@@ -696,7 +696,6 @@ class DesktopApplication:
         self._hotkey_thread = None
         self._hotkey_thread_id = 0
         self._window_lock = threading.RLock()
-        self._ui_thread_id = 0
         self._pending_ui_actions = []
         self._ui_ready_thread = None
         self._overlay_edit_mode = False
@@ -736,9 +735,6 @@ class DesktopApplication:
             with self._window_lock:
                 self._pending_ui_actions.append((callback, args))
             return True
-
-        if self._ui_thread_id and threading.get_ident() == self._ui_thread_id:
-            return callback(*args)
 
         try:
             self._schedule_ui_callback(native, callback, args)
@@ -1350,9 +1346,8 @@ class DesktopApplication:
                     self.supervisor.logger.debug("Some WebView2 window events are unavailable")
                 self.supervisor.logger.info("WebView2 overlay initialized (initially hidden)")
                 self._record_debug_event("webview_overlay_initialized")
-                # pywebview creates the native WinForms handle inside start(), but all
-                # window operations must be dispatched to this main/UI thread.
-                self._ui_thread_id = threading.get_ident()
+                # pywebview creates its native WinForms STA thread inside start().
+                # Tray/hotkey requests are marshalled to that form with BeginInvoke.
                 self._ui_ready_thread = threading.Thread(
                     target=self._wait_for_native_window,
                     name="LeagueHelperWebViewReady", daemon=True
