@@ -768,6 +768,8 @@ class DesktopApplication:
                         ("right", ctypes.c_long), ("bottom", ctypes.c_long)]
         rect = RECT()
         user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.POINTER(RECT)]
+        user32.GetWindowRect.restype = ctypes.c_int
         if not user32.GetWindowRect(ctypes.c_void_p(hwnd), ctypes.byref(rect)):
             return
         try:
