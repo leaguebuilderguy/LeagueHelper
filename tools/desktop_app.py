@@ -627,6 +627,7 @@ class OverlayBridge:
         user32.SendMessageW.restype = ctypes.c_ssize_t
         user32.ReleaseCapture()
         user32.SendMessageW(ctypes.c_void_p(hwnd), 0x00A1, 2, 0)
+        self.application._record_debug_event("overlay_native_drag_requested")
         return True
 
     def resize_overlay(self, bounds):
@@ -647,8 +648,13 @@ class OverlayBridge:
         ]
         user32.SetWindowPos.restype = ctypes.c_int
         # SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
-        return bool(user32.SetWindowPos(ctypes.c_void_p(hwnd), None, 0, 0,
-                                        width, height, 0x0002 | 0x0004 | 0x0010))
+        changed = bool(user32.SetWindowPos(
+            ctypes.c_void_p(hwnd), None, 0, 0, width, height, 0x0002 | 0x0004 | 0x0010
+        ))
+        self.application._record_debug_event(
+            "overlay_resize_requested", width=width, height=height, success=changed
+        )
+        return changed
 
 
 class DesktopApplication:
