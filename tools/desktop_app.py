@@ -595,6 +595,25 @@ class OverlayBridge:
         user32.SendMessageW(ctypes.c_void_p(hwnd), 0x00A1, 2, 0)
         return True
 
+    def resize_overlay(self, width, height):
+        """Resize the native overlay window while layout edit mode is active."""
+        if not self.application._overlay_edit_mode or os.name != "nt":
+            return False
+        hwnd = find_overlay_hwnd()
+        if not hwnd:
+            return False
+        width = max(320, min(1400, int(width)))
+        height = max(180, min(1000, int(height)))
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.SetWindowPos.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
+            ctypes.c_int, ctypes.c_int, ctypes.c_uint32
+        ]
+        user32.SetWindowPos.restype = ctypes.c_int
+        # SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
+        return bool(user32.SetWindowPos(ctypes.c_void_p(hwnd), None, 0, 0,
+                                        width, height, 0x0002 | 0x0004 | 0x0010))
+
 
 class DesktopApplication:
     def __init__(self, supervisor: DesktopSupervisor, console=False, no_browser=False,
