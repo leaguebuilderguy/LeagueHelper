@@ -1415,10 +1415,13 @@ def _self_test():
     logger = configure_logging(data_dir)
     if os.name == "nt":
         clear_bundled_download_marks(root, logger=logger)
-        import clr  # noqa: F401 - force the bundled Python.Runtime.dll to load
     import pystray
     from PIL import Image  # noqa: F401
     import webview  # noqa: F401
+    if os.name == "nt":
+        # Load the exact pywebview backend used at runtime, including its
+        # Python.NET bootstrap and bundled WebView2 interop assemblies.
+        import webview.platforms.edgechromium  # noqa: F401
 
     # Exercise pystray's real callback-arity validation during the Windows build.
     for check_id, label in desktop_diagnostics.VERIFICATION_CHECKS:
