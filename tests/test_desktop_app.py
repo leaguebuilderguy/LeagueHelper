@@ -187,20 +187,24 @@ class OverlayNativeStyleTests(unittest.TestCase):
             webview_dir.mkdir(parents=True)
             pythonnet_dll = pythonnet_dir / "Python.Runtime.dll"
             interop_dll = webview_dir / "Microsoft.Web.WebView2.Core.dll"
+            nested_dir = webview_dir / "win-x64"
+            nested_dir.mkdir()
+            nested_dll = nested_dir / "WebView2Loader.dll"
             unrelated_dll = root / "other" / "unrelated.dll"
             unrelated_dll.parent.mkdir()
-            for path in (pythonnet_dll, interop_dll, unrelated_dll):
+            for path in (pythonnet_dll, interop_dll, nested_dll, unrelated_dll):
                 path.write_bytes(b"test")
 
             with mock.patch("tools.desktop_app.os.unlink") as unlink:
-                unlink.side_effect = [None, FileNotFoundError()]
+                unlink.side_effect = [None, None, FileNotFoundError()]
                 cleared = desktop_app.clear_bundled_download_marks(root, platform="nt")
 
             self.assertEqual(cleared, 1)
             self.assertEqual(
                 [call.args[0] for call in unlink.call_args_list],
                 [str(pythonnet_dll) + ":Zone.Identifier",
-                 str(interop_dll) + ":Zone.Identifier"]
+                 str(interop_dll) + ":Zone.Identifier",
+                 str(nested_dll) + ":Zone.Identifier"]
             )
             unlink.reset_mock()
             self.assertEqual(
