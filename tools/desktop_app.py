@@ -848,6 +848,9 @@ class DesktopApplication:
                 pass
         try:
             self._record_debug_event("application_shutdown_requested")
+        except Exception:
+            self.supervisor.logger.exception("Could not record the shutdown event")
+        try:
             if self.icon is not None:
                 self.icon.stop()
         except Exception:
@@ -856,8 +859,12 @@ class DesktopApplication:
             self._save_overlay_geometry()
         except Exception:
             self.supervisor.logger.exception("Could not save overlay geometry during shutdown")
-        self.supervisor.shutdown()
-        self._dispatch_ui(self._destroy_overlay_window)
+        try:
+            self.supervisor.shutdown()
+        except Exception:
+            self.supervisor.logger.exception("Could not stop the desktop supervisor during shutdown")
+        finally:
+            self._dispatch_ui(self._destroy_overlay_window)
 
     def _destroy_overlay_window(self):
         """Close the native form on its owning GUI thread, even if it was never shown."""
