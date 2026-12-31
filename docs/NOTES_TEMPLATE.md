@@ -375,7 +375,7 @@ PR #12 - v1.0.3 release version bump; merged `9fa2d66`.
 
 ---
 
-# 4. Completed Development
+# 4. Merged Implementation History
 
 ## Desktop application
 
