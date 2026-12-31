@@ -143,8 +143,12 @@ class DebugRun:
                             archive.write(candidate, "logs/" + candidate.name)
                             manifest["included_files"].append("logs/" + candidate.name)
                 archive.writestr("manifest.json", json.dumps(manifest, indent=2))
+            try:
+                self.state_path.unlink(missing_ok=True)
+            except OSError:
+                self._state = state
+                raise
             self._state = None
-            self.state_path.unlink(missing_ok=True)
             if self.logger:
                 self.logger.info("Debugging bundle exported to %s", target)
             return target
