@@ -84,6 +84,40 @@ class DesktopPathTests(unittest.TestCase):
 
 
 class OverlayNativeStyleTests(unittest.TestCase):
+    def test_user_close_hides_overlay_and_cancels_form_close(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._quit_event = threading.Event()
+        app._overlay_visible = True
+        app.window = mock.Mock()
+        app.supervisor = mock.Mock()
+
+        self.assertTrue(app._on_overlay_closing())
+        app.window.hide.assert_called_once_with()
+        self.assertFalse(app._overlay_visible)
+
+    def test_explicit_quit_allows_native_form_close(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._quit_event = threading.Event()
+        app._quit_event.set()
+        app._overlay_visible = True
+        app.window = mock.Mock()
+        app.supervisor = mock.Mock()
+
+        self.assertFalse(app._on_overlay_closing())
+        app.window.hide.assert_not_called()
+        self.assertTrue(app._overlay_visible)
+
+    def test_user_close_failure_does_not_veto_form_close(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._quit_event = threading.Event()
+        app._overlay_visible = True
+        app.window = mock.Mock()
+        app.window.hide.side_effect = RuntimeError("hide failed")
+        app.supervisor = mock.Mock()
+
+        self.assertFalse(app._on_overlay_closing())
+        app.supervisor.logger.exception.assert_called_once()
+
     def test_overlay_is_tool_window_not_taskbar_app_window(self):
         app_window = 0x00040000
         tool_window = 0x00000080
