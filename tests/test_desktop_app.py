@@ -1,4 +1,7 @@
 import json
+import sys
+import threading
+import types
 from pathlib import Path
 import tempfile
 import unittest
@@ -106,6 +109,84 @@ class OverlayNativeStyleTests(unittest.TestCase):
         )
         self.assertIn('target=self.icon.run, name="LeagueHelperTray"', source)
         self.assertNotIn("self.icon.run_detached()", source)
+
+    def test_verification_menu_action_uses_pystray_two_argument_signature(self):
+        calls = []
+        action = desktop_app.verification_menu_action(
+            lambda check_id, label: calls.append((check_id, label)),
+            "overlay", "Toggle the overlay"
+        )
+        self.assertEqual(action.__code__.co_argcount, 2)
+        action(object(), object())
+        self.assertEqual(calls, [("overlay", "Toggle the overlay")])
+
+    def test_ui_actions_are_queued_until_the_native_window_exists(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._ui_thread_id = 0
+        app._window_lock = threading.RLock()
+        app._pending_ui_actions = []
+        app.window = types.SimpleNamespace(native=None)
+        app.supervisor = types.SimpleNamespace(logger=mock.Mock())
+        calls = []
+
+        self.assertTrue(app._dispatch_ui(lambda value: calls.append(value), "queued"))
+        self.assertEqual(calls, [])
+        self.assertEqual(len(app._pending_ui_actions), 1)
+
+        app._on_webview_started()
+        self.assertEqual(calls, ["queued"])
+        self.assertEqual(app._pending_ui_actions, [])
+        self.assertEqual(app._ui_thread_id, threading.get_ident())
+
+    def test_ui_actions_from_tray_thread_use_winforms_begin_invoke(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._ui_thread_id = -1
+        app._window_lock = threading.RLock()
+        app._pending_ui_actions = []
+        native = types.SimpleNamespace(BeginInvoke=mock.Mock())
+        app.window = types.SimpleNamespace(native=native)
+        app.supervisor = types.SimpleNamespace(logger=mock.Mock())
+        calls = []
+        system = types.ModuleType("System")
+        system.Action = lambda callback: callback
+
+        with mock.patch.dict(sys.modules, {"System": system}):
+            self.assertTrue(app._dispatch_ui(lambda: calls.append("ran")))
+
+        native.BeginInvoke.assert_called_once()
+        self.assertEqual(calls, [])
+        native.BeginInvoke.call_args.args[0]()
+        self.assertEqual(calls, ["ran"])
+
+    def test_bundled_download_mark_cleanup_is_windows_only_and_scoped(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pythonnet_dir = root / "pythonnet" / "runtime"
+            webview_dir = root / "webview" / "lib"
+            pythonnet_dir.mkdir(parents=True)
+            webview_dir.mkdir(parents=True)
+            pythonnet_dll = pythonnet_dir / "Python.Runtime.dll"
+            interop_dll = webview_dir / "Microsoft.Web.WebView2.Core.dll"
+            unrelated_dll = root / "other" / "unrelated.dll"
+            unrelated_dll.parent.mkdir()
+            for path in (pythonnet_dll, interop_dll, unrelated_dll):
+                path.write_bytes(b"test")
+
+            with mock.patch("tools.desktop_app.os.unlink") as unlink:
+                unlink.side_effect = [None, FileNotFoundError()]
+                cleared = desktop_app.clear_bundled_download_marks(root, platform="nt")
+
+            self.assertEqual(cleared, 1)
+            self.assertEqual(
+                [call.args[0] for call in unlink.call_args_list],
+                [str(pythonnet_dll) + ":Zone.Identifier",
+                 str(interop_dll) + ":Zone.Identifier"]
+            )
+            unlink.reset_mock()
+            self.assertEqual(
+                desktop_app.clear_bundled_download_marks(root, platform="posix"), 0
+            )
+            unlink.assert_not_called()
 
     def test_exiting_edit_mode_does_not_resurface_a_hidden_overlay(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
