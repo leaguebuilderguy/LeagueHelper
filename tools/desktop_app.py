@@ -686,7 +686,9 @@ class DesktopApplication:
             return "unknown"
 
     def _record_debug_event(self, event, **details):
-        self.debug_run.record(event, **details)
+        debug_run = getattr(self, "debug_run", None)
+        if debug_run is not None:
+            debug_run.record(event, **details)
 
     def _toggle_overlay(self, *_):
         with self._window_lock:
