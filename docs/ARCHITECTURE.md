@@ -150,7 +150,7 @@ It must never become a hard dependency for the standalone dashboard or coaching 
 
 ### tools/desktop_diagnostics.py
 
-Opt-in installed-app verification capture. It persists a test session across app restarts, records selected desktop events and Pass/Fail/Blocked acceptance results, and exports a ZIP containing the run event log plus desktop.log rotations. It excludes credentials, user configuration, SQLite history, runtime game snapshots and screenshots. The user explicitly confirms before starting and exporting; desktop logs should be reviewed before sharing because child-process output may contain game-context details.
+Opt-in installed-app verification capture. It persists a test session across app restarts, records selected desktop events and Pass/Fail/Blocked acceptance results, and exports a ZIP containing the run event log plus desktop.log and update.log rotations. It excludes credentials, user configuration, SQLite history, runtime game snapshots and screenshots. The user explicitly confirms before starting and exporting; desktop logs should be reviewed before sharing because child-process output may contain game-context details.
 
 ### Start-Ui.cmd
 
