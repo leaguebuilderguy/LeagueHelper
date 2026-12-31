@@ -823,16 +823,17 @@ class DesktopApplication:
             self.supervisor.logger.exception("Failed to apply overlay click-through styles")
 
     def _on_overlay_closing(self):
-        # Closing by the user means hide; explicit tray Quit must let WebView
-        # destroy its HWND so the GUI loop can exit instead of being vetoed.
+        # pywebview treats True as "cancel FormClosing". A user close hides
+        # the overlay; explicit tray Quit must allow the native form to close.
         if self._quit_event.is_set():
-            return True
+            return False
         try:
             self.window.hide()
             self._overlay_visible = False
-            return False
-        except Exception:
             return True
+        except Exception:
+            self.supervisor.logger.exception("Could not hide overlay during a user close")
+            return False
 
     def _on_quit(self, *_):
         if self._quit_event.is_set():
