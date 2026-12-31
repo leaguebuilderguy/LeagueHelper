@@ -492,7 +492,7 @@ Decision:
 
 The installed desktop app provides an explicit debugging run for the outstanding Windows/WebView2 acceptance checklist.
 
-The run records selected lifecycle, overlay, hotkey, updater and user-entered Pass/Fail/Blocked events. It persists across app restarts and can export a ZIP containing the run event log and desktop.log rotations.
+The run records selected lifecycle, overlay, hotkey, updater and user-entered Pass/Fail/Blocked events. It persists across app restarts and can export a ZIP containing the run event log plus desktop.log and update.log rotations.
 
 The bundle excludes API keys, configuration files, SQLite timeline/history, runtime game snapshots and screenshots. Desktop logs may contain child-process output and game-context details, so the app must warn the user to inspect the bundle before sharing it.
 
