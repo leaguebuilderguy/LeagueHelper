@@ -991,6 +991,11 @@ function setOverlayEditMode(enabled){
   applyCardPositions();
 }
 window.__leagueHelperSetEditMode = setOverlayEditMode;
+window.__leagueHelperResetLayout = function(){
+  cardPositions = {};
+  try { localStorage.removeItem(CARD_LAYOUT_KEY); } catch (e) {}
+  applyCardPositions();
+};
 
 function applyConfig(){
   var body = document.body;
