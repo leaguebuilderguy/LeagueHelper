@@ -122,7 +122,6 @@ class OverlayNativeStyleTests(unittest.TestCase):
 
     def test_ui_actions_are_queued_until_the_native_window_exists(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
-        app._ui_thread_id = threading.get_ident()
         app._window_lock = threading.RLock()
         app._pending_ui_actions = []
         app.window = types.SimpleNamespace(native=None)
@@ -149,7 +148,6 @@ class OverlayNativeStyleTests(unittest.TestCase):
 
     def test_ui_actions_from_tray_thread_use_winforms_begin_invoke(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
-        app._ui_thread_id = -1
         app._window_lock = threading.RLock()
         app._pending_ui_actions = []
         native = types.SimpleNamespace(
