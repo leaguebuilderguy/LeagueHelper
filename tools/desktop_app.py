@@ -642,6 +642,8 @@ class DesktopApplication:
         self._overlay_visible = False
         self._quit_event = threading.Event()
         self._tray_thread = None
+        self._hotkey_thread = None
+        self._hotkey_thread_id = 0
         self._window_lock = threading.RLock()
         self._overlay_edit_mode = False
         self._geometry_save_timer = None
@@ -701,6 +703,13 @@ class DesktopApplication:
         if self._quit_event.is_set():
             return
         self._quit_event.set()
+        if self._hotkey_thread_id:
+            try:
+                ctypes.windll.user32.PostThreadMessageW(
+                    self._hotkey_thread_id, 0x0012, 0, 0  # WM_QUIT
+                )
+            except Exception:
+                pass
         try:
             if self.icon is not None:
                 self.icon.stop()
@@ -871,6 +880,75 @@ class DesktopApplication:
         except Exception:
             self.supervisor.logger.exception("AutoCoach restart failed")
 
+    def _hotkey_loop(self):
+        """Global recovery shortcuts: Ctrl+Shift+F10 show/hide, F11 edit/lock."""
+        if os.name != "nt":
+            return
+
+        class POINT(ctypes.Structure):
+            _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
+
+        class MSG(ctypes.Structure):
+            _fields_ = [
+                ("hwnd", ctypes.c_void_p), ("message", ctypes.c_uint),
+                ("wParam", ctypes.c_size_t), ("lParam", ctypes.c_ssize_t),
+                ("time", ctypes.c_ulong), ("pt", POINT)
+            ]
+
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        thread_id = kernel32.GetCurrentThreadId()
+        self._hotkey_thread_id = int(thread_id)
+        user32.RegisterHotKey.argtypes = [ctypes.c_void_p, ctypes.c_int,
+                                          ctypes.c_uint, ctypes.c_uint]
+        user32.RegisterHotKey.restype = ctypes.c_int
+        user32.UnregisterHotKey.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        user32.UnregisterHotKey.restype = ctypes.c_int
+        user32.GetMessageW.argtypes = [ctypes.POINTER(MSG), ctypes.c_void_p,
+                                       ctypes.c_uint, ctypes.c_uint]
+        user32.GetMessageW.restype = ctypes.c_int
+        user32.PostThreadMessageW.argtypes = [ctypes.c_uint, ctypes.c_uint,
+                                              ctypes.c_size_t, ctypes.c_ssize_t]
+        user32.PostThreadMessageW.restype = ctypes.c_int
+
+        modifiers = 0x0002 | 0x0004 | 0x4000  # CTRL | SHIFT | MOD_NOREPEAT
+        registered = []
+        try:
+            for hotkey_id, virtual_key, description in (
+                (1, 0x79, "Ctrl+Shift+F10 show/hide overlay"),
+                (2, 0x7A, "Ctrl+Shift+F11 edit/lock overlay"),
+            ):
+                if user32.RegisterHotKey(None, hotkey_id, modifiers, virtual_key):
+                    registered.append(hotkey_id)
+                else:
+                    self.supervisor.logger.warning(
+                        "Could not register %s (possibly already in use)", description
+                    )
+            if not registered:
+                return
+            self.supervisor.logger.info(
+                "Overlay shortcuts active: Ctrl+Shift+F10 show/hide; Ctrl+Shift+F11 edit/lock"
+            )
+            message = MSG()
+            while not self._quit_event.is_set():
+                result = user32.GetMessageW(ctypes.byref(message), None, 0, 0)
+                if result <= 0:
+                    break
+                if message.message == 0x0312:  # WM_HOTKEY
+                    if message.wParam == 1:
+                        self._toggle_overlay()
+                    elif message.wParam == 2:
+                        self._toggle_overlay_edit_mode()
+        except Exception:
+            self.supervisor.logger.exception("Global overlay hotkey loop failed")
+        finally:
+            for hotkey_id in registered:
+                try:
+                    user32.UnregisterHotKey(None, hotkey_id)
+                except Exception:
+                    pass
+            self._hotkey_thread_id = 0
+
     def run(self):
         if os.name != "nt":
             raise RuntimeError("The unified desktop launcher is currently supported on Windows.")
@@ -888,6 +966,10 @@ class DesktopApplication:
                 target=self.icon.run, name="LeagueHelperTray", daemon=True
             )
             self._tray_thread.start()
+            self._hotkey_thread = threading.Thread(
+                target=self._hotkey_loop, name="LeagueHelperOverlayHotkeys", daemon=True
+            )
+            self._hotkey_thread.start()
 
             try:
                 import webview
@@ -948,6 +1030,8 @@ class DesktopApplication:
             self._on_quit()
             if self._tray_thread and self._tray_thread.is_alive():
                 self._tray_thread.join(timeout=3)
+            if self._hotkey_thread and self._hotkey_thread.is_alive():
+                self._hotkey_thread.join(timeout=3)
 
 
 def _run_server_mode():
