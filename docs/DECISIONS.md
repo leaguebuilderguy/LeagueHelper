@@ -66,7 +66,7 @@ Updater scope:
 
 Decision:
 Do not spend substantial development time expanding the desktop shell without evidence of a defect or meaningful user benefit. Preserve the existing implementation, but keep unverified Windows behaviors visible as outstanding verification work rather than silently treating them as complete.
- 
+
 ## ADR-003: Preserve Standalone Operation
 
 Status: Accepted
