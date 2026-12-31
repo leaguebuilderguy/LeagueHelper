@@ -201,6 +201,21 @@
     border-radius: 3px;
   }
   body.layout-edit #wrap { cursor: move; }
+  #resizeHandle { display: none; }
+  body.layout-edit #resizeHandle {
+    display: block;
+    position: fixed;
+    right: 3px;
+    bottom: 3px;
+    width: 18px;
+    height: 18px;
+    z-index: 9999;
+    cursor: nwse-resize;
+    border-right: 3px solid #00ebbe;
+    border-bottom: 3px solid #00ebbe;
+    filter: drop-shadow(0 1px 2px #001);
+    touch-action: none;
+  }
 
   @media (max-width: 640px) {
     .wrap { padding: calc(10px * var(--scale)) calc(12px * var(--scale)); gap: calc(8px * var(--scale)); }
@@ -238,6 +253,7 @@
   </section>
   <div class="sources" id="sources"></div>
 </div>
+<div id="resizeHandle" aria-hidden="true"></div>
 <script>
 /* Overlay model: poll /api/action as the authoritative action when the server
    exposes it; otherwise fall back to the coach DO NOW and fresh death reports.
@@ -888,6 +904,43 @@ function applyCardPositions(){
   }
 }
 function installCardDragging(){
+  var wrap = document.getElementById('wrap');
+  if (wrap) {
+    wrap.addEventListener('pointerdown', function(event){
+      if (!layoutEditMode || event.target !== wrap) return;
+      event.preventDefault();
+      try {
+        if (window.pywebview && window.pywebview.api) window.pywebview.api.begin_overlay_drag();
+      } catch (e) {}
+    });
+  }
+  var resizeHandle = document.getElementById('resizeHandle');
+  if (resizeHandle) {
+    var resize = null;
+    resizeHandle.addEventListener('pointerdown', function(event){
+      if (!layoutEditMode || event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      resize = { id: event.pointerId, x: event.clientX, y: event.clientY,
+                 width: document.documentElement.clientWidth,
+                 height: document.documentElement.clientHeight };
+      try { resizeHandle.setPointerCapture(event.pointerId); } catch (e) {}
+    });
+    resizeHandle.addEventListener('pointermove', function(event){
+      if (!resize || resize.id !== event.pointerId) return;
+      var width = clamp(resize.width + event.clientX - resize.x, 320, 1400);
+      var height = clamp(resize.height + event.clientY - resize.y, 180, 1000);
+      try {
+        if (window.pywebview && window.pywebview.api) window.pywebview.api.resize_overlay(width, height);
+      } catch (e) {}
+    });
+    function finishResize(event) {
+      if (!resize || (event && resize.id !== event.pointerId)) return;
+      resize = null;
+    }
+    resizeHandle.addEventListener('pointerup', finishResize);
+    resizeHandle.addEventListener('pointercancel', finishResize);
+  }
   cardNodes = [
     document.querySelector('.top'),
     document.querySelector('.actions'),
