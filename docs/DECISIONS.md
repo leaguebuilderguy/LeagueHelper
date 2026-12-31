@@ -395,6 +395,23 @@ The objective replica is optional and can be disabled or ignored without affecti
 
 It must never become an architectural dependency.
 
+## ADR-019: Overlay Editing Must Have an Escape Hatch
+
+Status: Accepted
+
+Decision:
+
+A transparent click-through overlay must never trap the player behind an immovable window.
+
+The Windows desktop app provides redundant access to overlay visibility and edit mode:
+- System tray menu.
+- Ctrl+Shift+F10 to show/hide.
+- Ctrl+Shift+F11 to enter/exit edit mode.
+
+The edit UI exposes a dedicated native drag region, whole-window resizing, per-card movement and scaling, and a visible Done action that restores click-through. The overlay is a tool window, not a taskbar application window.
+
+Overlay appearance controls remain supporting features. A broader visual redesign is a separate design-review task and must not be mixed into functional recovery work.
+
 ## ADR-016: GitHub Is the Source of Truth
 
 Status: Accepted
