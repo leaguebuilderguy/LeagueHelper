@@ -132,7 +132,7 @@ if (-not $SkipWebView2Bootstrapper) {
 
 $exe = Join-Path $appDist 'LeagueHelper.exe'
 if (-not (Test-Path -LiteralPath $exe)) { throw 'LeagueHelper.exe was not produced.' }
-& $exe --self-test
+& $exe --self-test --console
 if ($LASTEXITCODE -ne 0) { throw "Packaged executable self-test failed (exit $LASTEXITCODE)." }
 
 if (-not $SkipInstaller) {

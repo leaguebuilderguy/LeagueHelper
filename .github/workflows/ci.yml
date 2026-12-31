@@ -90,7 +90,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          & ./dist/LeagueHelper/LeagueHelper.exe --self-test
+          & ./dist/LeagueHelper/LeagueHelper.exe --self-test --console
           if ($LASTEXITCODE -ne 0) { throw 'Packaged self-test failed.' }
           if (-not (Test-Path './dist/LeagueHelper-Setup-1.0.0-ci.exe')) { throw 'Installer was not produced.' }
       - name: Smoke-test frozen server and AppData paths

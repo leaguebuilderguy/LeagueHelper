@@ -723,7 +723,9 @@ def _self_test():
     import pystray  # noqa: F401
     from PIL import Image  # noqa: F401
     import webview  # noqa: F401
-    return bool(root.is_dir() and data_dir.is_dir())
+    ok = bool(root.is_dir() and data_dir.is_dir())
+    print("LeagueHelper packaged self-test: %s" % ("passed" if ok else "failed"))
+    return ok
 
 
 def main(argv=None):
