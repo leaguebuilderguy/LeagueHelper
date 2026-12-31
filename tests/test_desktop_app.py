@@ -263,5 +263,48 @@ class HealthAndLifecycleTests(unittest.TestCase):
         self.assertIn("/F", command)
 
 
+
+class AutomaticUpdateTests(unittest.TestCase):
+    def test_game_process_detection_matches_the_game_executable(self):
+        class Result:
+            returncode = 0
+            stdout = '"League of Legends.exe","1234","Console","1","123,456 K"\n'
+        with mock.patch("tools.desktop_app.os.name", "nt"):
+            self.assertTrue(desktop_app.league_game_running(runner=lambda *a, **k: Result()))
+
+    def test_game_process_detection_reports_closed_when_tasklist_succeeds_without_game(self):
+        class Result:
+            returncode = 0
+            stdout = '"LeagueClient.exe","1234","Console","1","10,000 K"\n'
+        with mock.patch("tools.desktop_app.os.name", "nt"):
+            self.assertFalse(desktop_app.league_game_running(runner=lambda *a, **k: Result()))
+
+    def test_game_process_detection_fails_safe_when_tasklist_fails(self):
+        with mock.patch("tools.desktop_app.os.name", "nt"):
+            self.assertIsNone(desktop_app.league_game_running(
+                runner=mock.Mock(side_effect=OSError("tasklist unavailable"))
+            ))
+
+    def test_automatic_update_loop_retries_when_game_status_unknown(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._quit_event = mock.Mock()
+        app._quit_event.wait.side_effect = [False, True]
+        app.supervisor = mock.Mock()
+        app.debug_run = mock.Mock()
+        with mock.patch("tools.desktop_app.league_game_running", return_value=None), \
+             mock.patch.object(app, "_perform_update_check") as check:
+            app._automatic_update_loop()
+        check.assert_not_called()
+        app.supervisor.logger.info.assert_called_once()
+
+    def test_tray_source_exposes_debug_run_and_test_feedback(self):
+        source = (Path(__file__).resolve().parents[1] / "tools" / "desktop_app.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('pystray.MenuItem("Start Debugging Run"', source)
+        self.assertIn('pystray.MenuItem("Record Test Result"', source)
+        self.assertIn('pystray.MenuItem("Export Debug Bundle"', source)
+
+
 if __name__ == "__main__":
     unittest.main()
