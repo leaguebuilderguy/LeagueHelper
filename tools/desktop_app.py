@@ -211,7 +211,7 @@ def clear_bundled_download_marks(resources: Path, platform=None, logger=None) ->
     candidates = [root / "pythonnet" / "runtime" / "Python.Runtime.dll"]
     webview_lib = root / "webview" / "lib"
     if webview_lib.is_dir():
-        candidates.extend(sorted(webview_lib.glob("*.dll")))
+        candidates.extend(sorted(webview_lib.rglob("*.dll")))
 
     cleared = 0
     for assembly in candidates:
