@@ -164,6 +164,14 @@ function Get-ChampName {
     return "#$Id"
 }
 
+function Get-DragonSchedule {
+    # Next Dragon or Elder. LastDragon is -1 when none has died.
+    param([double]$LastDragon, [string]$LastType, [string]$SoulTeam)
+    if ($LastDragon -lt 0) { return @{ Kind = 'dragon'; Spawn = 300.0 } }
+    if (($LastType -eq 'Elder') -or $SoulTeam) { return @{ Kind = 'elder'; Spawn = $LastDragon + 360.0 } }
+    return @{ Kind = 'dragon'; Spawn = $LastDragon + 300.0 }
+}
+
 function Get-PStat {
     param($Obj, $Name)
     if (-not $Obj) { return $null }

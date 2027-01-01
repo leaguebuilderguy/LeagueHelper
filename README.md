@@ -27,6 +27,7 @@ A local League of Legends coaching dashboard. It reads Riot's official Live Clie
 
 The Windows desktop app starts the transparent overlay hidden. Use the LeagueHelper tray icon or these recovery shortcuts:
 
+- **Ctrl+Shift+F9:** fold/unfold the game summary card.
 - **Ctrl+Shift+F10:** show/hide the overlay.
 - **Ctrl+Shift+F11:** enter/exit overlay edit mode.
 

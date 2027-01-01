@@ -225,6 +225,20 @@ class OverlayNativeStyleTests(unittest.TestCase):
         native.BeginInvoke.call_args.args[0]()
         self.assertEqual(calls, ["ran"])
 
+    def test_summary_shortcut_runs_off_the_calling_thread(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app.supervisor = types.SimpleNamespace(logger=mock.Mock())
+        app.window = None
+        app._toggle_overlay_info()
+        done = threading.Event()
+        seen = []
+        app.window = types.SimpleNamespace(
+            evaluate_js=lambda script: (seen.append((script, threading.current_thread())), done.set()))
+        app._toggle_overlay_info()
+        self.assertTrue(done.wait(5))
+        self.assertIn("__leagueHelperToggleInfo", seen[0][0])
+        self.assertIsNot(seen[0][1], threading.current_thread())
+
     def test_quit_closes_native_form_without_waiting_for_overlay_shown_event(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
         native = mock.Mock()

@@ -608,7 +608,8 @@ def recent(limit=50):
         if game_id:
             events = [dict(r) for r in con.execute(
                 'SELECT id, t_game, at_ts, kind, label, json FROM events'
-                ' WHERE game_id=? ORDER BY id DESC LIMIT ?', (game_id, limit)).fetchall()]
+                " WHERE game_id=? AND NOT (kind='heartbeat' AND COALESCE(label,'')='progress_sample')"
+                ' ORDER BY id DESC LIMIT ?', (game_id, limit)).fetchall()]
             advice = [dict(r) for r in con.execute(
                 'SELECT id, t_game, at_ts, kind, text, session_id FROM advice'
                 ' WHERE game_id=? ORDER BY id DESC LIMIT ?', (game_id, limit)).fetchall()]

@@ -140,6 +140,10 @@ $script:alertHistory = New-Object 'System.Collections.Generic.List[object]'
 $script:AlertHistoryLimit = 20
 $script:AlertCooldownSeconds = 300.0
 $script:lastAlertLevel = 0
+$script:lastAlertAtSec = -100000.0
+$script:lastAlertScore = 0.0
+$script:lastSampleTime = -100000.0
+$script:workerMode = ''
 $script:seenEnemyItemKeys = @{}
 $script:forceTick = $false
 $script:budgetExhausted = $false
@@ -507,16 +511,9 @@ function Get-DragonObjectiveState {
     } elseif ($unknownElems -gt 0) {
         if ((($orderElems + $unknownElems) -ge 4) -or (($chaosElems + $unknownElems) -ge 4)) { $soulState = 'unknown' }
     }
-    $spawn = 300.0
-    $kind = 'dragon'
-    if ($lastDragon -ge 0) {
-        if (($lastDragonType -eq 'Elder') -or $soulTeam) {
-            $spawn = $lastDragon + 360.0
-            $kind = 'elder'
-        } else {
-            $spawn = $lastDragon + 300.0
-        }
-    }
+    $schedule = Get-DragonSchedule -LastDragon $lastDragon -LastType $lastDragonType -SoulTeam $soulTeam
+    $spawn = $schedule.Spawn
+    $kind = $schedule.Kind
     $baronSpawn = 1200.0
     if ($lastBaron -ge 0) { $baronSpawn = $lastBaron + 360.0 }
     return [pscustomobject]@{
@@ -530,10 +527,10 @@ function Get-DragonObjectiveState {
     }
 }
 
-function Get-NextObjective {
+function Get-ObjectiveSchedule {
+    # Every tracked epic monster that can still be taken, with its spawn time.
     param($Data, [double]$GameTime)
     $ds = Get-DragonObjectiveState -Data $Data
-    $best = $null
     $hordeKills = 0
     $heraldKilled = $false
     if ($Data.events -and $Data.events.Events) {
@@ -542,19 +539,27 @@ function Get-NextObjective {
             elseif ("$($e.EventName)" -eq 'HeraldKill') { $heraldKilled = $true }
         }
     }
-    $candidates = @(
-        @{ Key = ("dragon:{0}:{1}" -f $ds.DragonKind, [int]$ds.DragonSpawn); Label = $ds.DragonKind; Spawn = $ds.DragonSpawn; Kind = $ds.DragonKind; Soul = $ds.Soul },
-        @{ Key = ("baron:{0}" -f [int]$ds.BaronSpawn); Label = 'Baron'; Spawn = $ds.BaronSpawn; Kind = 'baron'; Soul = $ds.Soul },
-        @{ Key = 'grubs:480'; Label = 'Void Grubs'; Spawn = 480.0; Kind = 'grubs'; Soul = $ds.Soul },
-        @{ Key = 'herald:900'; Label = 'Rift Herald'; Spawn = 900.0; Kind = 'herald'; Soul = $ds.Soul }
+    $dragonLabel = 'Dragon'
+    if ($ds.DragonKind -eq 'elder') { $dragonLabel = 'Elder Dragon' }
+    $list = @(
+        [pscustomobject]@{ Key = ("dragon:{0}:{1}" -f $ds.DragonKind, [int]$ds.DragonSpawn); Name = $dragonLabel; Spawn = [double]$ds.DragonSpawn; Kind = $ds.DragonKind; Soul = $ds.Soul },
+        [pscustomobject]@{ Key = ("baron:{0}" -f [int]$ds.BaronSpawn); Name = 'Baron'; Spawn = [double]$ds.BaronSpawn; Kind = 'baron'; Soul = $ds.Soul }
     )
-    foreach ($c in $candidates) {
-        if (($c.Kind -eq 'grubs') -and (($GameTime -ge 885) -or ($hordeKills -ge 3))) { continue }
-        if (($c.Kind -eq 'herald') -and (($GameTime -ge 1185) -or $heraldKilled)) { continue }
+    if (($GameTime -lt 885) -and ($hordeKills -lt 3)) { $list += [pscustomobject]@{ Key = 'grubs:480'; Name = 'Void Grubs'; Spawn = 480.0; Kind = 'grubs'; Soul = $ds.Soul } }
+    if (($GameTime -lt 1185) -and (-not $heraldKilled)) { $list += [pscustomobject]@{ Key = 'herald:900'; Name = 'Rift Herald'; Spawn = 900.0; Kind = 'herald'; Soul = $ds.Soul } }
+    return ,$list
+}
+
+function Get-NextObjective {
+    param($Data, [double]$GameTime)
+    $best = $null
+    foreach ($c in (Get-ObjectiveSchedule -Data $Data -GameTime $GameTime)) {
         $left = [double]$c.Spawn - $GameTime
         if (($left -ge -30) -and ($left -le 75)) {
             if (($null -eq $best) -or ($left -lt $best.SecondsLeft)) {
-                $best = [pscustomobject]@{ Key = $c.Key; Label = $c.Label; SecondsLeft = $left; Kind = $c.Kind; Soul = $c.Soul }
+                $label = $c.Name
+                if ($c.Kind -in @('dragon', 'elder')) { $label = $c.Kind }
+                $best = [pscustomobject]@{ Key = $c.Key; Label = $label; SecondsLeft = $left; Kind = $c.Kind; Soul = $c.Soul }
             }
         }
     }
@@ -621,6 +626,228 @@ function Get-AlertItemIdentity {
     return ("{0}|{1}|{2}" -f "$($Player.team)", $label, $itemId)
 }
 
+function Get-PlayerRespawn {
+    # Seconds until this player is back, or 0 when alive or unknown.
+    param($Player)
+    if (-not $Player -or ($Player.isDead -ne $true)) { return 0.0 }
+    try { return [math]::Max(0.0, [double]$Player.respawnTimer) } catch { return 0.0 }
+}
+
+function Get-SituationCandidates {
+    # Team-level situations built only from observed death timers, kill events,
+    # gold and fixed spawn times. Nothing here knows positions, waves or vision,
+    # so every call that needs them is conditional.
+    param($Data, $ActivePlayer, $Me, [double]$GameTime)
+    $out = New-Object 'System.Collections.Generic.List[object]'
+    if (-not $Me -or -not "$($Me.team)") { return ,($out.ToArray()) }
+    $myTeam = "$($Me.team)"
+    $meDead = ($Me.isDead -eq $true)
+    $enemyDown = @()
+    $allyDown = @()
+    $enemyJungler = $null
+    $allyJungler = $null
+    foreach ($p in $Data.allPlayers) {
+        $ally = ("$($p.team)" -eq $myTeam)
+        if ("$($p.position)" -ieq 'JUNGLE') { if ($ally) { $allyJungler = $p } else { $enemyJungler = $p } }
+        $respawn = Get-PlayerRespawn $p
+        if ($respawn -lt 8) { continue }
+        if ($ally) { $allyDown += $respawn } else { $enemyDown += $respawn }
+    }
+    $schedule = Get-ObjectiveSchedule -Data $Data -GameTime $GameTime
+    # Most valuable monster that is up right now.
+    $up = $null
+    foreach ($kind in @('elder', 'baron', 'dragon', 'herald', 'grubs')) {
+        foreach ($o in $schedule) { if (($o.Kind -eq $kind) -and ($o.Spawn -le $GameTime) -and (-not $up)) { $up = $o } }
+    }
+    $isAre = 'is'
+    if ($up -and ($up.Kind -eq 'grubs')) { $isAre = 'are' }
+
+    $edge = $enemyDown.Count - $allyDown.Count
+    if ((-not $meDead) -and ($edge -ge 2)) {
+        $first = ($enemyDown | Measure-Object -Minimum).Minimum
+        $back = Format-GameClock ($GameTime + $first)
+        $use = 'take the nearest tower you can reach, then leave before they are back.'
+        if ($first -lt 15) { $use = 'push one wave or hit a tower, then back off.' }
+        elseif ($up -and (($up.Kind -notin @('baron', 'elder')) -or ($first -ge 25))) { $use = ("{0} {1} up - take it now if you are close, otherwise hit a tower." -f $up.Name, $isAre) }
+        $who = ("{0} enemies down" -f $enemyDown.Count)
+        if ($allyDown.Count) { $who += (", {0} of yours" -f $allyDown.Count) }
+        $out.Add([pscustomobject]@{ Detector = 'numbers_advantage'; BasePriority = 110; Category = 'objectives'; Cooldown = 60.0
+            Text = ("[DERIVED] {0}, first back at {1}: {2}" -f $who, $back, $use) })
+    } elseif ((-not $meDead) -and ($edge -le -2)) {
+        $last = ($allyDown | Measure-Object -Maximum).Maximum
+        $avoid = 'do not take a fight'
+        if ($up) { $avoid = ("do not contest {0}" -f $up.Name) }
+        $out.Add([pscustomobject]@{ Detector = 'outnumbered'; BasePriority = 112; Category = 'objectives'; Cooldown = 60.0
+            Text = ("[DERIVED] {0} allies down, all back at {1}: {2} until then. Clear a wave you can reach safely." -f $allyDown.Count, (Format-GameClock ($GameTime + $last)), $avoid) })
+    }
+
+    $jungleRespawn = Get-PlayerRespawn $enemyJungler
+    if ((-not $meDead) -and $up -and ($jungleRespawn -ge 15) -and ($edge -ge 0) -and $allyJungler -and ($allyJungler.isDead -ne $true)) {
+        $ask = 'start now with your jungler if you are close.'
+        if ($script:myPosition -ieq 'JUNGLE') { $ask = 'start now if you are close and healthy.' }
+        $out.Add([pscustomobject]@{ Detector = 'objective_uncontested_smite'; BasePriority = 108; Category = 'objectives'; Cooldown = 90.0
+            Text = ("[DERIVED] {0} {1} up and enemy jungler {2} is dead until {3}: {4}" -f $up.Name, $isAre, $enemyJungler.championName, (Format-GameClock ($GameTime + $jungleRespawn)), $ask) })
+    }
+
+    # Spend gold while there is still time to walk back before the spawn.
+    $gold = 0
+    if ($ActivePlayer -and ($null -ne $ActivePlayer.currentGold)) { try { $gold = [int][math]::Floor([double]$ActivePlayer.currentGold) } catch { } }
+    if ((-not $meDead) -and ($gold -ge 1300)) {
+        foreach ($o in ($schedule | Sort-Object Spawn)) {
+            $left = $o.Spawn - $GameTime
+            if (($left -lt 60) -or ($left -gt 100)) { continue }
+            $verb = 'spawns'
+            if ($o.Kind -eq 'grubs') { $verb = 'spawn' }
+            $out.Add([pscustomobject]@{ Detector = 'objective_prep'; BasePriority = 100; Category = 'objectives'; Cooldown = 150.0
+                Text = ("[DERIVED] {0} {1} at {2} and you hold {3}g: recall now and be back by {4}." -f $o.Name, $verb, (Format-GameClock $o.Spawn), $gold, (Format-GameClock ($o.Spawn - 15))) })
+            break
+        }
+    }
+
+    # Baron buff lasts 180s.
+    if ($Data.events -and $Data.events.Events) {
+        foreach ($event in $Data.events.Events) {
+            if ("$($event.EventName)" -ne 'BaronKill') { continue }
+            try { $t = [double]$event.EventTime } catch { continue }
+            if (($t -gt $GameTime) -or (($GameTime - $t) -gt 20)) { continue }
+            $team = ''
+            foreach ($p in $Data.allPlayers) { if (Test-AlertPlayerName -Player $p -Name "$($event.KillerName)") { $team = "$($p.team)"; break } }
+            if (-not $team) { continue }
+            $until = Format-GameClock ($t + 180)
+            $text = ("[DERIVED] Enemy has Baron until {0}: clear waves from under towers and avoid open fights." -f $until)
+            if ($team -eq $myTeam) { $text = ("[DERIVED] Your team has Baron until {0}: reset fast, then push towers with your minions. Dying loses the buff." -f $until) }
+            $out.Add([pscustomobject]@{ Detector = 'baron_buff'; BasePriority = 105; Category = 'objectives'; Cooldown = 170.0; Text = $text })
+        }
+    }
+    return ,($out.ToArray())
+}
+
+function Remove-ConflictingAlerts {
+    # Two alerts must not tell the player opposite things, or the same thing twice.
+    param($Candidates, $Me, $NextObjective)
+    $names = @($Candidates | ForEach-Object { $_.Detector })
+    $drop = @()
+    if ($names -contains 'outnumbered') { $drop += @('teamfight_burst', 'dragon_spawn', 'baron_spawn', 'role_opponent_died', 'level_spike', 'objective_prep') }
+    if ($names -contains 'numbers_advantage') { $drop += @('teamfight_burst', 'objective_uncontested_smite', 'role_opponent_died', 'objective_prep') }
+    if ($names -contains 'objective_uncontested_smite') { $drop += 'role_opponent_died' }
+    if ($names -contains 'objective_prep') { $drop += 'unspent_gold' }
+    # Being told to get in position is useless when you respawn after the spawn.
+    if ($NextObjective -and ((Get-PlayerRespawn $Me) -gt [double]$NextObjective.SecondsLeft)) { $drop += @('dragon_spawn', 'baron_spawn') }
+    return ,@($Candidates | Where-Object { $drop -notcontains $_.Detector })
+}
+
+function Get-CoachSettings {
+    # Quiet: no AI requests, only high-value local calls. Learning: auto, on or off.
+    $result = @{ Quiet = $false; Learning = 'auto' }
+    $path = Join-Path $script:dataDir 'coach_modes.json'
+    if (Test-Path -LiteralPath $path) {
+        try {
+            $config = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+            $result.Quiet = ($config.quiet -eq $true)
+            if ("$($config.learning)" -in @('auto', 'on', 'off')) { $result.Learning = "$($config.learning)" }
+        } catch { }
+    }
+    return $result
+}
+
+function Test-InferenceProvider {
+    if (Test-Path -LiteralPath (Join-Path $script:dataDir 'gemini_api_key.dpapi')) { return $true }
+    return [bool]$ocExe
+}
+
+function Set-CoachWorkerMode {
+    # 'ai' sends coaching requests; 'local' uses only built-in alerts.
+    param([string]$Mode)
+    if ($script:workerMode -eq $Mode) { return }
+    $script:workerMode = $Mode
+    if ($Mode -eq 'local') {
+        if ($script:tickProc) {
+            Complete-Inference -RequestId $script:tickRequestId -Status 'cancelled' -Data @{ reason = 'AI coaching turned off' }
+            $script:tickRequestId = ''
+            Stop-ProcessTree $script:tickProc
+            $script:tickProc = $null
+            $script:tickWatch = $null
+            $script:tickSnapshot = $null
+        }
+        Publish-Record -JsonPath $script:coachMeta -TextPath $script:coachFile -Kind 'coach' -Status 'local_only' -Text '' -ErrorText '' -ObservedGameTime $script:lastGameTime -Seq $script:seq -Extra @{ role = $script:myPosition }
+        Write-Host "[$script:ts] Local coaching only - no AI requests." -ForegroundColor DarkGray
+    } else {
+        $script:nextTickAtSec = 0.0
+        Publish-Record -JsonPath $script:coachMeta -TextPath $script:coachFile -Kind 'coach' -Status 'starting' -Text '' -ErrorText '' -ObservedGameTime $script:lastGameTime -Seq $script:seq -Extra @{ role = $script:myPosition }
+    }
+}
+
+function Send-ProgressSample {
+    # One compact row per game minute. Habit tracking needs CS over time.
+    param($Me, $ActivePlayer, [double]$GameTime)
+    if (-not $Me -or (($GameTime - $script:lastSampleTime) -lt 60)) { return }
+    $gold = $null
+    if ($ActivePlayer -and ($null -ne $ActivePlayer.currentGold)) { try { $gold = [int][math]::Floor([double]$ActivePlayer.currentGold) } catch { } }
+    $ok = Send-TimelineEvent -Kind 'heartbeat' -Label 'progress_sample' -Data @{ cs = (Get-PStat $Me 'creepScore'); deaths = (Get-PStat $Me 'deaths'); level = $Me.level; gold = $gold; role = "$($Me.position)" } -GameTime $GameTime
+    if ($ok) { $script:lastSampleTime = $GameTime }
+}
+
+function Get-DeathContext {
+    # Observed facts at the first poll after a death, used for habits and the local report.
+    param($Data, $Me, $ActivePlayer, [double]$DeathTime, [double]$GameTime, [string]$Killer = '')
+    $context = @{ killer = ''; gold = $null; backAt = $null; objective = ''; objectiveAt = $null; objectiveIn = $null }
+    if ($ActivePlayer -and ($null -ne $ActivePlayer.currentGold)) { try { $context.gold = [int][math]::Floor([double]$ActivePlayer.currentGold) } catch { } }
+    foreach ($p in @($Data.allPlayers)) {
+        if ($Killer -and (($Killer -ieq (Get-PlayerLabel $p)) -or ($Killer -ieq "$($p.riotIdGameName)") -or ($Killer -ieq "$($p.summonerName)"))) { $context.killer = "$($p.championName)"; break }
+    }
+    $respawn = Get-PlayerRespawn $Me
+    if ($respawn -gt 0) { $context.backAt = [math]::Round($GameTime + $respawn, 1) }
+    foreach ($o in ((Get-ObjectiveSchedule -Data $Data -GameTime $DeathTime) | Sort-Object Spawn)) {
+        if ($o.Spawn -gt $DeathTime) {
+            $context.objective = $o.Name
+            $context.objectiveAt = $o.Spawn
+            $context.objectiveIn = [math]::Round($o.Spawn - $DeathTime, 1)
+            break
+        }
+    }
+    return $context
+}
+
+function Publish-LocalDeathReport {
+    # Death summary without AI. It states facts and never guesses why the player died.
+    param($Death, $Context)
+    # Show the champion, not the player's name. Minions and turrets have no champion.
+    $died = "$($Death.Clock)"
+    if ($Context.killer) { $died = ("{0} to {1}" -f $Death.Clock, $Context.killer) }
+    $facts = @(("Died at {0}." -f $died))
+    $do = 'Check the scoreboard and decide your first move before you respawn.'
+    if (($null -ne $Context.gold) -and ($Context.gold -ge 300)) {
+        $facts += ("You have {0}g to spend." -f $Context.gold)
+        $do = ("Spend your {0}g now." -f $Context.gold)
+    }
+    $next = ''
+    if ($null -ne $Context.backAt) { $facts += ("You are back at {0}." -f (Format-GameClock $Context.backAt)) }
+    if (($null -ne $Context.objectiveIn) -and ($Context.objectiveIn -le 120)) {
+        $at = Format-GameClock $Context.objectiveAt
+        $next = ("{0} spawns at {1}." -f $Context.objective, $at)
+        if (($null -ne $Context.backAt) -and ($Context.backAt -gt $Context.objectiveAt)) { $do += (" {0} spawns at {1}, before you are back: tell your team not to force it." -f $Context.objective, $at) }
+        else { $do += (" Then go toward {0} ({1})." -f $Context.objective, $at) }
+    }
+    $text = (@("DIED: $died") + @($facts | ForEach-Object { "OBSERVED: $_" }) + @("DO NOW: $do")) -join "`r`n"
+    Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'ok' -Text $text -ErrorText '' -ObservedGameTime $Death.GameTime -Seq $Death.Seq -Extra @{
+        eventId = $Death.Key; clock = $Death.Clock; gameClock = $Death.Clock; killer = $Death.Killer
+        killedByChampion = [bool]$Death.KilledByChampion; eventTime = $Death.Time; detectedAt = $Death.DetectedAtUtc
+        observedAt = (Get-Date).ToUniversalTime().ToString('o'); died = $died; facts = @($facts); hypotheses = @()
+        now = ''; next = $next; doNow = $do; role = $script:myPosition; source = 'local'
+    }
+    $script:processedDeathKeys[$Death.Key] = $true
+    $script:lastDeathT = [math]::Max([double]$script:lastDeathT, [double]$Death.Time)
+    $script:deathState = 'completed'
+    $script:activeDeath = $null
+}
+
+function Get-FocusBlock {
+    # One measured habit from recorded games. Empty when learning is off or unproven.
+    try { $res = Invoke-RestMethod -Uri ($script:apiBase + '/api/focus') -Method Get -TimeoutSec 3 -ErrorAction Stop } catch { return '' }
+    if (-not $res -or -not $res.focus -or ($res.focus.source -ne 'history')) { return '' }
+    return ([Environment]::NewLine + '=== PLAYER FOCUS (measured from recorded games) ===' + [Environment]::NewLine + "$($res.focus.evidence) Goal this game: $($res.focus.goal)" + [Environment]::NewLine + 'This is supplied history, not inference. Let it break ties between similar calls. Mention it only when it changes the current decision; never lecture.')
+}
+
 function Get-LocalAlertCandidates {
     param($Data, $ActivePlayer, $Me, [double]$GameTime, $NextObjective)
     $candidates = New-Object 'System.Collections.Generic.List[object]'
@@ -672,10 +899,20 @@ function Get-LocalAlertCandidates {
             })
         } elseif (("$($NextObjective.Kind)" -eq 'dragon') -or ("$($NextObjective.Kind)" -eq 'elder')) {
             $objectiveName = 'Dragon'
+            $soulNote = ''
             if ("$($NextObjective.Kind)" -eq 'elder') { $objectiveName = 'Elder Dragon' }
+            elseif ($myTeam) {
+                $drakes = Get-DragonObjectiveState -Data $Data
+                $mine = $drakes.OrderElems; $theirs = $drakes.ChaosElems
+                if ($myTeam -eq 'CHAOS') { $mine = $drakes.ChaosElems; $theirs = $drakes.OrderElems }
+                $point = 3
+                if (($mine -eq $point) -and ($theirs -eq $point)) { $soulNote = ' and gives Dragon Soul to either team' }
+                elseif ($theirs -eq $point) { $soulNote = ' and would give the enemy Dragon Soul' }
+                elseif ($mine -eq $point) { $soulNote = ' and would give your team Dragon Soul' }
+            }
             $candidates.Add([pscustomobject]@{
                 Detector = 'dragon_spawn'; BasePriority = 82; Category = 'objectives'
-                Text = ("[DERIVED] {0} spawns at {1} - get in position now or trade elsewhere on the map." -f $objectiveName, $spawnClock)
+                Text = ("[DERIVED] {0} spawns at {1}{2} - get in position now or trade elsewhere on the map." -f $objectiveName, $spawnClock, $soulNote)
             })
         }
     }
@@ -705,21 +942,6 @@ function Get-LocalAlertCandidates {
         }
     }
 
-    # Level alert fires only on an observed transition, never on first attachment.
-    $level = $null
-    if ($Me -and ($null -ne $Me.level)) { try { $level = [int]$Me.level } catch { } }
-    if (($null -eq $level) -and $ActivePlayer -and ($null -ne $ActivePlayer.level)) {
-        try { $level = [int]$ActivePlayer.level } catch { }
-    }
-    $keyLevels = @(2, 3, 6, 9, 11, 16)
-    if (($null -ne $level) -and ($level -gt [int]$script:lastAlertLevel) -and ($keyLevels -contains [int]$level)) {
-        $candidates.Add([pscustomobject]@{
-            Detector = 'level_spike'; BasePriority = 72; Category = 'trading'
-            Text = ("[DERIVED] Level {0} reached - your level-spike timing is live." -f $level)
-        })
-    }
-    if ($null -ne $level) { $script:lastAlertLevel = [int]$level }
-
     # Find the direct role opponent only when both teams and positions are observed.
     $opponent = $null
     if ($Me -and $script:myPosition) {
@@ -730,6 +952,27 @@ function Get-LocalAlertCandidates {
             }
         }
     }
+
+    # Level alert fires only on an observed transition, never on first attachment.
+    $level = $null
+    if ($Me -and ($null -ne $Me.level)) { try { $level = [int]$Me.level } catch { } }
+    if (($null -eq $level) -and $ActivePlayer -and ($null -ne $ActivePlayer.level)) {
+        try { $level = [int]$ActivePlayer.level } catch { }
+    }
+    $keyLevels = @(2, 3, 6, 9, 11, 16)
+    if (($null -ne $level) -and ($level -gt [int]$script:lastAlertLevel) -and ($keyLevels -contains [int]$level)) {
+        # Only a level lead is actionable. Equal or lower levels are not a window.
+        $theirLevel = $null
+        if ($opponent -and ($null -ne $opponent.level)) { try { $theirLevel = [int]$opponent.level } catch { } }
+        $levelText = ("[DERIVED] Level {0} reached - your level-spike timing is live." -f $level)
+        if ($null -ne $theirLevel) { $levelText = ("[DERIVED] You are level {0} and {1} is level {2} - short window to trade or contest before they catch up." -f $level, $opponent.championName, $theirLevel) }
+        if (($null -eq $theirLevel) -or ($theirLevel -lt $level)) {
+            $candidates.Add([pscustomobject]@{
+                Detector = 'level_spike'; BasePriority = 72; Category = 'trading'; Text = $levelText
+            })
+        }
+    }
+    if ($null -ne $level) { $script:lastAlertLevel = [int]$level }
 
     # Enemy item completions: new scoreboard inventory entries with an observed price.
     foreach ($player in $Data.allPlayers) {
@@ -788,26 +1031,45 @@ function Get-LocalAlertCandidates {
     if ($opponent -and ($GameTime -ge 120) -and $Me.scores -and $opponent.scores) {
         $myCs = $null
         $enemyCs = $null
+        # Smaller gaps are timing noise: one camp is 4 CS and one wave is 6 or 7.
+        $csGap = 10
+        if ($script:myPosition -ieq 'JUNGLE') { $csGap = 12 }
         try { $myCs = [int]$Me.scores.creepScore; $enemyCs = [int]$opponent.scores.creepScore } catch { }
-        if (($null -ne $myCs) -and ($null -ne $enemyCs) -and (($enemyCs - $myCs) -ge 3)) {
+        if (($null -ne $myCs) -and ($null -ne $enemyCs) -and (($enemyCs - $myCs) -ge $csGap) -and ($script:myPosition -ine 'UTILITY')) {
+            $csUse = 'collect the next wave before you roam.'
+            if ($script:myPosition -ieq 'JUNGLE') { $csUse = 'clear your next camps before you force a gank.' }
             $candidates.Add([pscustomobject]@{
                 Detector = 'cs_behind_opponent'; BasePriority = 45; Category = 'wave_management'
-                Text = ("[DERIVED] CS {0} vs {1} ({2}) - you are {3} behind your direct opponent." -f $myCs, $enemyCs, $opponent.championName, ($enemyCs - $myCs))
+                Text = ("[DERIVED] CS {0} vs {1} ({2}), {3} behind - {4}" -f $myCs, $enemyCs, $opponent.championName, ($enemyCs - $myCs), $csUse)
             })
         }
     }
 
-    return ,($candidates.ToArray())
+    foreach ($situation in (Get-SituationCandidates -Data $Data -ActivePlayer $ActivePlayer -Me $Me -GameTime $GameTime)) { $candidates.Add($situation) }
+    $kept = Remove-ConflictingAlerts -Candidates $candidates.ToArray() -Me $Me -NextObjective $NextObjective
+    return ,@($kept)
+}
+
+function Test-QuietAlert {
+    # Quiet mode keeps only calls that can change the next minute.
+    param($Candidate)
+    if ($Candidate.Detector -in @('numbers_advantage', 'outnumbered', 'objective_uncontested_smite', 'objective_prep', 'baron_buff', 'baron_spawn', 'dragon_spawn')) { return $true }
+    return (($Candidate.Detector -eq 'unspent_gold') -and ("$($Candidate.Text)" -match 'major buy|before you respawn'))
 }
 
 function Select-LocalAlert {
-    param($Candidates, [double]$GameTime)
+    param($Candidates, [double]$GameTime, [switch]$Quiet)
     $now = Get-ElapsedSeconds
+    $sinceLast = $now - [double]$script:lastAlertAtSec
+    if ($Quiet -and ($sinceLast -lt 40)) { return $null }
     $eligible = @()
     foreach ($candidate in $Candidates) {
+        if ($Quiet -and -not (Test-QuietAlert $candidate)) { continue }
         $cooling = $false
+        $cooldown = $script:AlertCooldownSeconds
+        if ($null -ne $candidate.Cooldown) { $cooldown = [double]$candidate.Cooldown }
         foreach ($entry in $script:alertHistory) {
-            if (($entry.Detector -eq $candidate.Detector) -and (($now - [double]$entry.FiredAtSec) -lt $script:AlertCooldownSeconds)) {
+            if (($entry.Detector -eq $candidate.Detector) -and (($now - [double]$entry.FiredAtSec) -lt $cooldown)) {
                 $cooling = $true
                 break
             }
@@ -821,6 +1083,10 @@ function Select-LocalAlert {
     }
     if ($eligible.Count -eq 0) { return $null }
     $winner = $eligible | Sort-Object -Property @{ Expression = 'PriorityScore'; Descending = $true }, @{ Expression = 'BasePriority'; Descending = $true }, @{ Expression = 'Detector'; Descending = $false } | Select-Object -First 1
+    # Give the current alert time to be read unless the new one matters more.
+    if (($sinceLast -lt 12) -and ([double]$winner.PriorityScore -le [double]$script:lastAlertScore)) { return $null }
+    $script:lastAlertAtSec = $now
+    $script:lastAlertScore = [double]$winner.PriorityScore
     $script:alertHistory.Add([pscustomobject]@{ Detector = $winner.Detector; FiredAtSec = $now; GameTime = $GameTime })
     while ($script:alertHistory.Count -gt $script:AlertHistoryLimit) { $script:alertHistory.RemoveAt(0) }
     return $winner
@@ -1234,6 +1500,10 @@ function Start-Session {
     $script:lastObjectiveKey = ''
     $script:alertHistory = New-Object 'System.Collections.Generic.List[object]'
     $script:lastAlertLevel = 0
+    $script:lastAlertAtSec = -100000.0
+    $script:lastAlertScore = 0.0
+    $script:lastSampleTime = -100000.0
+    $script:workerMode = ''
     $script:seenEnemyItemKeys = @{}
     $script:forceTick = $false
     $script:budgetExhausted = $false
@@ -1301,7 +1571,7 @@ function Close-Session {
 }
 
 function New-DeathRecord {
-    param([string]$Key, [double]$Time, [string]$Killer, [bool]$KilledByChampion)
+    param([string]$Key, [double]$Time, [string]$Killer, [bool]$KilledByChampion, [hashtable]$Context = @{})
     $clock = Format-GameClock $Time
     $script:activeDeath = [pscustomobject]@{
         Key = $Key
@@ -1320,7 +1590,7 @@ function New-DeathRecord {
     }
     $script:deathState = 'detected'
     $script:deathRetryAtSec = 0.0
-    $null = Send-TimelineEvent -Kind 'death' -Label ("died {0} to {1}" -f $clock, $Killer) -Data @{ clock = $clock; killer = $Killer; killedByChampion = [bool]$KilledByChampion; sessionSource = $script:sessionIdSource } -GameTime $Time
+    $null = Send-TimelineEvent -Kind 'death' -Label ("died {0} to {1}" -f $clock, $Killer) -Data @{ clock = $clock; killer = $Killer; killedByChampion = [bool]$KilledByChampion; sessionSource = $script:sessionIdSource; gold = $Context.gold; objective = $Context.objective; objectiveIn = $Context.objectiveIn } -GameTime $Time
 }
 
 function Handle-DeathFailure {
@@ -1903,7 +2173,7 @@ function New-CoachPrompt {
     # The documented Live Client Data API reports learned ability metadata, not cooldown remaining or cast events.
     # Never turn an unknown player-ultimate cooldown into an unconditional cast-now recommendation.
     $abilityReadinessBlock = [Environment]::NewLine + '=== PLAYER ABILITY READINESS LIMITATION ===' + [Environment]::NewLine + 'The current collector does not provide your abilities'' cooldown remaining or cast events. Ability rank/name only proves that an ability is learned; it does NOT prove that it is ready. Do not recommend casting your ultimate (R) immediately unless explicit current readiness is present in the supplied live data. Since this pipeline currently supplies no such readiness field, avoid immediate R-cast instructions; choose a useful alternative action or describe a future condition without claiming the ultimate is ready. This is about your own ability only and does not authorize enemy cooldown tracking.'
-    $full = $BasePrompt + $decisionBlock + $playbookBlock + $modeBlock + $macroBlock + $packBlock + $jungleBlock + $midBlock + $tempoBlock + $invadeBlock + $abilityReadinessBlock + "`r`n`r`n=== GAME DATA (live) ===`r`n" + $data + "`r`n=== BUILD INTENT (current champion only) ===`r`n" + $intent + "`r`n=== PREVIOUS READOUT ===`r`n" + $prev
+    $full = $BasePrompt + $decisionBlock + $playbookBlock + $modeBlock + $macroBlock + $packBlock + $jungleBlock + $midBlock + $tempoBlock + $invadeBlock + $abilityReadinessBlock + (Get-FocusBlock) + "`r`n`r`n=== GAME DATA (live) ===`r`n" + $data + "`r`n=== BUILD INTENT (current champion only) ===`r`n" + $intent + "`r`n=== PREVIOUS READOUT ===`r`n" + $prev
     $geminiKeyFile = Join-Path $script:dataDir 'gemini_api_key.dpapi'
     if (Test-Path -LiteralPath $geminiKeyFile) {
         $workerExe = $env:LEAGUEHELPER_GEMINI_WORKER_EXE
@@ -1987,8 +2257,7 @@ try {
     $geminiKeyFile = Join-Path $script:dataDir 'gemini_api_key.dpapi'
     $geminiConfigured = (Test-Path -LiteralPath $geminiKeyFile)
     if (-not $ocExe -and -not $geminiConfigured) {
-        Write-Host 'Connect Gemini in Dashboard > Setup, or install OpenCode. No inference provider is configured.' -ForegroundColor Red
-        exit 1
+        Write-Host 'No AI provider is configured - running with built-in alerts only. Connect Gemini in Dashboard > Setup to add AI advice.' -ForegroundColor Yellow
     }
     if ($geminiConfigured) {
         Write-Host 'Gemini API key detected - AutoCoach will use Gemini directly.' -ForegroundColor Green
@@ -2115,6 +2384,12 @@ try {
         Add-JungleSnapshot -Data $d -GameTime $gt
         Add-GameEvents -Data $d
 
+        Send-ProgressSample -Me $me -ActivePlayer $ap -GameTime $gt
+        # Read on every poll, so the Tactics page and a new key apply without a restart.
+        $settings = Get-CoachSettings
+        $useAi = ((Test-InferenceProvider) -and -not $settings.Quiet)
+        if ($useAi) { Set-CoachWorkerMode 'ai' } else { Set-CoachWorkerMode 'local' }
+
         $sigParts = @()
         $gearParts = @()
         if ($me -and $me.items) {
@@ -2145,7 +2420,7 @@ try {
         # Local Beacon-style detectors are free: they never request an inference slot
         # and do not touch the existing forceTick / Gemini worker scheduling.
         $localCandidates = Get-LocalAlertCandidates -Data $d -ActivePlayer $ap -Me $me -GameTime $gt -NextObjective $nextObj
-        $localAlert = Select-LocalAlert -Candidates $localCandidates -GameTime $gt
+        $localAlert = Select-LocalAlert -Candidates $localCandidates -GameTime $gt -Quiet:$settings.Quiet
         if ($localAlert) {
             Publish-Record -JsonPath $script:alertMeta -Kind 'alert' -Status 'ok' -Text $localAlert.Text -ErrorText '' -ObservedGameTime $gt -Seq $script:seq -Extra @{
                 detector = $localAlert.Detector
@@ -2185,16 +2460,18 @@ try {
                     $script:deathProc = $null
                     $script:deathWatch = $null
                 }
-                New-DeathRecord -Key $bestKey -Time $bestT -Killer $bestKiller -KilledByChampion (Test-KillerIsChampion -Data $d -Killer $bestKiller)
+                $deathContext = Get-DeathContext -Data $d -Me $me -ActivePlayer $ap -DeathTime $bestT -GameTime $gt -Killer $bestKiller
+                New-DeathRecord -Key $bestKey -Time $bestT -Killer $bestKiller -KilledByChampion (Test-KillerIsChampion -Data $d -Killer $bestKiller) -Context $deathContext
+                if (-not $useAi) { Publish-LocalDeathReport -Death $script:activeDeath -Context $deathContext }
             }
         }
-        if ($script:activeDeath -and -not $script:deathProc -and ((Get-ElapsedSeconds) -ge $script:deathRetryAtSec)) {
+        if ($useAi -and $script:activeDeath -and -not $script:deathProc -and ((Get-ElapsedSeconds) -ge $script:deathRetryAtSec)) {
             if (($script:activeDeath.State -eq 'detected') -or ($script:activeDeath.State -eq 'queued') -or ($script:activeDeath.State -eq 'failed')) {
                 Start-DeathWorker
             }
         }
 
-        if (-not $script:tickProc -and (((Get-ElapsedSeconds) -ge $script:nextTickAtSec) -or ($script:forceTick -and (Test-ForcedTickAllowed -GameTime $gt)))) {
+        if ($useAi -and -not $script:tickProc -and (((Get-ElapsedSeconds) -ge $script:nextTickAtSec) -or ($script:forceTick -and (Test-ForcedTickAllowed -GameTime $gt)))) {
             $script:forceTick = $false
             Start-TickWorker
         }

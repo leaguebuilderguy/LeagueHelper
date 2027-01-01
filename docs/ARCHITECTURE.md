@@ -313,7 +313,11 @@ The winning local alert is written to:
 alert_latest.json
 ```
 
-These detectors are separate from the AI inference worker and never consume an inference slot. They run inside AutoCoach.ps1, however, which exits at startup when no inference provider (Gemini key or OpenCode CLI) is available.
+These detectors are separate from the AI inference worker and never consume an inference slot. AutoCoach keeps running without an inference provider, and in Quiet Climb Mode: detectors, timeline events and a factual local death report work, and no AI request is made (coach status `local_only`).
+
+Objective timers are the ranked Summoner's Rift timers. `Get-DragonSchedule` (common.ps1) and `objective_timers` (ui/server.py) must stay in step. Both interfaces use the server's result.
+
+Before the winner is chosen, `Remove-ConflictingAlerts` drops alerts that contradict or repeat a stronger one in the same poll. Quiet Climb Mode then allows only a short list of detectors, at most one every 40 seconds.
 
 They must remain lightweight and must not unnecessarily consume AI inference capacity.
 
@@ -534,6 +538,16 @@ The timeline supports game review, historical analysis and future coaching-quali
 
 Do not treat runtime JSON files as a replacement for the historical database.
 
+### Habits and the in-game goal
+
+```text
+ui/habits.py
+```
+
+Reads recorded games and answers one yes/no question per habit and game. Missing data gives "unknown", never "clean". Partly recorded games, games joined after 5:00, games outside Classic Summoner's Rift and games under 10 minutes are left out. A habit needs at least 3 judged games and a rate of 50%, and retires after 3 clean games in a row. AutoCoach supplies the data: one `progress_sample` heartbeat per game minute, and gold and the next objective on each death.
+
+GET /api/habits feeds the Review page. GET /api/focus returns the one current goal, which the overlay shows and AutoCoach adds to the AI prompt when it comes from history.
+
 ## 8. User Interfaces
 
 ### Dashboard
@@ -578,9 +592,12 @@ The desktop supervisor manages:
 - Removal of the taskbar-app extended style so the overlay remains a tray utility.
 - Restoration of click-through after editing.
 
-Inside the page, #overlay-root fills the viewport. Eight elements (clock, status, dragon, baron, coaching, alternative, death report, troubleshooting) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. The coaching card splits a coach readout into its labelled lines and shows the DO NOW line first; alerts, objectives and death advice have their own label and colour. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v2; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
+Inside the page, #overlay-root fills the viewport. Nine elements (clock, status, dragon, baron, coaching, alternative, death report, troubleshooting, game summary) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. The coaching card splits a coach readout into its labelled lines and shows the DO NOW line first; alerts, objectives and death advice have their own label and colour. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v2; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
+
+The game summary is one slim line (kills, item gold, players alive, CS and level against the direct opponent, current goal). It unfolds while the player is dead and during the first 90 seconds. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
 
 Recovery shortcuts:
+- Ctrl+Shift+F9: fold/unfold the game summary.
 - Ctrl+Shift+F10: show/hide the overlay.
 - Ctrl+Shift+F11: enter/exit overlay edit mode.
 
@@ -685,7 +702,7 @@ Contains user-specific configuration and runtime information, including:
 - desktop_instance.json (PID of the running desktop instance)
 - webview/ (WebView2 profile data)
 - logs/
-- champion.json and items.json (Data Dragon asset caches)
+- champion.json and items.json (Data Dragon asset caches, replaced after a new patch), asset_check.json (time of the last version check, at most every 6 hours)
 - update_state.json and .update/
 
 The desktop supervisor passes LEAGUEHELPER_DATA_DIR to child processes.
@@ -704,7 +721,7 @@ coach_model.txt and coach_modes.txt are read from the application resources, not
 4. Python server/UI remains standard-library based.
 5. PowerShell collectors remain compatible with Windows PowerShell 5.1+.
 6. Runtime data belongs in user storage.
-7. AI inference must stay provider-independent. The dashboard works without a provider; AutoCoach currently requires one to start.
+7. AI inference must stay provider-independent. The dashboard and AutoCoach both work without a provider.
 8. Local alerts must not consume AI inference.
 9. Existing runtime contracts must remain backward compatible.
 10. No hidden game information may be presented as observed fact.
@@ -718,6 +735,7 @@ When investigating architecture, inspect these files first:
 - AutoCoach.ps1
 - ui/server.py
 - ui/timeline.py
+- ui/habits.py
 - ui/packs.py
 - ui/gemini.py
 - tools/desktop_app.py

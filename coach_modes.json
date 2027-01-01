@@ -2,5 +2,7 @@
   "triage": false,
   "experimental": false,
   "pressure": false,
+  "quiet": false,
+  "learning": "auto",
   "scoutNotes": ""
 }

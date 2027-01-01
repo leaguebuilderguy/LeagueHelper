@@ -302,15 +302,10 @@ foreach ($e in $d.events.Events) {
 $soulTeam = ''
 if ($orderElems -ge 4) { $soulTeam = 'ORDER' }
 elseif ($chaosElems -ge 4) { $soulTeam = 'CHAOS' }
-
-if ($lastDragon -ge 0) {
-    if ($lastDragonType -eq 'Elder') { $dSpawn = $lastDragon + 360; $dName = 'Elder' }
-    elseif ($soulTeam) { $dSpawn = $lastDragon + 360; $dName = 'Elder' }
-    else { $dSpawn = $lastDragon + 300; $dName = 'Dragon' }
-} else {
-    $dSpawn = 300
-    $dName = 'Dragon'
-}
+$schedule = Get-DragonSchedule -LastDragon $lastDragon -LastType $lastDragonType -SoulTeam $soulTeam
+$dSpawn = $schedule.Spawn
+$dName = 'Dragon'
+if ($schedule.Kind -eq 'elder') { $dName = 'Elder' }
 $dLeft = $dSpawn - $tNow
 if ($dLeft -le 0) { $dVal = "UP(" + (Fmt-Time $dSpawn) + ")" } else { $dVal = ("in {0}({1})" -f (Fmt-Time $dLeft), (Fmt-Time $dSpawn)) }
 

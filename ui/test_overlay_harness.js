@@ -59,6 +59,7 @@ function makeEl(id) {
 
 const IDS = ['dragonLab', 'donowKind', 'donowCall', 'clock', 'conn', 'sources', 'donow', 'donowText', 'death', 'deathText',
   'deathDetail', 'nextrec', 'nextText', 'ovlTop', 'connCard', 'diagCard', 'coachNotice', 'overlay-root',
+  'infoCard', 'infoSlim', 'infoBody', 'infoGoal',
   'objDragon', 'dragonVal', 'dragonState', 'objBaron', 'baronVal', 'baronState'];
 
 function loadOverlay(search, initialStorage, screen) {
@@ -491,6 +492,38 @@ sep.T.setDebug(true);
 assert(sep.els.diagCard.style.display === 'flex', 'debug mode keeps troubleshooting visible');
 sep.T.setDebug(false);
 assert(sep.els.diagCard.style.display === 'none', 'troubleshooting hides when debug mode is off');
+
+// Game summary: slim while playing, open while dead and at the start.
+const info = loadOverlay('');
+const infoGame = extra => Object.assign({ status: 'live', inGame: true, time: 700, sessionId: 's1',
+  objectives: { dragonNext: 800, elderNext: false, baronNext: 1200 },
+  summary: { kills: { mine: 5, enemy: 7 }, itemGoldDiff: -2100, down: { mine: 0, enemy: 1 }, meDead: false,
+    opponent: { champ: '<b>Zed', csDiff: -12, levelDiff: 1, itemGoldDiff: null } } }, extra);
+const isOpen = () => info.els.infoCard.classList.contains('open');
+info.T.applyGame(infoGame({ time: 20 }));
+assert(info.els.infoCard.style.display === 'flex' && isOpen(), 'summary opens at the start of the game');
+info.T.applyGame(infoGame());
+assert(!isOpen() && /5\u20137/.test(info.els.infoSlim.innerHTML) && /\u22122\.1k/.test(info.els.infoSlim.innerHTML), 'summary folds to one line while playing');
+assert(info.els.infoBody.innerHTML.indexOf('<b>Zed') < 0 && info.els.infoBody.innerHTML.indexOf('Item gold vs') < 0, 'summary escapes names and leaves unknown values out');
+info.window.__leagueHelperToggleInfo();
+assert(isOpen(), 'the shortcut unfolds the summary');
+const dead = infoGame(); dead.summary = Object.assign({}, dead.summary, { meDead: true });
+info.T.applyGame(dead);
+assert(isOpen(), 'summary is open while dead');
+info.window.__leagueHelperToggleInfo();
+assert(!isOpen(), 'the shortcut folds it again');
+info.T.applyGame(infoGame()); info.T.applyGame(dead);
+assert(isOpen(), 'the next death opens it again');
+info.T.applyFocus({ ok: true, focus: { goal: 'Recall earlier', progress: 'You hold 1,500 gold', state: 'watch', evidence: '3 of 4 games' } });
+assert(/Recall earlier/.test(info.els.infoGoal.innerHTML) && /class="watch"/.test(info.els.infoGoal.innerHTML), 'the goal and its warning are shown');
+info.T.applyGame(infoGame({ sessionId: 's2' }));
+assert(info.els.infoGoal.innerHTML === '', 'a goal from another game is not shown');
+assert(info.els.dragonVal.textContent === '1:40' && info.els.baronVal.textContent === '8:20', 'timers use the spawn times from the server');
+info.T.applyGame({ status: 'no_game', inGame: false });
+assert(info.els.infoCard.style.display === 'none', 'summary disappears after the game');
+const offPref = loadOverlay('', { 'leaguehelper.overlay.preferences.v1': JSON.stringify({ infoMode: 'off' }) });
+offPref.T.applyGame(infoGame({ time: 20 }));
+assert(offPref.els.infoCard.style.display === 'none', 'the summary can be turned off');
 
 // Edit mode outside a game.
 const edit = loadOverlay('', { 'leaguehelper.overlay.preferences.v1': JSON.stringify({ hideWhenIdle: true }) });
