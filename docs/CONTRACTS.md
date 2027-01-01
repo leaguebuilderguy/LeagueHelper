@@ -716,6 +716,10 @@ GET /api/coach also returns availability and notice. They describe the coach wor
 - availability: fresh, starting, expired, stalled, failed, disconnected, not_reporting, not_running, session_mismatch or idle.
 - notice: a short user-facing sentence, empty for fresh and idle.
 
+- localOnlyReason: no_provider or quiet while the worker status is local_only, otherwise null.
+
+GET /api/cost returns status no_provider when neither a Gemini key nor OpenCode is available, and provider_untracked with Gemini. The OpenCode cost database is read only when OpenCode is the active provider; otherwise GET /api/health reports db as ok with status not_used.
+
 Consumers must take "in game" only from /api/game. GET /api/game reports api_error, not no_game, when the Live Client refuses a connection within 10 seconds of a good snapshot; the overlay keeps its board for up to 60 seconds of api_error.
 
 GET /api/debug returns `{"ok": true, "debug": true, "source": "default"}` (source: env, config or default).
