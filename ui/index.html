@@ -796,6 +796,8 @@
   .spellopts { display: flex; flex-direction: column; gap: 8px; }
   .spellopts[hidden] { display: none; }
   .spellopts .hrow b { min-width: 44px; }
+  .spelltest { border-left: 2px solid var(--bad); padding-left: 12px; }
+  .spelltest > summary { cursor: pointer; color: var(--dim); padding: 6px 0; }
 
   /* ─── MODAL ───────────────────────────────────────────────── */
   .modal { position: fixed; inset: 0; background: rgba(8,8,8,.78); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
@@ -1287,9 +1289,9 @@
       <!-- Enemy summoner spell timers (optional, ADR-029) -->
       <section class="setupcard" aria-labelledby="setupSpellTitle">
         <h2 id="setupSpellTitle"><i class="ph-fill ph-timer" aria-hidden="true"></i>Enemy spell timers</h2>
-        <p>A small panel in the game for enemy Flash, Teleport and other summoner spells. Left click a spell when it is used, right click to clear it. Clicked late? Two small buttons, −5 s and −10 s, appear beside it for a few seconds. Click a running timer to bring them back.</p>
+        <p>A small panel in the game for enemy Flash, Teleport and other summoner spells. Left click a spell when it is used, right click to clear it. Clicked late? Two small buttons, −5&nbsp;s and −10&nbsp;s, appear beside it for a few seconds. Click a running timer to bring them back.</p>
         <label class="checkrow"><input type="checkbox" id="spellEnabled" data-spell="enabled"> Use enemy spell timers</label>
-        <p class="note" id="spellRisk"><b>Use at your own risk.</b> Riot bans timers for enemy ultimates, so those are left out. Its rules do not say whether summoner spell timers are allowed.</p>
+        <p class="note" id="spellRisk"><b>Use at your own risk.</b> Riot bans timers for enemy ultimates, so those are off and marked as test only. Its rules do not say whether summoner spell timers are allowed.</p>
         <div id="spellOptions" class="spellopts" hidden>
           <label class="checkrow"><input type="checkbox" data-spell="chat"> Start timers from chat pings</label>
           <p class="note">Reads only the chat area you choose, and only while League is in front. Nothing is saved or sent. Works with English chat and League set to Borderless.</p>
@@ -1311,6 +1313,11 @@
             </div>
           </div>
           <p class="note">Boots are counted automatically. <b>CI</b> appears only beside enemies who can have Cosmic Insight. Click it once if they do.</p>
+          <details class="spelltest">
+            <summary>Test only: enemy ultimates</summary>
+            <label class="checkrow"><input type="checkbox" data-spell="ultimates"> Also time enemy ultimates</label>
+            <p class="note"><b>Riot bans this</b>, also when you start the timer yourself, and it can cost you your account. Try it in custom games, not in ranked. Starts from chat pings such as “Kayle used R”, or from a click. Times are estimates: runes and dragons are not counted.</p>
+          </details>
           <div class="btnrow">
             <button class="mbtn" id="spellPreview">Show preview</button>
             <button class="mbtn" id="spellArea" hidden>Choose chat area again</button>

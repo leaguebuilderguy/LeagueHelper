@@ -382,7 +382,7 @@ These restrictions are mandatory.
 
 DO NOT IMPLEMENT:
 
-- Enemy cooldown tracking, above all enemy ultimates. Only exception: the optional summoner spell timers of ADR-029.
+- Enemy cooldown tracking. Only exceptions: the optional summoner spell timers and the test-only ultimate switch of ADR-029. Do not extend either.
 - Screen or pixel detection. Only exception: reading the chat area for those timers (ADR-029).
 - Minimap image detection.
 - Ward detection through image processing.

@@ -621,7 +621,8 @@ Decision:
 
 - LeagueHelper may time enemy summoner spells (Flash, Teleport and so on). The feature is off until the user turns it on in Setup.
 - A timer starts from a click by the player or from a teammate's spell ping in chat. Nothing is inferred from hidden state.
-- Enemy ultimate timers stay excluded, also when started by hand. Riot's developer policy names "automatically or manually allowing tracking enemy ultimate cooldowns" as prohibited. Pings about ultimates are ignored.
+- Enemy ultimate timers are a test-only option with their own switch, off by default and folded away in Setup. Riot's developer policy names "automatically or manually allowing tracking enemy ultimate cooldowns" as prohibited. The user knows this and asked for the option anyway, for testing (2027-01-01). Setup must keep saying that Riot bans it and that it can cost the account. Never switch it on by default, suggest it, or use its data elsewhere. Remove it before sharing the app or asking Riot for an API key.
+- While that switch is off, pings about ultimates are ignored and no ultimate data is downloaded.
 - Riot's policy does not mention summoner spells. Setup says so and says that use is at the player's own risk. Do not present the feature as allowed. Review the policy again before sharing the app.
 - Chat reading is the only permitted screen reading. It captures only the rectangle the player drew around the chat, only while League is the front window, and uses the text recognition built into Windows. Images and chat lines are not saved, logged or sent. Minimap, ward, champion and other pixel detection stay excluded, and so does reading game memory.
 - The window is never hidden from screenshots, recordings or streams. It sends no input to the game.

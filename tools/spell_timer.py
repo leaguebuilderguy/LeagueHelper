@@ -74,6 +74,7 @@ class Art:
         self.folder = Path(folder)
         self.version = None
         self.bases = {}
+        self.ultimates = {}     # champion key -> (cooldowns, icon name), or None when it cannot be timed
         self._images = {}
         self._wanted = queue.Queue()
         self._asked = {}
@@ -84,6 +85,7 @@ class Art:
             self.version = str(version)
             self._images.clear()
             self._asked.clear()
+            self.ultimates = {}
             self._wanted.put(("data/en_US", "summoner"))
 
     def icon(self, kind, name, size):
@@ -99,6 +101,13 @@ class Art:
             # Riot's art has a dark frame, which looks like a second border here.
             self._images[key] = ImageOps.crop(source, source.width // 16).resize((size, size), Image.LANCZOS)
         return self._images[key]
+
+    def want_ultimate(self, key):
+        """Fetch a champion's ultimate once; it turns up in self.ultimates."""
+        wanted = ("ultimate", key)
+        if self.version and key not in self.ultimates and time.monotonic() - self._asked.get(wanted, -60.0) >= 60.0:
+            self._asked[wanted] = time.monotonic()
+            self._wanted.put(wanted)
 
     def _fetch(self, path, url):
         if path.is_file():
@@ -123,7 +132,12 @@ class Art:
                     self.bases = {key: int(value["cooldown"][0]) for key, value in data["data"].items()
                                   if key in spelltimer.BASE_COOLDOWNS and value["cooldown"][0] >= 60}
                     continue
-                if not str(name).isalnum():
+                if not str(name).replace("_", "").isalnum():
+                    continue
+                if kind == "ultimate":
+                    data = json.loads(self._fetch(folder / (name + ".json"), "%s%s/data/en_US/champion/%s.json" % (CDN, version, name)))
+                    if version == self.version:
+                        self.ultimates = {**self.ultimates, name: spelltimer.parse_ultimate(data["data"][name])}
                     continue
                 payload = self._fetch(folder / (name + ".png"), "%s%s/img/%s/%s.png" % (CDN, version, kind, name))
                 self._images[(kind, name)] = Image.open(io.BytesIO(payload)).convert("RGBA")
@@ -188,7 +202,8 @@ def render_panel(enemies, timers, now, settings, art=None, scale=1.0, need_area=
     pad, gap = round(6 * scale), round(5 * scale)
     tick = round(icon * 0.5)
     ticks = any(enemy["cosmicPossible"] for enemy in enemies)
-    width = 2 * pad + 3 * icon + 2 * gap + (tick + gap if ticks else 0)
+    columns = 4 if settings["ultimates"] else 3
+    width = 2 * pad + columns * icon + (columns - 1) * gap + (tick + gap if ticks else 0)
     header = 0 if settings["locked"] else round(14 * scale)
     button = round(24 * scale) if need_area else 0
     height = 2 * pad + header + button + len(enemies) * (icon + gap) - gap
@@ -221,9 +236,14 @@ def render_panel(enemies, timers, now, settings, art=None, scale=1.0, need_area=
         for spell in enemy["spells"]:
             end = timers.ends.get((enemy["key"], spell["id"]))
             label = timer_label(end, now, settings["display"]) if end else ""
+            kind, learned = ("spell", spell["id"]), True
+            if spell["id"] == spelltimer.ULTIMATE:
+                x = pad + 3 * (icon + gap)      # one column, also beside a jungler
+                kind = ("spell", enemy["ultimate"][1])
+                learned = spelltimer.ultimate_rank(enemy.get("level"), len(enemy["ultimate"][0])) > 0
             fresh = bool(end) and not label and now - end < BACK_RING_SECONDS
-            _tile(image, art, "spell", spell["id"], spelltimer.SPELL_NAMES[spell["id"]], (x, y), icon,
-                  dimmed=bool(label), ring=GOOD if fresh else None)
+            _tile(image, art, *kind, spelltimer.spell_name(spell["id"]), (x, y), icon,
+                  dimmed=bool(label) or not learned, ring=GOOD if fresh else None)
             if label:
                 face = font(round(icon * (0.34 if len(label) > 4 else 0.4)))
                 draw.text((x + icon / 2, y + icon / 2), label, font=face, anchor="mm",
@@ -268,8 +288,9 @@ def render_prompt(ping, art=None, scale=1.0, share=1.0):
         _box(image, box, (46, 46, 46, 255) if index == 0 else (32, 32, 32, 255),
              (150, 150, 150, 255) if index == 0 else (66, 66, 66, 255), radius=s(5))
         _tile(image, art, "champion", enemy["key"], enemy["champ"], (box[0] + s(4), y + s(4)), s(18))
-        _tile(image, art, "spell", spell, spelltimer.SPELL_NAMES[spell], (box[0] + s(25), y + s(4)), s(18))
-        draw.text((box[0] + s(50), y + s(13)), "%s %s" % (enemy["champ"], spelltimer.SPELL_NAMES[spell]),
+        picture = enemy["ultimate"][1] if spell == spelltimer.ULTIMATE else spell
+        _tile(image, art, "spell", picture, spelltimer.spell_name(spell), (box[0] + s(25), y + s(4)), s(18))
+        draw.text((box[0] + s(50), y + s(13)), "%s %s" % (enemy["champ"], spelltimer.spell_name(spell)),
                   font=font(s(12)), fill=TEXT, anchor="lm")
         hits.append((box, "choose", enemy, spell))
         y += s(30)
@@ -632,6 +653,7 @@ class SpellTimerApp:
         self.reader = spelltimer.ChatReader(now)
         self.watcher = watcher or ChatWatcher(self.events.put)
         self.enemies, self.session, self.preview = [], None, False
+        self._rows = []               # the enemies without their ultimates
         self._game_time, self._game_read_at, self._seen_game_at = 0.0, now(), None
         self.prompt, self.prompt_until, self.last_ping = None, 0.0, ""
         self.panel = window_factory("LeagueHelper spell timers", self.on_panel)
@@ -657,6 +679,7 @@ class SpellTimerApp:
             # Our own newer position or area has not been saved yet.
             saved = {**saved, **{key: self.settings[key] for key in ("x", "y", "chatArea")}}
         self.settings = saved
+        rows = self._rows
         live = game.get("status") == "live" and game.get("enemyTeam")
         if live:
             self.art.use_version(game.get("assetVersion"))
@@ -666,20 +689,28 @@ class SpellTimerApp:
                 self.timers.clear()
                 self.reader.restart()
                 self.close_question()
-            self.enemies = spelltimer.enemies_from_game(game)
+            rows = spelltimer.enemies_from_game(game)
             self._seen_game_at = self._now()
             self._game_time, self._game_read_at = float(game.get("time") or 0.0), self._now()
         elif snapshot.get("preview"):
             self.art.use_version(game.get("assetVersion"))
             if not self.preview:
-                self.preview, self.session, self.enemies = True, None, DEMO
+                self.preview, self.session, rows = True, None, DEMO
                 self.timers.clear()
                 self._game_time, self._game_read_at = 900.0, self._now()
         elif self.preview or self._seen_game_at is None or game.get("status") == "no_game" \
                 or self._now() - self._seen_game_at > MAX_GAME_GAP_SECONDS:
-            self.preview, self.session, self.enemies, self._seen_game_at = False, None, [], None
+            self.preview, self.session, rows, self._seen_game_at = False, None, [], None
             self.timers.clear()
             self.close_question()
+        self._rows = rows
+        if self.settings["ultimates"]:
+            for enemy in rows:
+                self.art.want_ultimate(enemy["key"])
+            self.enemies = spelltimer.with_ultimates(rows, self.art.ultimates)
+        else:
+            self.enemies = rows
+            self.timers.drop_ultimates()
         reading = self.settings["enabled"] and self.settings["chat"] and self.enemies and not self.preview
         area = self.settings["chatArea"] if reading and self._pick_from is None else None
         if area != self.watcher.area:
@@ -708,7 +739,7 @@ class SpellTimerApp:
                 self.prompt_until = self._now() + PROMPT_SECONDS
 
     def _heard(self, enemy, spell):
-        self.last_ping = "%s %s" % (enemy["champ"], spelltimer.SPELL_NAMES[spell])
+        self.last_ping = "%s %s" % (enemy["champ"], spelltimer.spell_name(spell))
 
     def close_question(self):
         self.prompt, self._question_drawn = None, None
@@ -854,7 +885,8 @@ class SpellTimerApp:
                             now - end < BACK_RING_SECONDS) for key, end in sorted(self.timers.ends.items()))
             look = (labels, tuple(sorted(self.timers.cosmic)), need_area, state, len(self.art._images),
                     tuple((e["key"], e["cosmicPossible"], tuple(s["id"] for s in e["spells"])) for e in self.enemies),
-                    tuple(str(self.settings[k]) for k in ("x", "y", "size", "display", "locked")), self._screen())
+                    tuple(str(self.settings[k]) for k in ("x", "y", "size", "display", "locked", "ultimates")),
+                    tuple(spelltimer.ultimate_rank(e.get("level")) for e in self.enemies if e.get("ultimate")), self._screen())
             if look != self._drawn or not self.panel.visible:
                 image, self._hits = render_panel(self.enemies, self.timers, now, self.settings, self.art,
                                                  self.scale, need_area, state)

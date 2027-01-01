@@ -501,6 +501,7 @@ Check in a real game:
 - League must be set to Borderless. Clicking a spell must not interrupt movement or key presses.
 - Read rate of real chat pings at the user's HUD and chat scale, and how often the question appears without need.
 - Ping wording: the parser is built on "Name (Champion): Enemy Spell", taken from the user's own tool.
+- Ultimate pings (test only, off by default, not for ranked): wording is built on "Kayle used R - Divine Judgment". Lengths ignore runes and dragons, so an ultimate can be back sooner.
 - Whether the Live Client still gives rune trees for enemies. Without them CI is shown for everyone.
 
 ## v1.1.0: dashboard in its own window (2027-01-01)
@@ -790,7 +791,7 @@ Use observed game information only.
 Distinguish observations, calculations, predictions and unknown information.
 
 [DONT]
-Enemy cooldown tracking (except the optional summoner spell timers of ADR-029; never ultimates).
+Enemy cooldown tracking (except the optional summoner spell timers and the test-only ultimate switch of ADR-029).
 
 [DONT]
 Screen, pixel, minimap or ward detection.

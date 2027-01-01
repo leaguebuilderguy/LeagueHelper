@@ -207,6 +207,7 @@ ITEM_COSTS = {}
 ITEM_INTO = {}
 PURCHASE_CATALOG = {}
 SPELL_HASTE = {}
+ULTIMATE_HASTE = {}
 
 _UNSET = object()
 
@@ -475,7 +476,7 @@ def load_item_data(catalog=None):
 
 def refresh_asset_state():
     global CHAMPS, ITEMS, ITEM_NAMES, ITEM_DISPLAY, ITEM_COSTS, ITEM_INTO
-    global PURCHASE_CATALOG, SPELL_HASTE
+    global PURCHASE_CATALOG, SPELL_HASTE, ULTIMATE_HASTE
     champ_obj = _try_catalog(CHAMP_FILE, 'champion')
     item_obj = _try_catalog(ITEM_FILE, 'item')
     if champ_obj:
@@ -494,6 +495,7 @@ def refresh_asset_state():
         ASSETS['itemCount'] = 0
     ITEMS, ITEM_NAMES, ITEM_DISPLAY, ITEM_COSTS, ITEM_INTO = load_item_data(item_obj)
     SPELL_HASTE = spelltimer.item_haste(item_obj)
+    ULTIMATE_HASTE = spelltimer.ultimate_item_haste(item_obj)
     try:
         PURCHASE_CATALOG = purchase.load_catalog(item_obj) if item_obj else {}
     except Exception:
@@ -921,6 +923,7 @@ def player_obj(p, mine, ap):
         'treeIds': [runes[key].get('id') for key in ('primaryRuneTree', 'secondaryRuneTree')
                     if isinstance(runes.get(key), dict)],
         'spellHaste': max([SPELL_HASTE.get(i['id'], 0) for i in items or []], default=0),
+        'ultimateHaste': sum(ULTIMATE_HASTE.get(i['id'], 0) for i in items or []),
         'team': p.get('team'),
         'me': mine,
         'dead': p.get('isDead') if isinstance(p.get('isDead'), bool) else None,

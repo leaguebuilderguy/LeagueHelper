@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import traceback
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -209,9 +210,32 @@ def check_reading():
           "both spell pings are found and the ultimate is ignored")
 
 
+def check_riot_data():
+    """The real files of this patch still have the fields that the timers read."""
+    def get(path):
+        with urllib.request.urlopen("https://ddragon.leagueoflegends.com/" + path, timeout=30) as response:
+            return json.load(response)
+    version = get("api/versions.json")[0]
+    items = get("cdn/%s/data/en_US/item.json" % version)
+    haste = spelltimer.ultimate_item_haste(items)
+    with tempfile.TemporaryDirectory() as folder:
+        art = spell_timer.Art(folder)
+        art.use_version(version)
+        for key in ("Kayle", "MonkeyKing", "Nidalee"):
+            art.want_ultimate(key)
+        wait_for(lambda: len(art.ultimates) == 3, "the ultimates are downloaded")
+        wait_for(lambda: art.icon("spell", art.ultimates["Kayle"][1], 32), "the ultimate icon is downloaded")
+    champions = get("cdn/%s/data/en_US/championFull.json" % version)["data"]
+    found = {key: spelltimer.parse_ultimate(value) for key, value in champions.items()}
+    results.append("patch %s: %d items with haste on ultimates; boots %s; Kayle %s; %d of %d ultimates can be timed, not: %s" % (
+        version, len(haste), spelltimer.item_haste(items), found["Kayle"], sum(map(bool, found.values())), len(found),
+        " ".join(key for key, value in found.items() if not value)))
+    check(len(haste) > 30 and sum(map(bool, found.values())) > 140 and found["Nidalee"] is None, "Riot's data is understood")
+
+
 if __name__ == "__main__":
     failed = False
-    for part in (main, check_reading):
+    for part in (main, check_reading, check_riot_data):
         try:
             part()
         except BaseException:

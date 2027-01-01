@@ -88,6 +88,26 @@ class AppTests(unittest.TestCase):
         self.press('spell', 'right', 'SummonerFlash', 'Pantheon')
         self.assertFalse(self.app.late.visible)
 
+    def test_ultimates_only_with_their_own_switch(self):
+        self.app.art.ultimates = {'Pantheon': ([180.0, 165.0, 150.0], 'PantheonR')}
+        line = '14:59 Bob (Lux): Pantheon used R'
+        self.update()
+        self.app.on_chat([line])
+        self.assertEqual(self.app.timers.ends, {})
+        self.settings['ultimates'] = True
+        self.app.reader.restart()
+        self.update()
+        self.app.on_chat([line])
+        self.assertEqual(self.app.timers.ends, {('Pantheon', 'Ultimate'): 899 + 180})
+        self.app.draw()
+        self.press('spell', 'right', 'Ultimate', 'Pantheon')
+        self.press('spell', spell='Ultimate', champ='Pantheon')
+        self.assertEqual(self.app.timers.ends, {('Pantheon', 'Ultimate'): 1080})
+        self.settings['ultimates'] = False
+        self.update()
+        self.assertEqual(self.app.timers.ends, {})
+        self.assertFalse(any(h[3] == 'Ultimate' for h in self.app._hits))
+
     def test_a_click_uses_the_newest_boots(self):
         enemy = {**GAME['enemyTeam'][0], 'spellHaste': 10}
         self.update({**GAME, 'enemyTeam': [enemy, GAME['enemyTeam'][1]]})

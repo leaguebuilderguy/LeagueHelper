@@ -1,8 +1,8 @@
 """Optional timers for enemy summoner spells: settings, cooldowns and chat pings.
 
 Everything here is plain logic without a window, so the server, the timer window
-(tools/spell_timer.py) and the tests share it. Enemy ultimates are left out on
-purpose: Riot forbids timing them, by hand too. See ADR-029.
+(tools/spell_timer.py) and the tests share it. Enemy ultimates are a test-only
+option with its own switch: Riot forbids timing them, by hand too. See ADR-029.
 """
 import difflib
 import json
@@ -16,6 +16,7 @@ SIZES = ('small', 'medium', 'large')
 DEFAULTS = {
     'enabled': False,
     'chat': True,         # does nothing until a chat area has been chosen
+    'ultimates': False,   # test only: Riot prohibits timing enemy ultimates
     'ask': True,          # ask when a ping was not fully recognised
     'display': 'left',    # time left, or the game time at which the spell is back
     'size': 'medium',
@@ -38,6 +39,8 @@ SPELL_NAMES = {
     'SummonerHaste': 'Ghost', 'SummonerBoost': 'Cleanse', 'SummonerExhaust': 'Exhaust',
     'SummonerBarrier': 'Barrier', 'SummonerDot': 'Ignite', 'SummonerSmite': 'Smite',
 }
+ULTIMATE = 'Ultimate'     # the spell id used for every champion's R
+ULTIMATE_MIN_COOLDOWN = 10   # form swaps and charges have no usable value
 # Teleport becomes Unleashed Teleport at 10:00 and then depends on level. Top
 # laners get 30 s less for their finished role quest, which cannot be seen, so
 # the earlier time is used for them: better ready too soon than too late.
@@ -49,6 +52,9 @@ INSPIRATION_TREE = 8300
 # Used only until the item list has been downloaded.
 BOOTS_HASTE = {3158: 10, 3171: 10}
 ITEM_HASTE_RE = re.compile(r'(\d{1,3})\s+Summoner Spell Haste', re.IGNORECASE)
+STATS_RE = re.compile(r'<stats>(.*?)</stats>', re.DOTALL | re.IGNORECASE)
+ABILITY_HASTE_RE = re.compile(r'(\d{1,3})\s+Ability Haste', re.IGNORECASE)
+ULTIMATE_HASTE_RE = re.compile(r'(\d{1,3})\s+Ultimate (?:Ability )?Haste', re.IGNORECASE)
 ROLE_ORDER = {'TOP': 0, 'JUNGLE': 1, 'MIDDLE': 2, 'BOTTOM': 3, 'UTILITY': 4}
 
 
@@ -59,7 +65,7 @@ def _whole(value):
 
 
 def _valid(key, value):
-    if key in ('enabled', 'chat', 'ask', 'locked'):
+    if key in ('enabled', 'chat', 'ultimates', 'ask', 'locked'):
         return isinstance(value, bool)
     if key == 'display':
         return value in DISPLAYS
@@ -120,6 +126,57 @@ def item_haste(catalog):
     return found or dict(BOOTS_HASTE)
 
 
+def spell_name(spell):
+    return ULTIMATE if spell == ULTIMATE else SPELL_NAMES[spell]
+
+
+def ultimate_item_haste(catalog):
+    """{item id: haste on ultimates} read from the current patch's item texts.
+
+    Ability haste counts only from the stats list, because haste in the running
+    text usually has a condition that cannot be seen.
+    """
+    found = {}
+    for key, item in ((catalog or {}).get('data') or {}).items():
+        text = str(item.get('description') or '') if isinstance(item, dict) else ''
+        stats = STATS_RE.search(text)
+        plain = [re.sub(r'<[^>]+>', ' ', part) for part in (stats[1] if stats else '', text)]
+        matches = (ABILITY_HASTE_RE.search(plain[0]), ULTIMATE_HASTE_RE.search(plain[1]))
+        haste = sum(int(match[1]) for match in matches if match)
+        if haste and str(key).isdigit():
+            found[int(key)] = haste
+    return found
+
+
+def parse_ultimate(champion):
+    """(cooldown per rank, icon name) from Riot's champion file, or None when it cannot be timed."""
+    try:
+        spell = champion['spells'][3]
+        cooldowns = [float(value) for value in spell['cooldown']]
+        icon = str(spell['image']['full']).rsplit('.', 1)[0]
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+    return (cooldowns, icon) if cooldowns and min(cooldowns) >= ULTIMATE_MIN_COOLDOWN else None
+
+
+def ultimate_rank(level, ranks=3):
+    """The rank a player normally has at this level. 0 means not learned yet."""
+    rank = sum((level or 1) >= needed for needed in (6, 11, 16))
+    return rank + 1 if ranks == 4 else min(rank, ranks)
+
+
+def ultimate_cooldown(cooldowns, level, haste=0):
+    rank = ultimate_rank(level, len(cooldowns or []))
+    return int(round(cooldowns[rank - 1] * 100 / (100 + max(0, haste)))) if cooldowns and rank else None
+
+
+def with_ultimates(enemies, ultimates):
+    """The enemy rows plus their ultimate. ultimates: {champion key: (cooldowns, icon name)}."""
+    return [{**enemy, 'ultimate': ultimates[enemy['key']],
+             'spells': enemy['spells'] + [{'id': ULTIMATE, 'name': ULTIMATE}]}
+            if ultimates.get(enemy['key']) else enemy for enemy in enemies]
+
+
 def may_have_cosmic(tree_ids):
     """Cosmic Insight needs the Inspiration tree. Unknown trees count as possible."""
     known = [t for t in tree_ids or [] if t]
@@ -153,6 +210,7 @@ def enemies_from_game(game):
             rows.append({'key': player.get('key') or player['champ'], 'champ': player['champ'],
                          'role': player.get('pos') or '', 'level': player.get('level'),
                          'boots': player.get('spellHaste') or 0,
+                         'ultimateHaste': player.get('ultimateHaste') or 0,
                          'cosmicPossible': may_have_cosmic(player.get('treeIds')), 'spells': spells})
     return sorted(rows, key=lambda row: ROLE_ORDER.get(str(row['role']).upper(), 9))
 
@@ -180,8 +238,11 @@ class Timers:
         if self.left(key, now) > 0:
             return False
         used_at = now if used_at is None else used_at
-        seconds = remaining or cooldown(spell, used_at, enemy.get('level'), enemy.get('role'),
-                                        enemy.get('boots') or 0, enemy['key'] in self.cosmic, self.bases)
+        if spell == ULTIMATE:
+            seconds = remaining or ultimate_cooldown(enemy['ultimate'][0], enemy.get('level'), enemy.get('ultimateHaste') or 0)
+        else:
+            seconds = remaining or cooldown(spell, used_at, enemy.get('level'), enemy.get('role'),
+                                            enemy.get('boots') or 0, enemy['key'] in self.cosmic, self.bases)
         if not seconds or used_at + seconds <= now:
             return False
         self.ends[key] = used_at + seconds
@@ -191,6 +252,9 @@ class Timers:
         """The spell was used this much before the click."""
         if self.left(key, now) > 0:
             self.ends[key] = max(now, self.ends[key] - seconds)
+
+    def drop_ultimates(self):
+        self.ends = {key: end for key, end in self.ends.items() if key[1] != ULTIMATE}
 
     def reset(self, key):
         self.ends.pop(key, None)
@@ -206,6 +270,8 @@ class Timers:
         before = enemy['key'] in self.cosmic
         self.cosmic.symmetric_difference_update({enemy['key']})
         for spell in enemy['spells']:
+            if spell['id'] == ULTIMATE:
+                continue   # the rune is for summoner spells only
             key = (enemy['key'], spell['id'])
             full = cooldown(spell['id'], now, enemy.get('level'), enemy.get('role'),
                             enemy.get('boots') or 0, before, self.bases)
@@ -246,6 +312,16 @@ def _champion_match(words, champ):
                default=(0.0, 0))
 
 
+def _read_ultimate(body, word, remaining):
+    """"Kayle used R - Divine Judgment": (sure, champion words) or None.
+
+    Other wording is only certain with a time, as in "Kayle ult 45s".
+    """
+    words = re.findall(r"[\w'.&|]+", body[:word.start()])
+    used = bool(words) and words[-1].lower() == 'used'
+    return used or remaining is not None, ''.join(w for w in words if w.lower() not in FILLER)
+
+
 def read_ping(line, enemies):
     """Understand one chat line.
 
@@ -258,13 +334,25 @@ def read_ping(line, enemies):
     if not match:
         return None
     body = match['body'].strip()
-    if ULTIMATE_RE.search(body) or NOT_A_USE_RE.search(body):
+    ultimates = [(enemy, ULTIMATE) for enemy in enemies if enemy.get('ultimate')]
+    if NOT_A_USE_RE.search(body) or ULTIMATE_RE.search(body) and not ultimates:
         return None
     seconds = REMAINING_RE.search(body)
     remaining = None
     if seconds:
         remaining = int(seconds['sec']) if seconds['sec'] else int(seconds['m']) * 60 + int(seconds['s'])
         body = (body[:seconds.start()] + body[seconds.end():]).strip()
+    result = {'stamp': int(stamp[1]) * 60 + int(stamp[2]) if stamp else None,
+              'remaining': remaining if remaining and remaining <= 420 else None, 'text': body}
+    word = ULTIMATE_RE.search(body)
+    if word:
+        sure, champ = _read_ultimate(body, word, result['remaining'])
+        ranked = sorted(ultimates, key=lambda option: -_similar(champ, option[0]['champ']))
+        score = _similar(champ, ranked[0][0]['champ'])
+        if score < LIKELY:
+            return None
+        sure = sure and score >= CERTAIN
+        return {**result, 'sure': sure, 'options': ranked[:1 if sure else 2]}
     words = [w for w in re.findall(r"[\w'.&|]+", body) if _letters(w) and w.lower() not in FILLER]
     if not 2 <= len(words) <= 4:
         return None
@@ -274,6 +362,8 @@ def read_ping(line, enemies):
         champ_score, used = _champion_match(words, enemy['champ'])
         rest = words[used:]
         for spell in enemy['spells']:
+            if spell['id'] == ULTIMATE:
+                continue
             names = {SPELL_NAMES[spell['id']], str(spell['name']).split()[-1]}
             spell_score = max((_similar(word, name) for word in rest for name in names), default=0.0)
             scored.append((champ_score + spell_score, champ_score, spell_score, len(rest), enemy, spell['id']))
@@ -286,9 +376,7 @@ def read_ping(line, enemies):
     sure = champ_score >= CERTAIN and spell_score >= CERTAIN and rest == 1
     if not sure and rest > 1 and min(champ_score, spell_score) < LIKELY:
         return None   # an ordinary sentence that happens to hold a similar word
-    return {'stamp': int(stamp[1]) * 60 + int(stamp[2]) if stamp else None,
-            'remaining': remaining if remaining and remaining <= 420 else None,
-            'text': body, 'sure': sure,
+    return {**result, 'sure': sure,
             'options': [(row[4], row[5]) for row in scored[:1 if sure else 2]]}
 
 

@@ -762,7 +762,7 @@ GET /api/spell-timer returns settings, preview (boolean), running (the timer win
 
 POST /api/spell-timer takes any of the settings, plus preview (true shows example timers for two minutes) and status (sent by the timer window). It returns the same structure. An unknown or invalid value is a 400 and changes nothing.
 
-Each player in GET /api/game also has spellIds (Data Dragon ids in slot order, null when unknown), treeIds (primary and secondary rune tree ids) and spellHaste (summoner spell haste from items).
+Each player in GET /api/game also has spellIds (Data Dragon ids in slot order, null when unknown), treeIds (primary and secondary rune tree ids) spellHaste (summoner spell haste from items) and ultimateHaste (haste on ultimates from items).
 
 ### HTTP security
 
@@ -994,7 +994,7 @@ Optional file in user storage: `{"x", "y", "width", "height", "maximized"}` in p
 
 ### spell_timer.json
 
-Optional file in user storage, written by the server only. Fields: enabled (false), chat (true), ask (true), display (left or back), size (small, medium or large), locked (false), x and y (screen pixels or null), chatArea ([left, top, right, bottom] in screen pixels or null). Missing or invalid fields use the default.
+Optional file in user storage, written by the server only. Fields: enabled (false), chat (true), ask (true), ultimates (false, test only), display (left or back), size (small, medium or large), locked (false), x and y (screen pixels or null), chatArea ([left, top, right, bottom] in screen pixels or null). Missing or invalid fields use the default.
 
 ### Desktop command line
 

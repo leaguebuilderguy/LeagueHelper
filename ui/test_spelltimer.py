@@ -120,6 +120,56 @@ class PingTests(unittest.TestCase):
         self.assertEqual(read_ping('14:00 Bob (Lux): Pantheon Flash 45s', ENEMIES)['remaining'], 45)
 
 
+class UltimateTests(unittest.TestCase):
+    """A test-only option: nothing here works unless the player switched it on."""
+    KAYLE = ([160.0, 120.0, 80.0], 'KayleR')
+
+    def rows(self):
+        return spelltimer.with_ultimates(ENEMIES, {'Kayle': self.KAYLE, 'Pantheon': ([180.0, 165.0, 150.0], 'PantheonR'), 'Milio': None})
+
+    def best(self, line):
+        ping = read_ping(line, self.rows())
+        return ping and (ping['sure'], [(e['key'], s) for e, s in ping['options']], ping['remaining'])
+
+    def test_off_by_default(self):
+        self.assertFalse(spelltimer.DEFAULTS['ultimates'])
+
+    def test_used_r_starts_and_other_wording_needs_a_time(self):
+        kayle = [('Kayle', 'Ultimate')]
+        self.assertEqual(self.best('14:19 Bob (Lux): Kayle used R - Divine Judgment'), (True, kayle, None))
+        self.assertEqual(self.best('Bob (Lux): Kayle ult 45s'), (True, kayle, 45))
+        sure, options, _ = self.best('Bob (Lux): Kayle R')
+        self.assertEqual((sure, options[0], len(options)), (False, kayle[0], 2))
+        self.assertFalse(self.best('Bob (Lux): Kaylo used R')[0])
+
+    def test_other_ultimate_talk_is_ignored(self):
+        for line in ('Bob (Lux): Milio used R', 'Bob (Lux): use ult', 'Bob (Lux): i think Kayle used R', 'Bob (Lux): Kayle ult ready',
+                     'Bob (Lux): ult?', 'Bob (Lux): my ult 20s'):
+            self.assertIsNone(self.best(line), line)
+        self.assertEqual(self.best('Bob (Lux): Kayle Flash')[:2], (True, [('Kayle', 'SummonerFlash')]))
+
+    def test_length_follows_level_and_haste(self):
+        cooldowns = self.KAYLE[0]
+        self.assertEqual([spelltimer.ultimate_cooldown(cooldowns, level) for level in (5, 6, 11, 16, None)], [None, 160, 120, 80, None])
+        self.assertEqual(spelltimer.ultimate_cooldown(cooldowns, 6, 60), 100)
+        self.assertEqual(spelltimer.ultimate_rank(1, 4), 1)
+        timers, kayle = Timers(), next(e for e in self.rows() if e['key'] == 'Kayle')
+        self.assertTrue(timers.start(kayle, 'Ultimate', 100))
+        timers.toggle_cosmic(kayle, 110)
+        self.assertEqual(timers.ends[('Kayle', 'Ultimate')], 260)
+        timers.drop_ultimates()
+        self.assertEqual(timers.ends, {})
+
+    def test_riot_data(self):
+        spell = {'cooldown': [160, 120, 80], 'image': {'full': 'KayleR.png'}}
+        self.assertEqual(spelltimer.parse_ultimate({'spells': [{}, {}, {}, spell]}), self.KAYLE)
+        self.assertIsNone(spelltimer.parse_ultimate({'spells': [{}, {}, {}, {**spell, 'cooldown': [3, 3, 3]}]}))
+        self.assertIsNone(spelltimer.parse_ultimate({'spells': []}))
+        catalog = {'data': {'1': {'description': '<stats><attention>25</attention> Ability Haste</stats> Gain 20 Ultimate Ability Haste.'},
+                            '2': {'description': '<stats></stats> Gain 30 Ability Haste after a takedown.'}}}
+        self.assertEqual(spelltimer.ultimate_item_haste(catalog), {1: 45})
+
+
 class ReaderTests(unittest.TestCase):
     def setUp(self):
         self.now = 1000.0
@@ -186,7 +236,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(state['settings']['chatArea'], [0, 0, 400, 200])
 
     def test_bad_input_changes_nothing(self):
-        for body in ({'enabled': 'yes'}, {'ultimates': True}, {'chatArea': [0, 0, 1, 1]}, {'size': ['small']}):
+        for body in ({'enabled': 'yes'}, {'ultimates': 'yes'}, {'gold': True}, {'chatArea': [0, 0, 1, 1]}, {'size': ['small']}):
             self.assertEqual(self.call(body)[0], 400, body)
         self.assertEqual(self.call()[1]['settings'], spelltimer.DEFAULTS)
 

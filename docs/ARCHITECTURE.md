@@ -171,6 +171,7 @@ Optional enemy summoner spell timers (ADR-029), off by default. desktop_app.py s
 - ui/spelltimer.py holds the logic without a window: settings, cooldowns, ping reading, timers in game time. The server uses it too.
 - It polls GET /api/spell-timer and GET /api/game. Haste from boots comes from the current item texts. The Cosmic Insight tick (CI) appears only for enemies whose rune trees include Inspiration.
 - Unleashed Teleport (from 10:00) depends on level. For top laners the finished role quest is assumed because it cannot be seen. Smite and the extra Teleport from the top quest are not timed.
+- The test-only `ultimates` setting adds one column for enemy ultimates. They start from "used R" pings or a click. Length comes from Riot's champion file by level, minus item haste; form swaps and charges are not timed.
 - Chat reading captures the chosen area once a second while League is in front, and ignores lines whose chat time is more than 15 seconds old.
 
 tests/check_spell_timer.py clicks the real window in CI.
