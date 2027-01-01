@@ -118,7 +118,8 @@
   #donow .ahead { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-width: 0; }
   #donow .glyph { align-self: center; color: var(--accent); background: var(--accent-bg); }
   #donow .acall { min-width: 0; font-size: 13px; font-weight: 700; color: var(--dim); overflow-wrap: anywhere; }
-  #donow .acall:empty { display: none; }
+  #donow .acall:empty, #donow .sure:empty { display: none; }
+  #donow .sure { flex: 0 0 auto; padding: 1px 7px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; font-size: 12px; font-weight: 500; color: #C4C4C4; }
   #donow[data-kind="alert"] { --accent: var(--warn); --accent-bg: rgba(227,154,76,.16); }
   #donow[data-kind="objective"] { --accent: #C4C4C4; --accent-bg: rgba(255,255,255,.08); }
   #donow[data-kind="death"] { --accent: var(--bad); --accent-bg: rgba(224,102,92,.18); }
@@ -221,7 +222,7 @@
   <div class="ovl fit" id="connCard" data-label="Status"><div class="conn conn-wait" id="conn" role="status" aria-live="polite">Connecting</div></div>
   <div class="ovl fit obj" id="objDragon" data-label="Dragon"><h2 class="lab" id="dragonLab" aria-label="dragon">Dragon</h2><span class="val" id="dragonVal">--:--</span><span class="state" id="dragonState"></span></div>
   <div class="ovl fit obj" id="objBaron" data-label="Baron"><h2 class="lab" aria-label="baron">Baron</h2><span class="val" id="baronVal">--:--</span><span class="state" id="baronState"></span></div>
-  <article class="ovl line" id="donow" data-label="Coaching" role="status" aria-live="polite" aria-atomic="true" style="display:none"><div class="ahead"><span class="glyph" id="donowKind" aria-hidden="true">Do now</span><span class="acall" id="donowCall"></span></div><div class="text" id="donowText"></div></article>
+  <article class="ovl line" id="donow" data-label="Coaching" role="status" aria-live="polite" aria-atomic="true" style="display:none"><div class="ahead"><span class="glyph" id="donowKind" aria-hidden="true">Do now</span><span class="sure" id="donowSure"></span><span class="acall" id="donowCall"></span></div><div class="text" id="donowText"></div></article>
   <article class="ovl line" id="nextrec" data-label="Otherwise" style="display:none"><span class="glyph" aria-hidden="true">Otherwise</span><span class="text" id="nextText"></span></article>
   <article class="ovl line" id="death" data-label="Death report" aria-label="death report" style="display:none">
     <div class="dhead"><span class="dtag" aria-hidden="true">Death report</span><span class="dtext" id="deathText"></span></div>
@@ -704,6 +705,8 @@ function tick(){
   renderDeath();
 }
 
+/* Only unsure AI advice gets a word. Facts and sure calls stay untagged. */
+var SURE_WORDS = { medium: 'likely', low: 'guess' };
 /* The same plain labels as COACH_LABELS in index.html. */
 var READOUT_LABELS = { ALT: 'Otherwise', ABSTAIN: 'Not known', TRIAGE: 'Priorities', EXPERIMENTAL: 'Untested idea' };
 /* The AI writes its headline in capitals. Show it as a sentence, with names intact
@@ -790,7 +793,7 @@ function localCoachCandidate(now){
   if (age == null) return null;
   if (!coachDoNow(c.text)) return null;
   var parts = coachParts(c.text);
-  return { text: parts.text, call: parts.call, why: parts.why, alt: parts.alt, priority: KIND_PRIORITY.coach, kind: 'coach', source: 'coach', age: age };
+  return { text: parts.text, call: parts.call, why: parts.why, alt: parts.alt, priority: KIND_PRIORITY.coach, kind: 'coach', source: 'coach', age: age, sure: SURE_WORDS[c.confidence] || '' };
 }
 
 function localDeathCandidate(now){
@@ -828,7 +831,7 @@ function apiCandidate(now){
   var parts = kind === 'coach' ? coachParts(a.text)
     : { text: privacyText(String(a.text || '').replace(/^\s*\[DERIVED\]\s*/i, ''), privacyStrict), call: '', why: [], alt: '' };
   if (!parts.text) return null;
-  return { text: parts.text, call: parts.call, why: parts.why, alt: parts.alt, priority: priority, kind: kind, source: typeof a.source === 'string' && a.source ? a.source : kind, age: age };
+  return { text: parts.text, call: parts.call, why: parts.why, alt: parts.alt, priority: priority, kind: kind, source: typeof a.source === 'string' && a.source ? a.source : kind, age: age, sure: kind === 'coach' ? SURE_WORDS[a.confidence] || '' : '' };
 }
 
 function localHighest(now){
@@ -869,7 +872,7 @@ function refreshAction(){
   try { alt = altCandidate(performance.now()) || ''; } catch (e) { alt = ''; }
   var why = a && a.why ? a.why.slice() : [];
   if (a && a.alt && a.alt !== alt) why.push(READOUT_LABELS.ALT + ': ' + a.alt);
-  var key = a ? [a.priority, a.kind, a.text, a.call || '', why.join('|')].join('|') : '';
+  var key = a ? [a.priority, a.kind, a.text, a.call || '', a.sure || '', why.join('|')].join('|') : '';
   if (key !== renderedActionKey) {
     renderedActionKey = key;
     if (el && txt) {
@@ -880,6 +883,8 @@ function refreshAction(){
         el.dataset.kind = a.kind;
         var glyph = document.getElementById('donowKind');
         if (glyph) glyph.textContent = KIND_GLYPH[a.kind] || 'Do now';
+        var sure = document.getElementById('donowSure');
+        if (sure) sure.textContent = a.sure || '';
         var call = document.getElementById('donowCall');
         if (call) call.textContent = a.call || '';
         el.style.display = 'flex';
@@ -913,6 +918,7 @@ function applyCoach(j){
     sessionId: j.sessionId == null ? null : String(j.sessionId),
     notice: typeof j.notice === 'string' ? j.notice : '',
     availability: typeof j.availability === 'string' ? j.availability : '',
+    confidence: typeof j.confidence === 'string' ? j.confidence : '',
     fetchedAt: performance.now()
   };
   refreshAction();
@@ -1062,7 +1068,8 @@ function applyAction(j){
       observedAt: a.observedAt,
       ageSec: num(a.ageSec),
       expiresAt: a.expiresAt,
-      source: typeof a.source === 'string' ? a.source : ''
+      source: typeof a.source === 'string' ? a.source : '',
+      confidence: typeof a.confidence === 'string' ? a.confidence : ''
     } : null,
     fetchedAt: performance.now()
   };

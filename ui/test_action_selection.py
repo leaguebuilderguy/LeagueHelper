@@ -71,6 +71,11 @@ class ActionSelectionDismissTests(unittest.TestCase):
         alert = dict(self.candidates[1], text='5v4 until 16:00.', gameTime=950.0, observedAt=100.0)
         self.assertEqual(server.select_action([alert], now=116.0), (None, True))
 
+    def test_confidence_is_passed_on_only_when_stated(self):
+        item = dict(self.candidates[2], confidence='low')
+        self.assertEqual(server.select_action([item], now=102.0)[0]['confidence'], 'low')
+        self.assertNotIn('confidence', server.select_action([dict(item, confidence=None)], now=102.0)[0])
+
     def test_respawn_call_ends_the_death_report(self):
         death = {'kind': 'death', 'text': 'Buy', 'observedAt': 100.0, 'sessionId': 's1', 'source': 'death', 'gameTime': 600.0}
         call = {'kind': 'alert', 'text': '5v4, FIGHT', 'observedAt': 99.0, 'sessionId': 's1', 'source': 'alert',

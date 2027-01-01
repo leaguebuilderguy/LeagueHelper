@@ -84,6 +84,11 @@ class DashboardBridge:
         return True
 
 
+class FlashInfo(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint32), ("hwnd", ctypes.c_void_p), ("dwFlags", ctypes.c_uint32),
+                ("uCount", ctypes.c_uint32), ("dwTimeout", ctypes.c_uint32)]
+
+
 class DashboardWindow:
     def __init__(self, url, data_dir, dispatch, open_browser, logger, bridge=None,
                  icon=None, record=None, timeout=OPEN_TIMEOUT_SECONDS):
@@ -245,15 +250,22 @@ class DashboardWindow:
         user32 = ctypes.windll.user32
         if user32.IsIconic(handle):
             user32.ShowWindow(handle, 9 if focus else 4)  # SW_RESTORE or SW_SHOWNOACTIVATE
+        if not focus:
+            user32.ShowWindow(handle, 8)  # SW_SHOWNA: visible without becoming active
         native.Show()
-        self._set_asleep_ui(False)
+        self._set_asleep_ui(False, focus)
+        if not focus:
+            # Behind everything else, with a flashing taskbar button that stays lit.
+            user32.SetWindowPos(handle, ctypes.c_void_p(1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+            flash = FlashInfo(ctypes.sizeof(FlashInfo), handle, 0x0002 | 0x000C, 3, 0)
+            user32.FlashWindowEx(ctypes.byref(flash))
+            return
         # Topmost and back puts it above other windows even when Windows refuses
         # to move the keyboard focus. Flags: keep size, position and focus.
         for order in (-1, -2):
             user32.SetWindowPos(handle, ctypes.c_void_p(order), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
-        if focus:
-            user32.SetForegroundWindow(handle)
-            native.Activate()
+        user32.SetForegroundWindow(handle)
+        native.Activate()
 
     def _hide_for_game_ui(self):
         if self.window is None or not self.window.native.Visible:
@@ -265,7 +277,7 @@ class DashboardWindow:
         self.logger.info("Dashboard window hidden: match active")
         self.record("dashboard_window_hidden_for_match")
 
-    def _set_asleep_ui(self, asleep):
+    def _set_asleep_ui(self, asleep, focus=True):
         """Stop drawing and release memory while the window cannot be seen.
 
         The page keeps its sound and voice alerts, as a background browser tab does.
@@ -279,7 +291,7 @@ class DashboardWindow:
         if core is not None:
             from Microsoft.Web.WebView2.Core import CoreWebView2MemoryUsageTargetLevel as Level
             core.MemoryUsageTargetLevel = Level.Low if asleep else Level.Normal
-        if not asleep:
+        if not asleep and focus:
             webview.Focus()
 
     def _on_initialized(self, sender, args):

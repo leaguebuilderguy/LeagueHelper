@@ -305,6 +305,8 @@
   .aslot-reason { margin-top: 8px; max-width: 46em; font-size: 15.5px; line-height: 1.45; color: var(--text2); }
   .aslot-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 12px; white-space: nowrap; }
   .aslot-head { font-size: 13px; color: var(--dim); }
+  .aslot-head .sure { margin-left: 7px; padding: 1px 7px; border: 1px solid var(--line-m); border-radius: 999px; font-size: 12px; color: var(--text2); }
+  .aslot-head .sure[hidden] { display: none; }
   .aslot-head #actionKind { color: var(--tone); font-weight: 600; }
   .aslot-head .aage { margin-left: 6px; }
   .aslot-actions { display: flex; gap: 6px; }
@@ -1034,7 +1036,7 @@
           <p class="aslot-reason" id="actionReason" hidden></p>
         </div>
         <div class="aslot-side">
-          <div class="aslot-head" id="actionHead"><span id="actionKind">Coach</span><span class="aage" id="actionExpiry"></span></div>
+          <div class="aslot-head" id="actionHead"><span id="actionKind">Coach</span><span class="sure" id="actionSure" hidden></span><span class="aage" id="actionExpiry"></span></div>
           <div class="aslot-actions">
             <button id="actionDismiss" type="button" title="Dismiss this advice until a new recommendation arrives">Dismiss</button>
             <button id="actionNext" type="button" title="Skip this advice and show the next eligible action">Next</button>
@@ -2285,12 +2287,20 @@ function updateActionMeta(){
 
 // The coach's reason belongs under its instruction. It stays in the readout
 // while something else is on top.
-let coachCall = { action: '', reason: '' };
+// Only unsure AI advice gets a word. Facts and sure calls stay untagged.
+const SURE_WORDS = { medium: 'likely', low: 'guess' };
+let coachCall = { action: '', reason: '', confidence: '' };
 function renderActionReason(){
   const el = document.getElementById('actionReason'), readout = document.getElementById('coach');
   const a = activeAction;
   const same = t => String(t).replace(/\s+/g, ' ').trim();
-  const show = !!(a && a.kind === 'coach' && coachCall.reason && same(a.text) === same(coachCall.action));
+  const mine = !!(a && a.kind === 'coach' && same(a.text) === same(coachCall.action));
+  const show = mine && !!coachCall.reason;
+  const sure = document.getElementById('actionSure');
+  if (sure) {
+    sure.textContent = mine ? SURE_WORDS[coachCall.confidence] || '' : '';
+    sure.hidden = !sure.textContent;
+  }
   if (el) {
     el.hidden = !show;
     const html = show ? highlight(coachCall.reason) : '';
@@ -3176,7 +3186,7 @@ function renderCoach(j){
   if (!text) { el.innerHTML = '<div class="coach-wait">Waiting for the first advice.</div>'; return; }
   if (text === 'OUT OF GAME') { el.innerHTML = '<div class="coach-wait">' + esc(coachIdleMessage(false)) + '</div>'; return; }
   let html = '', hadAction = false;
-  const call = { action: '', reason: '' };
+  const call = { action: '', reason: '', confidence: String(j.confidence || '') };
   // Coach health is reported next to the last advice, never instead of it.
   if (state.inGame && typeof j.notice === 'string' && j.notice) html += '<div class="coach-wait">' + esc(safeDiag(j.notice)) + '</div>';
   for (const raw of text.split(/\r?\n/)) {

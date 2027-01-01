@@ -57,7 +57,7 @@ function makeEl(id) {
   };
 }
 
-const IDS = ['dragonLab', 'donowKind', 'donowCall', 'clock', 'conn', 'sources', 'donow', 'donowText', 'death', 'deathText',
+const IDS = ['dragonLab', 'donowKind', 'donowCall', 'donowSure', 'clock', 'conn', 'sources', 'donow', 'donowText', 'death', 'deathText',
   'deathDetail', 'nextrec', 'nextText', 'ovlTop', 'connCard', 'diagCard', 'coachNotice', 'overlay-root',
   'infoCard', 'infoSlim', 'infoBody', 'infoGoal',
   'objDragon', 'dragonVal', 'dragonState', 'objBaron', 'baronVal', 'baronState'];
@@ -282,6 +282,9 @@ assert(AE.donow.style.display === 'none', 'expiresAt in the past hides action');
 const future = Math.floor(Date.now() / 1000) + 3600;
 AT.applyAction({ ok: true, action: { kind: 'coach', text: 'valid by expiresAt', priority: 1, ageSec: 1, expiresAt: future, sessionId: 's1' } });
 assert(AE.donow.style.display === 'flex', 'future expiresAt keeps action');
+const sureAt = confidence => { AT.applyAction({ ok: true, action: { kind: 'coach', text: 'sure ' + confidence, priority: 1, ageSec: 1, sessionId: 's1', confidence } }); return AE.donowSure.textContent; };
+assert(sureAt('medium') === 'likely' && sureAt('low') === 'guess', 'unsure advice is tagged');
+assert(sureAt('high') === '' && sureAt(undefined) === '', 'sure or unstated advice has no tag');
 AT.applyAction({ ok: false });
 assert(AE.donow.style.display === 'flex' && AE.donowText.innerHTML.indexOf('local coach') >= 0, 'rejected action envelope falls back to local coach');
 

@@ -133,8 +133,19 @@ def check_source():
             note("ok  the page sleeps during a match")
             time.sleep(4)
             asleep = webviews(os.getpid())
+            user32.CreateWindowExW.restype = ctypes.c_void_p
+            other = user32.CreateWindowExW(0x80, "STATIC", "", 0x90000000, 0, 0, 200, 200, None, None, None, None)
             game[0] = False
             wait_for(lambda: dashboards(me), "it returns after the match")
+            time.sleep(1)
+            user32.GetWindow.restype = ctypes.c_void_p
+            below, seen = other, False
+            while below and not seen:
+                below = user32.GetWindow(ctypes.c_void_p(below), 2)
+                seen = below == hwnd
+            user32.DestroyWindow(ctypes.c_void_p(other))
+            check(seen, "after the match it opens behind other windows")
+            check(user32.GetForegroundWindow() != hwnd, "after the match it does not take the focus")
             wait_for(lambda: js("document.getElementById('reviewView').hidden") is False, "on the Review page")
             note("ok  a match hides it and it returns on Review")
 
