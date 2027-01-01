@@ -636,6 +636,8 @@ Tray and WebView2 thread ownership:
 - Requests made before the native form exists are queued and drained when pywebview starts.
 - pywebview cancels FormClosing when a `closing` handler returns `False`: an ordinary user close hides the overlay and returns `False`; Quit and Windows shutdown return `True`.
 - The JavaScript bridge object must have no public attributes. pywebview scans them recursively, and a public application reference led it into the native window and froze the app.
+- The tray menu is a standard Windows menu that use_dark_menus switches to dark (Windows 10 1903 and newer; older builds keep the light menu). tray_icon_class rebuilds it on the tray thread just before it opens, so check marks are current.
+- The logo is defined in tools/generate_icon.py. The app icon, tray icon and installer artwork are generated from it; ui/index.html repeats the same shapes as SVG.
 - Tray menu actions that can wait (network, process control, Quit) run on background threads.
 - pystray menu actions must accept no more than its documented `(icon, item)` arguments. Captured submenu state belongs in a closure, not extra default parameters.
 - When a downloaded onedir archive carries Windows Mark-of-the-Web, .NET Framework may refuse the bundled `Python.Runtime.dll`. The frozen app removes Zone.Identifier only from its own Python.NET runtime DLL and pywebview interop DLLs before loading the GUI backend. It must not unblock arbitrary application files.
