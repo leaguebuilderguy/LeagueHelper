@@ -234,7 +234,7 @@ It produces compact coaching-ready game information, including:
 - Levels and K/D/A.
 - CS, the player's current gold, and item gold values for every player and team.
 - Items.
-- Ability ranks, keystone and combat stats for the player.
+- Ability ranks, keystone and combat stats (including attack range) for the player.
 - Dragon/Elder and Baron timers.
 - Recent game events.
 - Observed player alive/dead state and respawn timer when the Live Client snapshot provides them.
