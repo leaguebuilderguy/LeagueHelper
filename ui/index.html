@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeagueHelper</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2/src/regular/style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2/src/fill/style.css">
+<!-- Icons load without holding up the first paint. -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2/src/regular/style.css">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2/src/fill/style.css">
 <style>
   :root {
     /* Surfaces */
@@ -47,7 +48,6 @@
     background: var(--bg);
     color: var(--text);
     font: 13.5px/1.45 "Segoe UI", "Inter", system-ui, sans-serif;
-    padding: 8px 12px 9px;
     overflow: hidden;
   }
 
@@ -59,9 +59,11 @@
   }
 
   .shell {
+    flex: 1 1 auto; min-width: 0;
     height: 100%;
     max-width: 1600px;
     margin: 0 auto;
+    padding: 10px 16px 12px;
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -114,12 +116,7 @@
   }
   .topbar > * { min-width: 0; }
 
-  /* Brand mark */
-  .brand-mark {
-    flex: 0 0 auto;
-    width: 22px; height: 22px;
-    display: block;
-  }
+  .brand-mark { flex: 0 0 auto; display: block; }
 
   #clock {
     font: 700 20px/1 "Cascadia Mono", Consolas, monospace;
@@ -156,32 +153,38 @@
     text-overflow: ellipsis; white-space: nowrap;
   }
 
-  /* Tabs */
-  .modetabs {
-    display: inline-flex; gap: 2px;
-    background: rgba(255,255,255,.03);
-    border: 1px solid var(--line);
-    border-radius: 9px; padding: 3px;
+  /* Sidebar: page menu on top, sound and status at the bottom */
+  .app { display: flex; height: 100%; }
+  .sidebar {
+    flex: 0 0 76px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 12px 6px 10px;
+    border-right: 1px solid var(--line);
+    background: #111111;
+    overflow-y: auto; scrollbar-width: none;
   }
-  .mode-tab {
-    min-height: 26px;
-    background: transparent; border: none;
-    color: var(--faint);
-    font-size: 10.5px; font-weight: 700;
-    letter-spacing: .11em; text-transform: uppercase;
-    padding: 0 11px; border-radius: 7px; cursor: pointer;
+  .sidebar .brand-mark { width: 30px; height: 30px; margin-bottom: 12px; }
+  .sidespace { flex: 1 1 auto; }
+  .modetabs { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .mode-tab, .sidelink {
+    width: 100%; min-height: 56px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    background: transparent; border: none; border-radius: var(--r-md);
+    color: var(--dim); font: 600 11px/1 "Segoe UI", "Inter", system-ui, sans-serif;
+    text-decoration: none; cursor: pointer;
     transition: color .12s, background .12s;
   }
-  .mode-tab:hover { color: var(--text); }
-  .mode-tab[aria-selected="true"] {
-    background: var(--strong-bg);
-    color: var(--strong);
-    border: 1px solid var(--strong-bd);
+  .sidebar nav svg, .sidelink svg {
+    width: 21px; height: 21px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   }
+  .mode-tab:hover, .sidelink:hover { color: var(--text); background: rgba(255,255,255,.03); }
+  .mode-tab[aria-selected="true"] { background: var(--strong-bg); color: var(--strong); }
+  .sidebar .audiostate { font-size: 9px; letter-spacing: .04em; line-height: 1.2; text-align: center; margin-bottom: 4px; }
 
   /* Details panel */
   .detailspanel {
-    flex: 0 0 auto;
+    flex: 0 0 auto; order: 9;  /* a status line at the bottom, below the page */
     display: flex; align-items: center; flex-wrap: wrap;
     row-gap: 5px; gap: 8px 12px;
     padding: 6px 10px;
@@ -288,8 +291,8 @@
   .actionslot {
     flex: 0 0 auto;
     display: flex; flex-direction: column; gap: 5px;
-    padding: 10px 14px;
-    /* 3px teal left accent bar — clean, not loud */
+    padding: 14px 18px;
+    /* 3px left accent bar — clean, not loud */
     border: 1px solid var(--strong-bd);
     border-left: 3px solid var(--strong);
     border-radius: var(--r-md);
@@ -325,7 +328,8 @@
   .aslot-head .aage.warn { color: var(--warn); }
   .aslot-head .aage.err { color: var(--bad); }
 
-  .aslot-text { max-height: 34vh; overflow-y: auto; overflow-wrap: anywhere; white-space: normal; scrollbar-width: thin; font-size: 19px; line-height: 1.35; font-weight: 600; color: var(--text); }
+  .aslot-text { max-height: 34vh; overflow-y: auto; overflow-wrap: anywhere; white-space: normal; scrollbar-width: thin; font-size: 26px; line-height: 1.28; font-weight: 650; letter-spacing: -.005em; color: var(--text); }
+  .aslot-text.long { font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
   .aslot-empty { color: var(--dim); font-style: italic; font-size: 13px; }
   .aslot-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
   .aslot-actions button { border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 4px 10px; background: rgba(255,255,255,.03); color: var(--dim); font: 700 10px/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: color .12s, border-color .12s, background .12s; }
@@ -447,7 +451,7 @@
   .slab {
     flex: 1 1 auto; min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) 1px minmax(0, 0.88fr);
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
     background: var(--card);
     border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
@@ -488,7 +492,7 @@
     white-space: nowrap;
   }
   .ctag i { font-size: 11px; }
-  .ctext { font-size: 13px; line-height: 1.5; color: var(--text); }
+  .ctext { font-size: 14px; line-height: 1.5; color: var(--text); }
 
   .crow.threat .ctag { color: #E0665C; background: var(--bad-bg); }
   .crow.build  .ctag { color: var(--text); background: rgba(255,255,255,.10); }
@@ -587,23 +591,48 @@
 
   /* ─── TEAMS ───────────────────────────────────────────────── */
   .teams { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
-  .idlemsg {
-    display: none; align-items: center; justify-content: center;
-    height: 100%; color: var(--dim); font-size: 13.5px; text-align: center;
-    padding: 20px;
-    line-height: 1.6;
+  /* No game: one goal, two smaller ones, and champion preparation */
+  .home { display: none; }
+  #liveView.is-pregame .home {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 14px; flex: 1 1 auto; min-height: 0;
   }
-  .idlemsg b { color: var(--strong); margin: 0 3px; }
-
-  /* Pre-game: a compact status card instead of an empty full-height board. */
-  .pregame { display: none; flex-direction: column; gap: 10px; padding: 0 20px 16px; }
-  #liveView.is-pregame .pregame { display: flex; }
-  #liveView.is-pregame .slab { flex: 0 0 auto; }
-  #liveView.is-pregame .teams { display: none; }
-  #liveView.is-pregame .idlemsg { height: auto; justify-content: flex-start; text-align: left; padding: 14px 20px 10px; }
-  .pregame .pgrows { display: flex; flex-direction: column; gap: 4px; }
-  .pregame .pglinks { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pregame .pglinks .ovlbtn { background: transparent; font-family: inherit; cursor: pointer; }
+  #liveView.is-pregame .slab { display: none; }
+  .shell:has(#liveView.is-pregame) .topbar :is(#clock, .obj, #summoner) { display: none; }
+  .eyebrow { font-size: 11.5px; font-weight: 600; color: var(--dim); }
+  .homegoal, .homeprep {
+    min-height: 0; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 22px 24px;
+  }
+  .goalmain { margin: 10px 0 12px; font-size: 30px; line-height: 1.22; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
+  .homenote { color: var(--dim); font-size: 13px; line-height: 1.5; max-width: 60ch; }
+  .homenote a { color: var(--text2); }
+  #homeWatchWrap { margin-top: 30px; }
+  .homewatch { display: flex; flex-direction: column; margin-top: 4px; }
+  .homewatch div { padding: 12px 0; border-top: 1px solid var(--line); }
+  .homewatch div:first-child { border-top: none; }
+  .homewatch b { display: block; font-size: 15px; font-weight: 600; }
+  .homewatch span { color: var(--dim); font-size: 12.5px; }
+  .prephead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .prephead img { width: 60px; height: 60px; border-radius: var(--r-md); display: block; }
+  .prephead img[hidden] { display: none; }
+  .prephead select {
+    margin: 2px 0 0 -4px; padding: 2px 4px; max-width: 100%;
+    background: var(--card); color: var(--text); border: none; border-radius: var(--r-sm);
+    font: 650 21px/1.3 "Segoe UI", "Inter", system-ui, sans-serif; cursor: pointer;
+  }
+  .prepsec { padding: 12px 0; border-top: 1px solid var(--line); }
+  .prepsec h3 { font-size: 11.5px; font-weight: 600; color: var(--dim); margin-bottom: 6px; }
+  .prepsec ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .prepsec li { font-size: 14px; line-height: 1.45; }
+  .prepsec li span { color: var(--dim); }
+  .homefoot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 0 4px; }
+  .homefoot .healthbig { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; font-size: 11.5px; flex: 1 1 auto; }
+  .homefoot .healthbig .hrow b { min-width: 0; }
+  .homefoot .ovlbtn { background: transparent; font-family: inherit; cursor: pointer; }
+  .idlemsg { color: var(--text2); font-size: 12.5px; }
 
   .tcol { min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 8px; }
   .tcol.enemy { border-left: 1px solid var(--line); }
@@ -656,7 +685,7 @@
   .kda .k { color: var(--good); }
   .kda .d { color: var(--bad); }
   .kda .a { color: var(--note); }
-  .kda .kda-k, .kda .kda-d, .kda .kda-a { color: var(--dim); font-size: 9.5px; font-weight: 400; }
+  .kda .kda-k { color: var(--dim); font-size: 10.5px; font-weight: 400; }
   .kda .cs { display: block; font-size: 10.5px; color: var(--dim); font-weight: 400; margin-top: 2px; }
   .kda .gold { color: var(--text); }
 
@@ -905,12 +934,11 @@
 
   /* ─── RESPONSIVE ──────────────────────────────────────────── */
   @media (max-height: 880px) {
-    body { padding: 6px 10px 7px; }
-    .shell { gap: 5px; }
+    .shell { gap: 6px; padding: 7px 14px 8px; }
     #clock { font-size: 18px; }
     .bitem img { width: 20px; height: 20px; }
     .pane { padding: 8px 12px 6px; }
-    .ctext { font-size: 12.5px; }
+    .ctext { font-size: 13.5px; }
     .prow { padding: 3px 5px; margin-bottom: 2px; }
     .prow img.champ { width: 23px; height: 23px; }
     .items img { width: 15px; height: 15px; }
@@ -920,13 +948,12 @@
     #planText { min-height: 140px; }
     .hero-strip { flex-direction: column; }
     .hero-strip .purchasepanel { width: 100%; }
-    .aslot-text { font-size: 19px; }
+    .aslot-text { font-size: 22px; }
   }
 
   @media (max-width: 1150px) {
-    html, body { height: auto; min-height: 100%; }
-    body { overflow-y: auto; }
-    .shell { height: auto; min-height: 100vh; }
+    /* The sidebar stays in place; the page beside it scrolls. */
+    .shell { overflow-y: auto; }
     .slab { grid-template-columns: 1fr; grid-template-rows: auto auto auto; overflow: visible; }
     .vdiv { display: none; }
     #coach { max-height: none; overflow-y: visible; }
@@ -934,6 +961,7 @@
     .tlist { overflow-y: visible; }
     .review-body { grid-template-columns: 1fr; }
     .view { min-height: 0; }
+    #liveView.is-pregame .home { grid-template-columns: 1fr; grid-template-rows: auto; }
     #liveView { min-height: 70vh; }
     .eventsline { white-space: normal; flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; }
     .hero-strip { flex-direction: column; }
@@ -941,19 +969,21 @@
   }
 
   @media (max-width: 720px) {
-    html, body { height: auto; min-height: 100%; }
-    body { overflow-y: auto; }
-    .shell { height: auto; min-height: 100vh; }
+    /* The sidebar stays in place; the page beside it scrolls. */
+    .shell { overflow-y: auto; }
     .slab { min-height: 70vh; }
     .topbar { gap: 8px; }
     #summoner { max-width: 45vw; }
     .teams { grid-template-columns: 1fr; }
     .tcol.enemy { border-left: none; border-top: 1px solid var(--line); }
     .eventsline { white-space: normal; flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; }
-    .aslot-text { font-size: 19px; }
+    .aslot-text { font-size: 22px; }
     .purchasepanel .bpurchase { font-size: 16px; }
     .purchasepanel .bpurchase .gnext { font-size: 16px; }
   }
+
+  /* While you play, the game has the focus: nothing here should keep redrawing. */
+  .unfocused .livepill .st-live, .unfocused .obj .val, .unfocused .obj i { animation: none; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -961,6 +991,37 @@
 </style>
 </head>
 <body>
+<div class="app">
+<aside class="sidebar">
+  <svg class="brand-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <rect width="16" height="16" rx="3.5" fill="#171717"/>
+    <path d="M3 3h2v8h8v2H3z M10.5 3l2.5 2.5L10.5 8 8 5.5z" fill="#EDEDED"/>
+  </svg>
+  <!-- Inline icons: the page menu must not depend on the icon download. -->
+  <nav class="modetabs" role="tablist" aria-label="Pages" aria-orientation="vertical">
+    <button class="mode-tab" id="modeLive" role="tab" aria-selected="true" aria-controls="liveView">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</button>
+    <button class="mode-tab" id="modeReview" role="tab" aria-selected="false" aria-controls="reviewView" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3.5 2"/></svg>Review</button>
+    <button class="mode-tab" id="modeSetup" role="tab" aria-selected="false" aria-controls="setupView" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Setup</button>
+  </nav>
+  <a class="sidelink" id="tacticsBtn" href="/tactics" title="open tactical briefing and coach modes">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2zM9 3v16M15 5v16"/></svg>Tactics</a>
+  <div class="sidespace"></div>
+  <button class="mutebtn" id="muteBtn" aria-pressed="true" aria-label="sound effects" title="toggle sound">
+    <i class="ph-fill ph-speaker-high" id="muteIcon" aria-hidden="true"></i>
+  </button>
+  <span class="audiostate off" id="audioState" aria-live="polite">audio off</span>
+  <button class="mutebtn" id="voiceBtn" aria-pressed="false" aria-label="spoken coaching" title="toggle spoken coaching">
+    <i class="ph-fill ph-speaker-slash" id="voiceIcon" aria-hidden="true"></i>
+  </button>
+  <span class="audiostate voice-off" id="voiceState" aria-live="polite">voice off</span>
+  <button class="iconbtn" id="detailsToggle" aria-expanded="false" aria-controls="detailsPanel" aria-label="status details" title="status details">
+    <i class="ph-fill ph-sliders-horizontal" aria-hidden="true"></i>
+    <span class="dot" aria-hidden="true"></span>
+  </button>
+</aside>
 <div class="shell">
 
   <!-- ── Update banner ─────────────────────────────────────── -->
@@ -975,12 +1036,6 @@
 
   <!-- ── Top bar ───────────────────────────────────────────── -->
   <header class="topbar">
-    <!-- Compact brand mark (inline SVG, no CDN) -->
-    <svg class="brand-mark" viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false">
-      <rect width="16" height="16" rx="3.5" fill="#171717"/>
-      <path d="M3 3h2v8h8v2H3z M10.5 3l2.5 2.5L10.5 8 8 5.5z" fill="#EDEDED"/>
-    </svg>
-
     <!-- Live clock -->
     <div id="clock" aria-live="off" aria-label="game time">--:--</div>
 
@@ -1010,32 +1065,6 @@
     <div class="tspacer"></div>
 
     <div id="summoner" aria-label="summoner name">—</div>
-
-    <!-- Tab navigation -->
-    <nav class="modetabs" role="tablist" aria-label="Dashboard mode">
-      <button class="mode-tab" id="modeLive" role="tab" aria-selected="true" aria-controls="liveView">Live</button>
-      <button class="mode-tab" id="modeReview" role="tab" aria-selected="false" aria-controls="reviewView" tabindex="-1">Review</button>
-      <button class="mode-tab" id="modeSetup" role="tab" aria-selected="false" aria-controls="setupView" tabindex="-1">Setup</button>
-    </nav>
-
-    <!-- Audio controls -->
-    <button class="mutebtn" id="muteBtn" aria-pressed="true" aria-label="sound effects" title="toggle sound">
-      <i class="ph-fill ph-speaker-high" id="muteIcon" aria-hidden="true"></i>
-    </button>
-    <span class="audiostate off" id="audioState" aria-live="polite">audio off</span>
-    <button class="mutebtn" id="voiceBtn" aria-pressed="false" aria-label="spoken coaching" title="toggle spoken coaching">
-      <i class="ph-fill ph-speaker-slash" id="voiceIcon" aria-hidden="true"></i>
-    </button>
-    <span class="audiostate voice-off" id="voiceState" aria-live="polite">voice off</span>
-
-    <!-- Tactics link -->
-    <a class="ovlbtn" id="tacticsBtn" href="/tactics" title="open tactical briefing and coach modes">TACTICS</a>
-
-    <!-- Details toggle -->
-    <button class="iconbtn" id="detailsToggle" aria-expanded="false" aria-controls="detailsPanel" aria-label="status details" title="status details">
-      <i class="ph-fill ph-sliders-horizontal" aria-hidden="true"></i>
-      <span class="dot" aria-hidden="true"></span>
-    </button>
   </header>
 
   <!-- ── Details panel ─────────────────────────────────────── -->
@@ -1073,6 +1102,34 @@
   <main id="liveView" class="view is-pregame" role="tabpanel" aria-labelledby="modeLive">
     <!-- Screen-reader announcements -->
     <div id="liveAnnounce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ── No game running: goals and champion preparation ──── -->
+    <div class="home" id="homePanel">
+      <section class="homegoal" aria-labelledby="homeGoalLabel">
+        <div class="eyebrow" id="homeGoalLabel">Your goal</div>
+        <p class="goalmain" id="homeGoal"></p>
+        <p class="homenote" id="homeGoalNote"></p>
+        <div id="homeWatchWrap" hidden>
+          <div class="eyebrow">Also keep in mind</div>
+          <div class="homewatch" id="homeWatch"></div>
+        </div>
+      </section>
+      <section class="homeprep" aria-labelledby="homePrepLabel">
+        <div class="prephead">
+          <img id="prepArt" alt="" hidden>
+          <div>
+            <div class="eyebrow" id="homePrepLabel">Champion prep</div>
+            <select id="prepChampion" aria-label="champion to prepare"></select>
+          </div>
+        </div>
+        <div id="prepBody"></div>
+      </section>
+      <footer class="homefoot">
+        <div class="idlemsg" id="idleMsg">Not in a game yet.</div>
+        <div class="healthbig" id="pregameStatus"></div>
+        <button class="ovlbtn" id="pregamePlanBtn" type="button">EDIT BUILD PLAN</button>
+      </footer>
+    </div>
 
     <!-- ── Hero strip: primary action + recall / purchase ──── -->
     <div class="hero-strip">
@@ -1120,36 +1177,6 @@
       <span class="berr" id="buildErr"></span>
     </div>
 
-    <!-- ── Advice history drawer ─────────────────────────── -->
-    <div class="drawer">
-      <button class="disclosure" id="actionDrawerToggle" aria-expanded="false" aria-controls="actionDrawerBody">
-        <i class="ph-fill ph-clock-counter-clockwise" aria-hidden="true"></i>Coaching History
-        <span id="actionCount"></span>
-      </button>
-      <div class="drawerbody" id="actionDrawerBody" hidden>
-        <ol class="histlist" id="actionHistory"><li>no advice recorded yet</li></ol>
-        <div class="caption" id="ttsCaption">spoken captions appear here</div>
-      </div>
-    </div>
-
-    <section class="advice-explain" id="adviceExplainPanel" hidden aria-label="Historical advice explanation">
-      <div class="aex-head">
-        <div>
-          <div class="review-sec">WHY THIS ADVICE?</div>
-          <div class="aex-recommendation" id="adviceExplainRecommendation"></div>
-        </div>
-        <button class="review-close" id="adviceExplainClose" type="button" aria-label="Close explanation">×</button>
-      </div>
-      <div class="aex-note" id="adviceExplainContextNote"></div>
-      <div class="aex-saved" id="adviceExplainSaved"></div>
-      <label for="adviceExplainQuestion">Ask a question or compare an alternative</label>
-      <div class="aex-form">
-        <input id="adviceExplainQuestion" type="text" maxlength="500" placeholder="Why Herald instead of second Mountain Drake?">
-        <button class="mbtn primary" id="adviceExplainSubmit" type="button">Ask Gemini</button>
-      </div>
-      <div class="aex-status" id="adviceExplainStatus" role="status" aria-live="polite"></div>
-    </section>
-
     <!-- ── Main slab: coach readout + 5v5 teams ─────────────── -->
     <div class="slab">
       <!-- Coach pane (left) -->
@@ -1186,17 +1213,6 @@
 
       <!-- Teams pane (right) -->
       <div class="pane" style="padding:0">
-        <!-- Idle state -->
-        <div class="idlemsg" id="idleMsg">
-          Not in a game yet — queue up and this board comes alive.
-        </div>
-        <div class="pregame" id="pregamePanel" aria-label="Pre-game status">
-          <div class="pgrows healthbig" id="pregameStatus"></div>
-          <div class="pglinks">
-            <a class="ovlbtn" href="/tactics">OPEN TACTICS</a>
-            <button class="ovlbtn" id="pregamePlanBtn" type="button">EDIT BUILD PLAN</button>
-          </div>
-        </div>
         <!-- 5v5 matchup grid -->
         <div class="teams">
           <div class="tcol">
@@ -1253,6 +1269,36 @@
         </div>
       </div>
     </div>
+
+    <!-- ── Advice history drawer ─────────────────────────── -->
+    <div class="drawer">
+      <button class="disclosure" id="actionDrawerToggle" aria-expanded="false" aria-controls="actionDrawerBody">
+        <i class="ph-fill ph-clock-counter-clockwise" aria-hidden="true"></i>Coaching History
+        <span id="actionCount"></span>
+      </button>
+      <div class="drawerbody" id="actionDrawerBody" hidden>
+        <ol class="histlist" id="actionHistory"><li>no advice recorded yet</li></ol>
+        <div class="caption" id="ttsCaption">spoken captions appear here</div>
+      </div>
+    </div>
+
+    <section class="advice-explain" id="adviceExplainPanel" hidden aria-label="Historical advice explanation">
+      <div class="aex-head">
+        <div>
+          <div class="review-sec">WHY THIS ADVICE?</div>
+          <div class="aex-recommendation" id="adviceExplainRecommendation"></div>
+        </div>
+        <button class="review-close" id="adviceExplainClose" type="button" aria-label="Close explanation">×</button>
+      </div>
+      <div class="aex-note" id="adviceExplainContextNote"></div>
+      <div class="aex-saved" id="adviceExplainSaved"></div>
+      <label for="adviceExplainQuestion">Ask a question or compare an alternative</label>
+      <div class="aex-form">
+        <input id="adviceExplainQuestion" type="text" maxlength="500" placeholder="Why Herald instead of second Mountain Drake?">
+        <button class="mbtn primary" id="adviceExplainSubmit" type="button">Ask Gemini</button>
+      </div>
+      <div class="aex-status" id="adviceExplainStatus" role="status" aria-live="polite"></div>
+    </section>
 
     <!-- Timeline strip -->
     <div class="tlstrip" id="tlStrip" style="display:none">
@@ -1382,6 +1428,7 @@
   </main>
 
 </div><!-- /.shell -->
+</div><!-- /.app -->
 
 <!-- ── Build plan modal ───────────────────────────────────── -->
 <div class="modal" id="planModal" aria-hidden="true">
@@ -2326,7 +2373,10 @@ function renderActionSlot(){
     const textEl = document.getElementById('actionText');
     if (kindEl) kindEl.textContent = ACTION_META[sel.kind].label + ' action';
     if (srcEl) srcEl.textContent = sel.source ? '\u00b7 ' + sel.source : '';
-    if (textEl) textEl.innerHTML = highlight(sel.text);
+    if (textEl) {
+      textEl.innerHTML = highlight(sel.text);
+      textEl.classList.toggle('long', String(sel.text).length > 140);
+    }
     updateActionMeta();
     recordAdvice(sel, false);
     announce(ACTION_META[sel.kind].label + ' advice: ' + sel.text);
@@ -2653,11 +2703,11 @@ function playerCard(p, opp){
   return `<div class="prow${p.me ? ' me' : ''}"${tip}>${bar}
     <img class="champ" src="${cdnUrl('/img/champion/' + key + '.png')}" data-fallback="${cdnUrl('/img/champion/Unknown.png')}" title="${esc(p.champ)}" alt="${esc(p.champ)}">
     <div>
-      <div class="pline"><span class="pname">${esc(p.champ)}</span><span class="lvl">level ${numTxt(p.level)}</span>${p.me ? '<span class="you">YOU</span>' : ''}<span class="pos">${esc(pos)}</span></div>
+      <div class="pline"><span class="pname">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span>${p.me ? '<span class="you">YOU</span>' : ''}<span class="pos">${esc(pos)}</span></div>
       ${itemImgs(p.items, p.spells)}
       ${extra}
     </div>
-    <div class="kda" role="group" aria-label="${esc(kdaLabel)}"><span class="kda-k" aria-hidden="true">K</span><span class="k">${numTxt(p.k, '–')}</span><span class="kda-k" aria-hidden="true">/D</span><span class="d">${numTxt(p.d, '–')}</span><span class="kda-k" aria-hidden="true">/A</span><span class="a">${numTxt(p.a, '–')}</span><span class="cs">${numTxt(p.cs, '–')} CS${gold}${deltaTxt}</span></div>
+    <div class="kda" role="group" aria-label="${esc(kdaLabel)}"><span class="k">${numTxt(p.k, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="d">${numTxt(p.d, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="a">${numTxt(p.a, '–')}</span><span class="cs">${numTxt(p.cs, '–')} CS${gold}${deltaTxt}</span></div>
   </div>`;
 }
 function explicitSoul(s){
@@ -3041,7 +3091,7 @@ function renderIdle(kind, msg){
   document.getElementById('deathAge').textContent = '';
   deathAnchor = null;
   document.getElementById('liveView').classList.add('is-pregame');
-  document.getElementById('idleMsg').style.display = 'flex';
+  document.getElementById('idleMsg').style.display = kind === 'no_game' ? 'none' : 'block';  // the top bar already says so
   document.getElementById('idleMsg').innerHTML = esc(msg);
   document.querySelector('.teams').style.display = 'none';
   document.querySelector('.shell').classList.remove('stale');
@@ -3128,7 +3178,7 @@ function handleGame(j){
   if (status === 'no_game') {
     markPanel('game', 'no_game', typeof j.reason === 'string' ? j.reason : '');
     const why = typeof j.reason === 'string' && j.reason ? ' (' + j.reason.replace(/_/g, ' ') + ')' : '';
-    renderIdle('no_game', 'Not in a game yet' + why + ' — queue up and this board comes alive.');
+    renderIdle('no_game', 'Not in a game yet' + why + '.');
     setStatus('wait', 'not in a game');
     return;
   }
@@ -3826,10 +3876,94 @@ function renderHabits(j){
   }).join('');
 }
 
+function renderHomeGoal(report, focus){
+  const habits = isObj(report) && Array.isArray(report.habits) ? report.habits.filter(isObj) : [];
+  const games = num(report && report.games) || 0, min = num(report && report.minGames) || 3;
+  const learning = report && report.learning;
+  const goal = document.getElementById('homeGoal'), note = document.getElementById('homeGoalNote');
+  if (isObj(focus)) {
+    goal.textContent = focus.goal;
+    note.textContent = focus.evidence;
+  } else if (learning === 'off') {
+    goal.textContent = 'Goals are off';
+    note.innerHTML = 'Turn on the learning goal in <a href="/tactics">Tactics</a> to get one.';
+  } else if (games < min) {
+    goal.textContent = `Your goal appears after ${min} recorded games`;
+    note.innerHTML = `${games} of ${min} so far. It comes from what you repeat across games, so it cannot be set earlier. ` +
+      'For a general goal now, set the learning goal to On in <a href="/tactics">Tactics</a>.';
+  } else {
+    goal.textContent = 'No repeated mistake found';
+    note.textContent = `Checked on your last ${games} recorded games.`;
+  }
+  const keys = learning === 'off' || !isObj(report) || !Array.isArray(report.watch) ? [] : report.watch;
+  const watch = keys.map(k => habits.find(h => h.key === k)).filter(h => h && !(isObj(focus) && focus.key === h.key));
+  document.getElementById('homeWatchWrap').hidden = !watch.length;
+  document.getElementById('homeWatch').innerHTML = watch.map(h =>
+    `<div><b>${esc(String(h.goal))}</b><span>${esc(String(h.evidence))}</span></div>`).join('');
+}
+
+// Champion preparation: what the knowledge packs hold, with nothing added.
+const PREP_KEY = 'leaguehelper.prep';
+let prepPacks = null, prepLoaded = '';
+const ROLE_NAMES = { top: 'Top', jungle: 'Jungle', middle: 'Mid', bottom: 'Bot', utility: 'Support' };
+async function renderPrep(report){
+  const select = document.getElementById('prepChampion');
+  if (!prepPacks) {
+    const r = await fetchJson('/api/packs', 8000);
+    const list = isObj(r.json) && Array.isArray(r.json.packs) ? r.json.packs.filter(isObj) : [];
+    prepPacks = list.flatMap(p => (Array.isArray(p.roles) ? p.roles : []).map(role => ({ champ: p.champion, role })));
+    prepPacks.sort((a, b) => a.champ.localeCompare(b.champ) || a.role.localeCompare(b.role));
+    select.innerHTML = '<option value="">Choose a champion</option>' + prepPacks.map(p =>
+      `<option value="${esc(p.champ + '|' + p.role)}">${esc(p.champ)} ${esc(ROLE_NAMES[p.role] || p.role)}</option>`).join('');
+    // Your last choice, otherwise the champion you played most recently.
+    let wanted = '';
+    try { wanted = localStorage.getItem(PREP_KEY) || ''; } catch (e) {}
+    const values = prepPacks.map(p => p.champ + '|' + p.role);
+    if (!values.includes(wanted)) {
+      const recent = (isObj(report) && Array.isArray(report.habits) ? report.habits : [])
+        .flatMap(h => Array.isArray(h.recent) && h.recent.length ? [h.recent[0].champ] : [])[0];
+      wanted = values.find(v => recent && v.startsWith(recent + '|')) || '';
+    }
+    select.value = wanted;
+  }
+  if (select.value === prepLoaded && prepLoaded) return;
+  const [champ, role] = select.value.split('|');
+  const art = document.getElementById('prepArt'), body = document.getElementById('prepBody');
+  art.hidden = !champ;
+  if (!champ) { prepLoaded = ''; body.innerHTML = '<p class="homenote">Pick a champion to see its key rules, dangerous matchups and your build path.</p>'; return; }
+  const wanted = select.value;
+  const r = await fetchJson(`/api/pack?champ=${encodeURIComponent(champ)}&role=${encodeURIComponent(role)}`, 8000);
+  if (select.value !== wanted) return;
+  const pack = isObj(r.json) ? r.json : {};
+  art.src = cdnUrl('/img/champion/' + champ.replace(/ &.*/, '').replace(/[^A-Za-z]/g, '') + '.png');
+  const rows = (items, first, second) => (Array.isArray(items) ? items.filter(isObj) : []).slice(0, 4).map(i => {
+    const text = esc(String(i[first] || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const more = second && i[second] ? ` <span>${esc(String(i[second])).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</span>` : '';
+    return '<li>' + (second ? `<b>${text}</b>` : text) + more + '</li>';
+  }).join('');
+  const section = (title, html) => html ? `<div class="prepsec"><h3>${title}</h3><ul>${html}</ul></div>` : '';
+  const planText = document.getElementById('planText');
+  const line = (planText ? planText.value : '').split('\n').find(l => l.startsWith(`PLAN[${champ}]:`));
+  body.innerHTML = section('Play it like this', rows(pack.decisionRules, 'rule')) +
+    section('Early game', rows(pack.heuristics, 'name', 'note')) +
+    section('Watch out for', rows(pack.counters, 'name', 'note')) +
+    section('Your build path', line ? `<li>${esc(line.slice(line.indexOf(':') + 1).trim())}</li>` : '') +
+    (/^\d/.test(String(pack.patch)) ? '' : '<p class="homenote">Researched, not checked against the current patch.</p>');
+  prepLoaded = wanted;
+}
+document.getElementById('prepChampion').addEventListener('change', ev => {
+  try { localStorage.setItem(PREP_KEY, ev.target.value); } catch (e) {}
+  prepLoaded = '';
+  renderPrep().catch(() => {});
+});
+
 async function pollHabits(){
   try {
     const r = await fetchJson('/api/habits', 8000);
     renderHabits(r.status === 404 ? null : r.json);
+    if (state.inGame) return;
+    renderHomeGoal(r.json, isObj(r.json) ? r.json.goal : null);
+    await renderPrep(r.json);
   } catch (e) { /* keep the last view */ }
 }
 
@@ -4422,7 +4556,9 @@ async function updateScheduledPoll(){
 pollUpdate();
 scheduleLoop(updateScheduledPoll, 60000);
 
+let clockTicks = 0;
 function tickClock(){
+  if (document.hidden || (!document.hasFocus() && ++clockTicks % 4)) return;
   if (!state.inGame || num(state.time) == null) { updateHealthUI(); return; }
   const now = performance.now();
   const age = lastGoodAt > 0 ? now - lastGoodAt : Infinity;
@@ -4478,14 +4614,14 @@ if (modeTabsEl) {
     if (btn) setMode(btn.id.replace('mode', '').toLowerCase());
   });
   modeTabsEl.addEventListener('keydown', ev => {
-    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
     if (!keys.includes(ev.key)) return;
     const tabs = [...modeTabsEl.querySelectorAll('.mode-tab')];
     const idx = tabs.indexOf(document.activeElement);
     if (idx < 0) return;
     ev.preventDefault();
     const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1
-      : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      : (idx + (ev.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length;
     tabs[next].focus();
     tabs[next].click();
   });
@@ -4613,17 +4749,38 @@ document.addEventListener('click', () => {
 }, { once: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { ensureAudio(); refreshAudioState(); } });
 
-function scheduleLoop(fn, ms){
-  let stopped = false;
+const markFocus = () => document.documentElement.classList.toggle('unfocused', !document.hasFocus());
+window.addEventListener('focus', markFocus);
+window.addEventListener('blur', markFocus);
+markFocus();
+
+// Loops that only feed the screen wait while the page is hidden. Loops that can
+// play a sound or speak pass whileHidden, so those alerts keep working.
+const waitingLoops = [];
+function scheduleLoop(fn, ms, whileHidden){
   async function step(){
-    if (stopped) return;
+    if (document.hidden && !whileHidden) { waitingLoops.push(step); return; }
     try { await fn(); } catch (e) {}
-    if (!stopped) setTimeout(step, ms);
+    setTimeout(step, ms);
   }
   step();
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) waitingLoops.splice(0).forEach(step => step());
+});
 
-setMode('live');
+// In the LeagueHelper window these buttons edit the real overlay. In a browser
+// they open the preview page.
+for (const id of ['overlayBtn', 'overlayBtnSetup']) {
+  document.getElementById(id).addEventListener('click', ev => {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || !api.edit_overlay) return;
+    ev.preventDefault();
+    api.edit_overlay();
+  });
+}
+
+setMode(location.hash.slice(1));
 renderActionHistory();
 saveTtsPrefs();
 syncPressed(document.getElementById('muteBtn'), soundOn);
@@ -4631,11 +4788,11 @@ syncPressed(document.getElementById('voiceBtn'), voiceOn);
 refreshAudioState();
 refreshVoiceState();
 pollVersion();
-scheduleLoop(pollGame, 2000);
+scheduleLoop(pollGame, 2000, true);
 scheduleLoop(pollHealth, 5000);
-scheduleLoop(pollAction, 2000);
-scheduleLoop(pollCoach, 4000);
-scheduleLoop(pollDeath, 4000);
+scheduleLoop(pollAction, 2000, true);
+scheduleLoop(pollCoach, 4000, true);
+scheduleLoop(pollDeath, 4000, true);
 scheduleLoop(pollCost, 5000);
 scheduleLoop(pollPlan, 10000);
 scheduleLoop(pollPurchase, 5000);

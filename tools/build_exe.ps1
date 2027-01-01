@@ -87,7 +87,7 @@ $arguments = @(
     '--collect-all', 'PIL'
 )
 $addData = @(
-    ($iconPath + ';assets/LeagueHelper.ico'),
+    ($iconPath + ';assets'),
     ((Join-Path $repoRoot 'ui') + ';ui'),
     ((Join-Path $repoRoot 'knowledge') + ';knowledge'),
     ((Join-Path $repoRoot 'agent') + ';agent'),

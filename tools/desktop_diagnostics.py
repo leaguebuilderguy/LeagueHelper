@@ -20,6 +20,7 @@ MAX_EVENT_LOG_BYTES = 5 * 1024 * 1024
 
 VERIFICATION_CHECKS = (
     ("launch", "Dashboard, backend and AutoCoach startup"),
+    ("dashboard_window", "Dashboard opens in its own window, closes and reopens"),
     ("tray", "Tray icon and tray menu actions"),
     ("taskbar", "Overlay does not add a taskbar button"),
     ("hotkeys", "Ctrl+Shift+F10 and Ctrl+Shift+F11"),

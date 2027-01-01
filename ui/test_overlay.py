@@ -225,10 +225,11 @@ class IndexControlsTest(unittest.TestCase):
         self.assertNotIn(".trim().slice(0, 400)", self.html)
         self.assertIn('overflow-wrap: anywhere', self.html)
 
-    def test_pregame_panel_links_to_existing_pages_without_new_tabs(self):
-        self.assertIn('id="pregamePanel"', self.html)
-        self.assertIn('id="pregamePlanBtn"', self.html)
-        self.assertEqual(re.findall(r'class="mode-tab"[^>]*>([^<]+)<', self.html), ['Live', 'Review', 'Setup'])
+    def test_home_panel_shows_a_goal_and_champion_prep_without_new_tabs(self):
+        for marker in ('id="homeGoal"', 'id="homeWatch"', 'id="prepChampion"', 'id="pregamePlanBtn"'):
+            self.assertIn(marker, self.html)
+        self.assertEqual(re.findall(r'class="mode-tab"[^>]*>.*?</svg>([^<]+)<', self.html, re.S),
+                         ['Live', 'Review', 'Setup'])
 
     def test_headings_do_not_use_gold(self):
         self.assertNotIn('--gold-dim', self.html)

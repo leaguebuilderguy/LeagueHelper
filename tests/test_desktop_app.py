@@ -166,7 +166,7 @@ class OverlayNativeStyleTests(unittest.TestCase):
 
     def test_tray_menu_contents_shortcuts_and_check_marks(self):
         class Item:
-            def __init__(self, text, action, checked=None, enabled=True):
+            def __init__(self, text, action, checked=None, enabled=True, default=False):
                 self.text, self.action, self.checked, self.enabled = text, action, checked, enabled
 
         class Menu(tuple):
@@ -232,13 +232,13 @@ class OverlayNativeStyleTests(unittest.TestCase):
 
     def test_dashboard_request_waits_for_the_server(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
-        app.supervisor, app._backend_ready, app._dashboard_requested = mock.Mock(), False, False
+        app.dashboard, app._backend_ready, app._dashboard_requested = mock.Mock(), False, False
         app._request_dashboard()
-        app.supervisor.open_dashboard.assert_not_called()
+        app.dashboard.open.assert_not_called()
         self.assertTrue(app._dashboard_requested)
         app._backend_ready = True
         app._request_dashboard()
-        app.supervisor.open_dashboard.assert_called_once_with()
+        app.dashboard.open.assert_called_once_with()
 
     def test_ui_actions_are_queued_until_the_native_window_exists(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
@@ -311,6 +311,15 @@ class OverlayNativeStyleTests(unittest.TestCase):
 
         native.Close.assert_called_once_with()
         app.window.destroy.assert_not_called()
+
+    def test_quit_closes_the_dashboard_before_the_last_window(self):
+        order = []
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app.dashboard = mock.Mock(shutdown_ui=lambda: order.append("dashboard"))
+        app.window = types.SimpleNamespace(native=mock.Mock(Close=lambda: order.append("overlay")))
+        app.supervisor = types.SimpleNamespace(logger=mock.Mock())
+        app._destroy_overlay_window()
+        self.assertEqual(order, ["dashboard", "overlay"])
 
     def test_quit_dispatches_window_close_even_if_supervisor_shutdown_fails(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)

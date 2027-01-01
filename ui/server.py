@@ -2511,6 +2511,7 @@ def build_habits():
             _HABITS_CACHE['key'] = key if _HABITS_CACHE['report'].get('ok') else None
         report = dict(_HABITS_CACHE['report'])
     report['learning'] = read_coach_modes()['modes']['learning']
+    report['goal'] = habits.choose_focus(report, report['learning'])
     return report
 
 

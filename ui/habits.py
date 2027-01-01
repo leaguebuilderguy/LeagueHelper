@@ -17,6 +17,7 @@ else:
 
 MAX_GAMES = 20
 MIN_GAMES = 3
+MAX_WATCH = 2
 MIN_RATE = 0.5
 MIN_SECONDS = 600
 LATE_START = 300
@@ -200,18 +201,23 @@ def build_habits():
         con = timeline._read_connect()
     except (sqlite3.Error, OSError) as ex:
         return {'ok': False, 'status': 'db_error', 'error': str(ex), 'habits': [],
-                'focus': None, 'games': 0, 'skipped': 0, 'minGames': MIN_GAMES}
+                'focus': None, 'watch': [], 'games': 0, 'skipped': 0, 'minGames': MIN_GAMES}
     try:
         games, skipped = load_games(con)
     finally:
         con.close()
     habits = evaluate(games)
     recurring = sorted((h for h in habits if h['recurring']), key=lambda h: h['_rank'])
+    # Smaller things to keep in mind: further habits first, then anything that did
+    # happen in enough judged games. Never the goal itself, and never more than two.
+    occasional = sorted((h for h in habits if h['enough'] and h['hits'] and not h['recurring']),
+                        key=lambda h: h['_rank'])
+    watch = [h['key'] for h in recurring[1:] + occasional][:MAX_WATCH]
     for habit in habits:
         habit.pop('_rank')
     return {'ok': True, 'status': 'ok', 'games': len(games), 'skipped': skipped,
             'minGames': MIN_GAMES, 'habits': habits,
-            'focus': recurring[0]['key'] if recurring else None}
+            'focus': recurring[0]['key'] if recurring else None, 'watch': watch}
 
 
 def choose_focus(report, learning):

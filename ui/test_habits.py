@@ -49,6 +49,16 @@ class HabitTests(unittest.TestCase):
         self.assertIsNone(report['focus'])
         self.assertFalse(any(h['recurring'] for h in rows.values()))
 
+    def test_watch_list_holds_at_most_two_other_habits(self):
+        for n in range(1, 3):
+            play(n, [(300, 1800, 30), (400, 100, None)])
+        self.assertEqual(self.report()[0]['watch'], [])  # too few games to say anything
+        play(3, [(300, 1800, 30), (400, 100, None)])
+        report = self.report()[0]
+        self.assertEqual(report['focus'], 'gold_on_death')
+        self.assertEqual(report['watch'], ['objective_deaths', 'early_deaths'])
+        self.assertEqual(server.build_habits()['goal']['key'], 'gold_on_death')
+
     def test_two_games_are_not_a_habit_but_three_are(self):
         for n in range(1, 3):
             play(n, [(700, 1800, None)])

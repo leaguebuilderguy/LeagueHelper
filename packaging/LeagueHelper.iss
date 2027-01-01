@@ -58,7 +58,7 @@ Name: "{group}\Uninstall LeagueHelper"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\LeagueHelper"; Filename: "{app}\LeagueHelper.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "LeagueHelper"; ValueData: """{app}\LeagueHelper.exe"""; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "LeagueHelper"; ValueData: """{app}\LeagueHelper.exe"" --startup"; Flags: uninsdeletevalue; Tasks: startup
 
 [Run]
 Filename: "{tmp}\MicrosoftEdgeWebView2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Installing Microsoft Edge WebView2 Runtime..."; Flags: waituntilterminated; Check: not IsWebView2Installed
