@@ -1946,6 +1946,7 @@ def _read_coach_envelope(path=None, now=None):
         'observedGameTime': None,
         'completedAt': None,
         'observedAtEpoch': None,
+        'confidence': None,
     }
     try:
         st = os.stat(path)
@@ -1982,6 +1983,8 @@ def _read_coach_envelope(path=None, now=None):
         'observedGameTime': _num(observed_game_time),
         'completedAt': _parse_iso_epoch(obj.get('completedAt')),
     })
+    if obj.get('confidence') in ('high', 'medium', 'low'):
+        result['confidence'] = obj['confidence']
     observed = _parse_iso_epoch(obj.get('observedAt')) or result['completedAt']
     if observed is None and result['age'] is not None:
         observed = now - result['age']
@@ -2078,6 +2081,7 @@ def build_coach(now=None, path=None, text_path=None, current_session=None,
         'availability': availability,
         'notice': notice,
         'localOnlyReason': local_only_reason(worker_status),
+        'confidence': env['confidence'],
         'worker': {
             'status': worker_status or 'unknown',
             'error': env['error'],
@@ -2302,7 +2306,7 @@ def _coach_action(now, session_id):
     made = float(clock) - max(0.0, now - observed) if clock is not None else None
     return {'kind': 'coach', 'text': text, 'observedAt': observed,
             'sessionId': coach.get('sessionId') or session_id, 'source': 'coach',
-            'madeAt': made}
+            'madeAt': made, 'confidence': coach.get('confidence')}
 
 
 OBJECTIVE_NAMES = {'dragon': 'Dragon', 'elder': 'Elder Dragon', 'baron': 'Baron',
@@ -2448,6 +2452,8 @@ def select_action(candidates, now=None, excluded_ids=None, after_ms=None):
         for extra_key in ('detector', 'phase', 'detectorPriorityScore'):
             if extra_key in item:
                 eligible[-1][extra_key] = item[extra_key]
+        if item.get('confidence'):
+            eligible[-1]['confidence'] = item['confidence']
     if not eligible:
         return None, expired
     eligible = [action for action, item in zip(eligible, sources) if not _outdated(item, sources)]

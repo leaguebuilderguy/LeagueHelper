@@ -2146,7 +2146,7 @@ function Handle-TickFailure {
 }
 
 function Start-TickWorker {
-    $tickPrompt = 'Live tick. The live game data and your build intent are included below. Output exactly two blocks in this order: ===DECISION=== followed by one compact JSON object shaped like {"selected":"...","alternatives":[{"option":"...","status":"rejected","reason":"...","evidence":["..."]}],"evidence":["..."],"risks":["..."],"unknowns":["..."],"confidence":"medium"}; then ===COACH=== followed by the normal readout exactly per your format. Include up to 2 real alternatives, not invented options. Keep the decision JSON concise (under 1500 characters). This is a brief evidence summary, NOT private chain-of-thought. Never invent missing state.'
+    $tickPrompt = 'Live tick. The live game data and your build intent are included below. Output exactly two blocks in this order: ===DECISION=== followed by one compact JSON object shaped like {"selected":"...","alternatives":[{"option":"...","status":"rejected","reason":"...","evidence":["..."]}],"evidence":["..."],"risks":["..."],"unknowns":["..."],"confidence":"high|medium|low"}; then ===COACH=== followed by the normal readout exactly per your format. Include up to 2 real alternatives, not invented options. Confidence: high when observed facts alone support the call, medium when it needs something you cannot see, low when it is mostly a guess. Keep the decision JSON concise (under 1500 characters). This is a brief evidence summary, NOT private chain-of-thought. Never invent missing state.'
     $prep = New-CoachPrompt -BasePrompt $tickPrompt -Champ $script:sessionChamp -Role $script:myPosition
     if (-not $prep.Ok) {
         Handle-TickFailure -Reason ("live snapshot unusable: {0}" -f $prep.Error)
@@ -2220,7 +2220,7 @@ function Update-Workers {
                 if ($snap.DecisionContext) { $adviceMeta.decisionContext = $snap.DecisionContext }
                 if ($decisionRecord) { $adviceMeta.decision = $decisionRecord }
                 $null = Send-TimelineEvent -Kind 'advice' -AdviceKind 'coach' -Text $body -RequestId $rid -GameTime ([double]$snap.GameTime) -Data $adviceMeta
-                Publish-Record -JsonPath $script:coachMeta -TextPath $script:coachFile -Kind 'coach' -Status 'ok' -Text $body -ErrorText '' -ObservedGameTime $snap.GameTime -Seq $snap.Seq -SourceAgeSec $snapAge -Extra @{ requestId = $rid; role = $script:myPosition }
+                Publish-Record -JsonPath $script:coachMeta -TextPath $script:coachFile -Kind 'coach' -Status 'ok' -Text $body -ErrorText '' -ObservedGameTime $snap.GameTime -Seq $snap.Seq -SourceAgeSec $snapAge -Extra @{ requestId = $rid; role = $script:myPosition; confidence = $(if ($decisionRecord) { "$($decisionRecord.confidence)" } else { 'unknown' }) }
                 $script:coachSessionId = $script:sessionId
                 Write-Host $body
                 Write-Host ''

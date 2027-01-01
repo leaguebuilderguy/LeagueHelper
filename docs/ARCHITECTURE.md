@@ -157,7 +157,7 @@ The LeagueHelper window. It shows the same page that the local server gives a br
 
 - Opens at launch, except with `--startup` (used when Windows starts the app) or `--no-browser`. Reopened by a left click on the tray icon, the tray menu or a second launch.
 - X closes the window and frees its memory. The app and coaching keep running in the tray; only Quit ends them.
-- When a match starts an open window is hidden, its page is told it is not visible and WebView2 is asked to use little memory. The page stays loaded so sound and voice alerts continue. After the match it returns on Review without taking focus. A closed window stays closed.
+- When a match starts an open window is hidden, its page is told it is not visible and WebView2 is asked to use little memory. The page stays loaded so sound and voice alerts continue. After the match it returns on Review behind other windows, without taking focus, and its taskbar button flashes. A closed window stays closed.
 - Place, size and maximized state are kept in dashboard_window.json.
 - If WebView2 is missing, fails or does not answer in 30 seconds, the dashboard opens in the browser for the rest of that run.
 

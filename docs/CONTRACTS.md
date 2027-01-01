@@ -89,6 +89,7 @@ coach
 Additional fields may include:
 - role
 - requestId (successful results)
+- confidence (successful results): high, medium, low or unknown, as stated by the AI
 
 The envelope does not currently record which champion pack was used.
 
@@ -300,6 +301,7 @@ The response follows this structure (illustrative example; all values are made u
 This is an illustrative populated response.
 
 - detector, phase and detectorPriorityScore appear only on alert actions.
+- confidence (high, medium or low) appears only on coach actions whose AI answer stated it. GET /api/coach has the same field, or null. Interfaces show "likely" for medium, "guess" for low and nothing otherwise.
 - detectorPriorityScore is recalculated by the server from basePriority, category and observedGameTime.
 - source is death, alert, coach, or timeline (for objective actions).
 - observedAt, expiresAt and now are Unix epoch seconds.
