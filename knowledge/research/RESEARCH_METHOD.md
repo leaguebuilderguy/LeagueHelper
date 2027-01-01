@@ -68,4 +68,4 @@ evidence. This includes written advice that is built on their numbers.
 ## Known limits
 
 - Our tools cannot open Reddit. Posts reach us as pasted text, or through an outside deep-research run.
-- Videos cannot be watched. Written notes or a transcript can be read.
+- Videos cannot be watched, so spacing, timing and pathing cannot be read from the picture. Titles and links can be found by search. To use a video, a person gives the time and one line on what happened, or a transcript. One video counts as "Seen in games" and still needs a second source.
