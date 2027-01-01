@@ -455,6 +455,42 @@ class AutomaticUpdateTests(unittest.TestCase):
         check.assert_not_called()
         app.supervisor.logger.info.assert_called_once()
 
+    def _run_update_check(self, folder):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._update_lock = threading.Lock()
+        app.supervisor = mock.Mock(resources=Path(folder))
+        app._record_debug_event = mock.Mock()
+        (Path(folder) / "VERSION").write_text("1.0.5\n", encoding="utf-8")
+        release = {"ok": True, "status": "update_available", "latest": "1.0.6"}
+        dll = mock.Mock()
+        dll.user32.MessageBoxW.return_value = 6
+        with mock.patch.object(desktop_app.sys, "executable", str(Path(folder) / "LeagueHelper.exe")), \
+             mock.patch.object(desktop_app.ctypes, "windll", dll, create=True), \
+             mock.patch("tools.desktop_app.league_game_running", return_value=False), \
+             mock.patch("tools.desktop_app.webbrowser.open") as opened, \
+             mock.patch.object(desktop_app.installer_updater, "fetch_latest_release", return_value=release), \
+             mock.patch.object(desktop_app.installer_updater, "download_verified_installer",
+                               return_value={"ok": False, "error": "stop here"}) as download:
+            return app._perform_update_check(source="automatic"), opened, download
+
+    def test_portable_copy_opens_the_download_page_instead_of_installing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "PORTABLE.txt").write_text("portable", encoding="utf-8")
+            result, opened, download = self._run_update_check(folder)
+        self.assertEqual(result, "portable")
+        opened.assert_called_once_with("https://github.com/leaguebuilderguy/LeagueHelper/releases/latest")
+        download.assert_not_called()
+
+    def test_installed_copy_still_uses_the_installer_updater(self):
+        for portable_zip_extracted_over_it in (False, True):
+            with tempfile.TemporaryDirectory() as folder:
+                (Path(folder) / "unins000.exe").write_bytes(b"")
+                if portable_zip_extracted_over_it:
+                    (Path(folder) / "PORTABLE.txt").write_text("portable", encoding="utf-8")
+                _, opened, download = self._run_update_check(folder)
+            download.assert_called_once()
+            opened.assert_not_called()
+
     def test_tray_source_exposes_debug_run_and_test_feedback(self):
         source = (Path(__file__).resolve().parents[1] / "tools" / "desktop_app.py").read_text(
             encoding="utf-8"

@@ -82,6 +82,12 @@ def health_url(port: int) -> str:
     return dashboard_url(port) + "/api/health"
 
 
+def is_portable_copy(app_dir) -> bool:
+    """True for an extracted portable ZIP, which the installer cannot update in place."""
+    app_dir = Path(app_dir)
+    return (app_dir / "PORTABLE.txt").is_file() and not (app_dir / "unins000.exe").exists()
+
+
 def league_game_running(runner=None):
     """Return True/False for the game process, or None when status is unknown."""
     if os.name != "nt":
@@ -1159,6 +1165,17 @@ class DesktopApplication:
                         None, "LeagueHelper is up to date (version %s)." % current, APP_NAME, 0x40
                     )
                 return "up_to_date"
+
+            if is_portable_copy(Path(sys.executable).resolve().parent):
+                answer = ctypes.windll.user32.MessageBoxW(
+                    None, "LeagueHelper %s is available (you have %s).\n\n"
+                    "This is the portable version. Open the download page?"
+                    % (result["latest"], current), APP_NAME, 0x24
+                )
+                self._record_debug_event("update_portable_notice", version=result["latest"])
+                if answer == 6:
+                    webbrowser.open("https://github.com/%s/releases/latest" % installer_updater.REPO)
+                return "portable"
 
             prompt = (
                 "LeagueHelper %s is available (you have %s).\n\n"

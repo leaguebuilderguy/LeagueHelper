@@ -89,15 +89,12 @@ jobs:
         run: choco install innosetup -y --no-progress
       - name: Build onedir EXE and installer
         shell: pwsh
-        run: ./tools/build_exe.ps1 -Version 1.0.0-ci
-      - name: Verify packaged executable and installer outputs
+        run: ./tools/build_exe.ps1
+      - name: Verify the portable ZIP, a real install and an upgrade
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          if (-not (Test-Path './dist/LeagueHelper/LeagueHelper.exe')) { throw 'LeagueHelper.exe was not produced.' }
-          if (-not (Test-Path './dist/LeagueHelper/workers/gemini_worker/gemini_worker.exe')) { throw 'Gemini worker executable was not bundled.' }
-          if (-not (Test-Path './dist/LeagueHelper/workers/leaguehelper_packs/leaguehelper_packs.exe')) { throw 'Champion-pack helper executable was not bundled.' }
-          if (-not (Test-Path './dist/LeagueHelper-Setup-1.0.0-ci.exe')) { throw 'Installer was not produced.' }
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./tools/verify_packages.ps1 -TestInstall
       - name: Verify tray callbacks and downloaded-runtime recovery
         shell: pwsh
         run: |
@@ -173,17 +170,22 @@ jobs:
               Start-Sleep -Seconds 2
             }
           }
-      - name: Upload Windows desktop build
-        uses: actions/upload-artifact@v4
+      # archive: false offers each file as it is, without another ZIP around it.
+      - name: Upload installer (default download)
+        uses: actions/upload-artifact@v7
         with:
-          name: LeagueHelper-Windows-Desktop
-          path: |
-            dist/LeagueHelper/**
-            dist/LeagueHelper-Setup-1.0.0-ci.exe
+          path: dist/LeagueHelper-Setup-*.exe
+          archive: false
+          if-no-files-found: error
+      - name: Upload portable ZIP (optional download)
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/LeagueHelper-Portable-*.zip
+          archive: false
           if-no-files-found: error
 
   portable-preview:
-    name: portable source preview
+    name: source archive check
     needs: [python-tests, powershell-parse]
     runs-on: ubuntu-latest
     steps:
@@ -216,9 +218,3 @@ jobs:
                   raise SystemExit("runtime data leaked into ZIP: " + ", ".join(forbidden))
               print("Portable preview verified:", len(names), "tracked entries")
           PY
-      - name: Upload portable preview
-        uses: actions/upload-artifact@v4
-        with:
-          name: LeagueHelper-Advanced-preview
-          path: dist/LeagueHelper-Advanced-preview.zip
-          if-no-files-found: error

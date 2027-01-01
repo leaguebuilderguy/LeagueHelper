@@ -5,7 +5,9 @@ A local League of Legends coaching dashboard. It reads Riot's official Live Clie
 ## Download & install
 
 - **Latest release:** <https://github.com/leaguebuilderguy/LeagueHelper/releases/latest>
-- **Portable ZIP:** download `LeagueHelper-win-x64.zip`, extract it anywhere, then run `Start-Ui.cmd` (dashboard) and `Start-AutoCoach.cmd` (coaching loop). Nothing is installed system-wide.
+- **Installer (recommended):** download `LeagueHelper-Setup-X.Y.Z.exe` and run it. No admin rights are needed. To upgrade, quit LeagueHelper from the tray and run the newer installer over it; settings and history are kept.
+- **Portable ZIP (optional):** download `LeagueHelper-Portable-X.Y.Z.zip`, extract the whole folder and run `LeagueHelper.exe`. It uses the same settings folder as the installed version and is updated by extracting a newer ZIP.
+- **Test builds:** each GitHub Actions run offers the same two files under **Artifacts**.
 - **One-liner (PowerShell 5.1+, no admin):**
 
   ```powershell
@@ -36,7 +38,8 @@ LeagueHelper has two update paths, depending on how it was installed:
 
 - **Installed Windows desktop app (EXE/installer):** the app checks for updates shortly after startup and then periodically (about every six hours). It checks GitHub's latest stable Release, downloads the matching Inno Setup installer, verifies its GitHub SHA-256 digest, and asks before installing. It never installs silently. Checks and installation are deferred while `League of Legends.exe` is running; if Windows cannot confirm the game is closed, the app waits and retries. You can also use the tray menu → **Check for Updates**. A detached helper waits for LeagueHelper to exit, runs the installer silently, and relaunches the app. User settings and data in `%LOCALAPPDATA%\\LeagueHelper` are preserved.
 - **Windows acceptance diagnostics:** use the tray menu → **Start Debugging Run**, exercise the checklist, record results under **Record Test Result**, then choose **Export Debug Bundle**. The ZIP is saved in `%LOCALAPPDATA%\\LeagueHelper\\logs`; inspect it before sharing. It includes the run event log and desktop/updater logs, which may contain game-context details.
-- **Portable/source build:** use the updater controls in Dashboard → Setup. The dashboard checks GitHub Releases, downloads and verifies the ZIP, then applies it between matches with a helper that backs up replaced files and rolls back on failure. Updates are not downloaded or applied while a game is live.
+- **Portable ZIP:** the app reports new versions and opens the download page; it never runs the installer.
+- **Source build:** use the updater controls in Dashboard → Setup. The dashboard checks GitHub Releases, downloads and verifies the ZIP, then applies it between matches with a helper that backs up replaced files and rolls back on failure. Updates are not downloaded or applied while a game is live.
 - **Manual desktop recovery:** if the tray updater is unavailable, download and run the latest `LeagueHelper-Setup-x.y.z.exe` over the existing installation. Do not delete `%LOCALAPPDATA%\\LeagueHelper`.
 - **Portable manual update:** re-run `install.ps1` (it preserves `build_intent.txt`) or download the latest ZIP over your existing folder. Runtime state (`build_intent.txt`, `ui/data/`, `coach_latest.*`, downloaded `champion.json`/`items.json`) is not part of the app payload and is not overwritten by updates.
 - **Installed with Scoop?** Use the package manager instead: `scoop update leaguehelper`.

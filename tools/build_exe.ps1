@@ -53,6 +53,10 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $wizardImagePath) -or -
     throw 'Could not generate the LeagueHelper installer wizard artwork.'
 }
 
+# The app, its updater, the installer and both file names all use this one version.
+$versionFile = Join-Path $buildRoot 'VERSION'
+[IO.File]::WriteAllText($versionFile, "$Version`n")
+
 $arguments = @(
     '--noconfirm', '--clean', '--onedir', '--noconsole',
     '--name', 'LeagueHelper',
@@ -88,7 +92,7 @@ $addData = @(
     ((Join-Path $repoRoot 'Get-LiveGame.ps1') + ';.'),
     ((Join-Path $repoRoot 'Get-MyProfile.ps1') + ';.'),
     ((Join-Path $repoRoot 'common.ps1') + ';.'),
-    ((Join-Path $repoRoot 'VERSION') + ';.'),
+    ($versionFile + ';.'),
     ((Join-Path $repoRoot 'build_intent.txt') + ';.'),
     ((Join-Path $repoRoot 'coach_modes.json') + ';.'),
     ((Join-Path $repoRoot 'coach_modes.txt') + ';.'),
@@ -169,4 +173,16 @@ if (-not $SkipInstaller) {
         Write-Warning 'Inno Setup 6 was not found; onedir EXE is ready, installer compilation was skipped.'
     }
 }
-Write-Host "LeagueHelper $Version build completed: $appDist"
+
+# The marker exists only inside the ZIP. It stops a portable copy from running the
+# installer, which would install elsewhere and leave the portable copy out of date.
+$portableZip = Join-Path $distRoot "LeagueHelper-Portable-$Version.zip"
+$portableMarker = Join-Path $appDist 'PORTABLE.txt'
+Copy-Item -LiteralPath (Join-Path $repoRoot 'packaging\PORTABLE.txt') -Destination $portableMarker
+try {
+    & $python -m zipfile -c $portableZip $appDist
+    if ($LASTEXITCODE -ne 0) { throw "Could not create the portable ZIP (exit $LASTEXITCODE)." }
+} finally {
+    Remove-Item -LiteralPath $portableMarker -Force
+}
+Write-Host "LeagueHelper $Version build completed: $distRoot"
