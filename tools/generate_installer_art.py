@@ -8,12 +8,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 from generate_icon import make_icon
 
-NAVY = (8, 15, 29)
-PANEL = (18, 30, 48)
-GOLD = (237, 184, 77)
-BRIGHT_GOLD = (255, 205, 91)
-TEAL = (23, 205, 166)
-WHITE = (235, 242, 250)
+BACKGROUND = (23, 23, 23)
+TITLE = (237, 237, 237)
+CAPTION = (140, 140, 140)
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
@@ -31,45 +28,27 @@ def load_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
 
 
 def make_wizard_image() -> Image.Image:
-    """Inno Setup's 164x314 left-side artwork, matching the desktop branding."""
+    """Inno Setup's 164x314 left-side artwork: the mark, the name, nothing else."""
     width, height = 164, 314
-    image = Image.new("RGB", (width, height), NAVY)
+    image = Image.new("RGB", (width, height), BACKGROUND)
+    emblem = make_icon(112)
+    image.paste(emblem, ((width - emblem.width) // 2, 74), emblem)
     draw = ImageDraw.Draw(image)
-    draw.polygon([(0, 0), (width, 0), (width, 118), (0, 174)], fill=PANEL)
-    draw.line([(18, 230), (43, 252), (70, 257), (97, 283), (145, 290)],
-              fill=TEAL, width=3)
-    for x, y in ((18, 230), (145, 290)):
-        draw.ellipse((x - 4, y - 4, x + 4, y + 4), fill=NAVY, outline=TEAL, width=2)
-
-    emblem = make_icon(112).convert("RGBA")
-    image_rgba = image.convert("RGBA")
-    image_rgba.alpha_composite(emblem, (26, 30))
-    image = image_rgba.convert("RGB")
-    draw = ImageDraw.Draw(image)
-
-    title_font = load_font(16, bold=True)
-    subtitle_font = load_font(9, bold=True)
-    small_font = load_font(8)
     for label, y, font, color in (
-        ("LEAGUE", 164, title_font, BRIGHT_GOLD),
-        ("HELPER", 185, title_font, WHITE),
-        ("LIVE GAME COACH", 222, subtitle_font, TEAL),
+        ("LeagueHelper", 186, load_font(17, bold=True), TITLE),
+        ("Live game coach", 212, load_font(12), CAPTION),
     ):
         bounds = draw.textbbox((0, 0), label, font=font)
-        x = (width - (bounds[2] - bounds[0])) // 2
-        draw.text((x, y), label, font=font, fill=color)
-
-    caption = "PLAY SMARTER"
-    bounds = draw.textbbox((0, 0), caption, font=small_font)
-    draw.text(((width - (bounds[2] - bounds[0])) // 2, 239), caption,
-              font=small_font, fill=(157, 177, 198))
-    draw.line((28, 269, 136, 269), fill=GOLD, width=1)
+        draw.text(((width - (bounds[2] - bounds[0])) // 2, y), label, font=font, fill=color)
     return image
 
 
 def make_wizard_small_image() -> Image.Image:
-    """Inno Setup's 55x55 header image, reusing the exact app emblem."""
-    return make_icon(55).convert("RGB")
+    """Inno Setup's 55x55 header image on the wizard's white header."""
+    image = Image.new("RGB", (55, 55), (255, 255, 255))
+    emblem = make_icon(48)
+    image.paste(emblem, (3, 3), emblem)
+    return image
 
 
 def main() -> None:
