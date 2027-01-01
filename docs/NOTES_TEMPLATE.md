@@ -319,6 +319,14 @@ Refinement of existing champion logic (new champion-specific reasoning remains P
 [BACKLOG]
 Improve knowledge freshness and patch maintenance.
 
+[IDEA]
+Enemy ultimates and summoner spells as punish windows (user, 2027-01-01). The user has a half-built standalone tool that might be integrated later. Do not build anything yet.
+
+Before any design:
+- This conflicts with the ban on enemy cooldown tracking (ADR-007, ADR-024). The ban stays until the user changes it in a new decision.
+- Check where the tool gets its data. The Live Client API does not report enemy casts, and screen reading, memory reading and automation stay excluded.
+- Classify it as a HEAVY TASK.
+
 ---
 
 [BUG]
