@@ -29,9 +29,10 @@ try:
 except ImportError:
     msvcrt = None
 if __package__:  # package context: keep one module identity (ui.*)
-    from . import debugmode, packs, purchase, review, timeline, trends, updater, gemini
+    from . import debugmode, habits, packs, purchase, review, timeline, trends, updater, gemini
 else:  # direct script (python3 ui/server.py)
     import debugmode
+    import habits
     import packs
     import purchase
     import review
@@ -96,6 +97,8 @@ def ensure_user_data():
 
 CHAMP_FILE = os.path.join(DATA_DIR, 'champion.json')
 ITEM_FILE = os.path.join(DATA_DIR, 'items.json')
+ASSET_CHECK_FILE = os.path.join(DATA_DIR, 'asset_check.json')
+ASSET_CHECK_SEC = 6 * 3600
 BUILD_FILE = os.path.join(DATA_DIR, 'build_intent.txt')
 COACH_MODES_FILE = os.path.join(DATA_DIR, 'coach_modes.json')
 COACH_FILE = os.path.join(DATA_DIR, 'coach_latest.txt')
@@ -356,13 +359,39 @@ def _download_asset(kind, path, version):
     return obj
 
 
-def ensure_assets():
+def _asset_checked_recently(now):
+    try:
+        with open(ASSET_CHECK_FILE, 'r', encoding='utf-8') as handle:
+            checked = _num(json.load(handle).get('checkedAt'))
+    except (OSError, ValueError, AttributeError):
+        return False
+    return checked is not None and 0 <= now - checked < ASSET_CHECK_SEC
+
+
+def ensure_assets(now=None):
+    """Download missing catalogs, and replace old ones after a new patch.
+
+    The version is checked at most every ASSET_CHECK_SEC. A failed check or
+    download keeps the catalog that is already on disk.
+    """
+    now = time.time() if now is None else now
+    catalogs = {kind: _try_catalog(path, kind)
+                for kind, path in (('champion', CHAMP_FILE), ('item', ITEM_FILE))}
     latest = _UNSET
+    complete = all(catalog is not None for catalog in catalogs.values())
+    if not complete or not _asset_checked_recently(now):
+        latest = _fetch_latest_version()
+    failed = False
     for kind, path in (('champion', CHAMP_FILE), ('item', ITEM_FILE)):
-        if _try_catalog(path, kind) is not None:
+        catalog = catalogs[kind]
+        if catalog is not None:
+            if latest in (_UNSET, None) or catalog.get('version') == latest:
+                continue
+            try:
+                _download_asset(kind, path, latest)
+            except Exception:
+                failed = True
             continue
-        if latest is _UNSET:
-            latest = _fetch_latest_version()
         candidates = ([latest] if latest else []) + [DEFAULT_ASSET_VERSION]
         for version in candidates:
             try:
@@ -370,6 +399,11 @@ def ensure_assets():
                 break
             except Exception:
                 continue
+    if latest not in (_UNSET, None) and not failed:
+        try:
+            _atomic_write_json(ASSET_CHECK_FILE, {'checkedAt': now, 'version': latest})
+        except OSError:
+            pass
 
 
 def load_champ_map(catalog=None):
@@ -485,15 +519,22 @@ def list_packs():
     return {'ok': bool(rows), 'count': len(rows), 'packs': rows}
 
 
+COACH_MODE_FLAGS = ('triage', 'experimental', 'pressure', 'quiet')
+LEARNING_MODES = ('auto', 'on', 'off')
+
+
 def read_coach_modes():
-    defaults = {'triage': False, 'experimental': False, 'pressure': False, 'scoutNotes': ''}
+    defaults = {'triage': False, 'experimental': False, 'pressure': False, 'quiet': False,
+                'learning': 'auto', 'scoutNotes': ''}
     try:
         with open(COACH_MODES_FILE, 'r', encoding='utf-8-sig') as handle:
             value = json.load(handle)
         if isinstance(value, dict):
-            for key in ('triage', 'experimental', 'pressure'):
+            for key in COACH_MODE_FLAGS:
                 if isinstance(value.get(key), bool):
                     defaults[key] = value[key]
+            if value.get('learning') in LEARNING_MODES:
+                defaults['learning'] = value['learning']
             if isinstance(value.get('scoutNotes'), str):
                 defaults['scoutNotes'] = value['scoutNotes'][:4000]
     except (OSError, ValueError):
@@ -505,11 +546,15 @@ def write_coach_modes(payload):
     if not isinstance(payload, dict):
         raise ValueError('settings must be an object')
     current = read_coach_modes()['modes']
-    for key in ('triage', 'experimental', 'pressure'):
+    for key in COACH_MODE_FLAGS:
         if key in payload:
             if not isinstance(payload[key], bool):
                 raise ValueError('%s must be boolean' % key)
             current[key] = payload[key]
+    if 'learning' in payload:
+        if payload['learning'] not in LEARNING_MODES:
+            raise ValueError('learning must be auto, on or off')
+        current['learning'] = payload['learning']
     if 'scoutNotes' in payload:
         if not isinstance(payload['scoutNotes'], str) or len(payload['scoutNotes']) > 4000:
             raise ValueError('scoutNotes must be text up to 4000 characters')
@@ -818,6 +863,8 @@ def player_obj(p, mine, ap):
         'spells': spells,
         'team': p.get('team'),
         'me': mine,
+        'dead': p.get('isDead') if isinstance(p.get('isDead'), bool) else None,
+        'respawn': _num(p.get('respawnTimer')),
     }
     if mine:
         obj['gold'] = _num(ap.get('currentGold'))
@@ -837,6 +884,72 @@ def player_obj(p, mine, ap):
         obj['tree1'] = (runes.get('primaryRuneTree') or {}).get('displayName')
         obj['tree2'] = (runes.get('secondaryRuneTree') or {}).get('displayName')
     return obj
+
+
+def objective_timers(mode, map_number, now, dragon_kills, baron_kills):
+    """Next Dragon/Elder and Baron spawn for this mode, used by both interfaces.
+
+    Mirrors Get-ObjectiveRules and Get-DragonSchedule in common.ps1. Swiftplay
+    values are from Riot's Swiftplay support page.
+    """
+    mode = str(mode or '').upper()
+    swift = mode == 'SWIFTPLAY'
+    if map_number not in (None, 0, 11) or (mode and not swift and mode not in ('CLASSIC', 'PRACTICETOOL', 'TUTORIAL')):
+        return {'rules': 'none', 'dragonNext': None, 'elderNext': False, 'baronNext': None, 'soulDrakes': None}
+    need = 2 if swift else 4
+    drakes = {}
+    last = None
+    for kill in sorted(dragon_kills, key=lambda k: k['t']):
+        last = kill
+        if kill.get('type') != 'Elder' and kill.get('team'):
+            drakes[kill['team']] = drakes.get(kill['team'], 0) + 1
+    soul = any(count >= need for count in drakes.values())
+    if last and last.get('type') == 'Elder':
+        elder, dragon = True, last['t'] + 360
+    else:
+        dragon = last['t'] + 300 if last else 300
+        elder = soul
+        if swift:
+            elder = soul or dragon >= 900 or (now or 0) >= 900
+            dragon = 900 if elder else dragon
+        elif soul:
+            dragon = last['t'] + 360
+    baron = max((k['t'] for k in baron_kills), default=None)
+    return {'rules': 'swiftplay' if swift else 'standard', 'dragonNext': dragon, 'elderNext': elder,
+            'baronNext': baron + 360 if baron is not None else (720 if swift else 1200),
+            'soulDrakes': need}
+
+
+def game_summary(me, my_team, enemy_team, now):
+    """One-glance comparison built only from scoreboard values."""
+    def total(team, key):
+        values = [p.get(key) for p in team]
+        return sum(values) if values and all(v is not None for v in values) else None
+
+    def diff(a, b):
+        return a - b if a is not None and b is not None else None
+
+    def down(team):
+        return [p['respawn'] or 0 for p in team if p.get('dead')]
+
+    enemy_down = down(enemy_team)
+    position = str((me or {}).get('pos') or '').upper()
+    opponents = [p for p in enemy_team if position and str(p.get('pos') or '').upper() == position]
+    opponent = opponents[0] if len(opponents) == 1 else None
+    timed = [value for value in enemy_down if value > 0]
+    return {
+        'kills': {'mine': total(my_team, 'k'), 'enemy': total(enemy_team, 'k')},
+        'itemGoldDiff': diff(total(my_team, 'value'), total(enemy_team, 'value')),
+        'down': {'mine': len(down(my_team)), 'enemy': len(enemy_down)},
+        'enemyBackAt': round(now + min(timed), 1) if timed and now is not None else None,
+        'meDead': me.get('dead') if me else None,
+        'opponent': {
+            'champ': opponent['champ'],
+            'csDiff': diff(me.get('cs'), opponent.get('cs')),
+            'levelDiff': diff(me.get('level'), opponent.get('level')),
+            'itemGoldDiff': diff(me.get('value'), opponent.get('value')),
+        } if opponent and me else None,
+    }
 
 
 def build_state():
@@ -945,6 +1058,10 @@ def build_state():
         'events': events[-10:],
         'dragonKills': dragon_kills,
         'baronKills': baron_kills,
+        'objectives': objective_timers(g.get('gameMode'), _num(g.get('mapNumber')), _num(g.get('gameTime')),
+                                       dragon_kills, baron_kills),
+        'summary': game_summary(next((p for p in my_team if p['me']), None), my_team, enemy_team,
+                                _num(g.get('gameTime'))),
     }
 
 
@@ -1741,6 +1858,8 @@ def coach_availability(fresh, worker_status, live, age, stale_reason, error=''):
         if live:
             return 'not_reporting', 'Game is live, but the coach has not reported yet. Check AutoCoach.'
         return 'idle', ''
+    if worker_status == 'local_only':
+        return 'idle', ''
     if worker_status == 'failed':
         return 'failed', 'The last coach request failed%s.' % (': ' + error if error else '')
     if live and age is not None and age > COACH_STALLED_SEC:
@@ -2009,6 +2128,8 @@ def _alert_action(now, session_id):
 
 
 def _coach_action(now, session_id):
+    if read_coach_modes()['modes']['quiet']:
+        return None
     coach = build_coach(now=now, current_session=session_id)
     if not coach.get('fresh'):
         return None
@@ -2051,7 +2172,7 @@ def objective_text(event):
     plural = kind in OBJECTIVE_PLURAL
     if left <= 0:
         return '%s %s up. Check who is alive before you start.' % (name, 'are' if plural else 'is')
-    spawn = int(at + left)
+    spawn = int(round(at + left))
     return '%s %s at %d:%02d. Spend your gold, then be in position before it.' % (
         name, 'spawn' if plural else 'spawns', spawn // 60, spawn % 60)
 
@@ -2275,6 +2396,51 @@ def build_review(game_id=None):
     except Exception as ex:
         return {'ok': False, 'status': 'review_error',
                 'error': type(ex).__name__, 'message': str(ex)}
+
+
+_HABITS_LOCK = threading.Lock()
+_HABITS_CACHE = {'key': None, 'report': None}
+
+
+def build_habits():
+    """Habit report, recalculated only when another game has ended."""
+    con = None
+    try:
+        con = timeline._read_connect()
+        key = (timeline.DB_PATH,) + tuple(con.execute(
+            'SELECT COUNT(*), MAX(ended_at) FROM games WHERE ended_at IS NOT NULL').fetchone())
+    except Exception:
+        key = None
+    finally:
+        if con is not None:
+            con.close()
+    with _HABITS_LOCK:
+        if key is None or _HABITS_CACHE['key'] != key:
+            _HABITS_CACHE['report'] = habits.build_habits()
+            _HABITS_CACHE['key'] = key if _HABITS_CACHE['report'].get('ok') else None
+        report = dict(_HABITS_CACHE['report'])
+    report['learning'] = read_coach_modes()['modes']['learning']
+    return report
+
+
+def build_focus(state=None):
+    """The one goal to show during this game, with its current progress."""
+    modes = read_coach_modes()['modes']
+    result = {'ok': True, 'learning': modes['learning'], 'quiet': modes['quiet'], 'focus': None}
+    if modes['learning'] == 'off':
+        return result
+    state = build_state() if state is None else state
+    if state.get('status') != 'live' or (state.get('objectives') or {}).get('rules') == 'none':
+        return result
+    focus = habits.choose_focus(build_habits(), modes['learning'])
+    if not focus:
+        return result
+    me = next((p for p in state.get('myTeam') or [] if p.get('me')), {})
+    focus['state'], focus['progress'] = habits.progress(
+        focus['key'], habits.current_game(state.get('sessionId')), state.get('time') or 0,
+        gold=me.get('gold'), dead=bool(me.get('dead')), deaths=me.get('d'))
+    result['focus'] = focus
+    return result
 
 
 def build_trends():
@@ -2501,6 +2667,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif path == '/api/trends':
             report = build_trends()
             self._send(report, code=200 if report.get('ok') else 503)
+        elif path == '/api/habits':
+            report = build_habits()
+            self._send(report, code=200 if report.get('ok') else 503)
+        elif path == '/api/focus':
+            self._send(build_focus())
         elif path == '/api/purchase':
             self._send(build_purchase())
         elif path == '/api/timeline':
@@ -2704,11 +2875,14 @@ refresh_asset_state()
 
 
 def _initialize_assets():
-    try:
-        ensure_assets()
-        refresh_asset_state()
-    except Exception as ex:
-        print('LeagueHelper asset initialization failed: %s' % ex)
+    # The app can stay open for days, so look for a new patch again later.
+    while True:
+        try:
+            ensure_assets()
+            refresh_asset_state()
+        except Exception as ex:
+            print('LeagueHelper asset initialization failed: %s' % ex)
+        time.sleep(ASSET_CHECK_SEC)
 
 
 class LocalServer(http.server.ThreadingHTTPServer):
