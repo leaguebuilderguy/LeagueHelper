@@ -242,6 +242,29 @@ class GameSummaryTests(unittest.TestCase):
         self.assertIsNone(got['itemGoldDiff'])
         self.assertIsNone(server.game_summary(None, [], [], 0)['opponent'])
 
+    def seen(self, *events, **jungler):
+        row = self.player(champ='Lee Sin', pos='JUNGLE', name='Foe#EUW', **jungler)
+        players = [{'riotId': 'A2#EUW', 'riotIdGameName': 'A2', 'championName': 'Ahri'}]
+        return server.jungler_last_seen(players, list(events), [row, self.player()], 400)
+
+    def event(self, kind, t, killer='Foe', **extra):
+        return dict({'EventName': kind, 'EventTime': t, 'KillerName': killer}, **extra)
+
+    def test_enemy_jungler_last_seen(self):
+        self.assertIsNone(self.seen())
+        self.assertIsNone(self.seen(self.event('ChampionKill', 100, 'Other', VictimName='A2')))
+        got = self.seen(self.event('ChampionKill', 100, 'Other', VictimName='A2', Assisters=['Foe']))
+        self.assertEqual((got['t'], got['what'], got['dead']), (100, 'kill on Ahri', False))
+        got = self.seen(self.event('DragonKill', 320), self.event('ChampionKill', 100, VictimName='A2'))
+        self.assertEqual((got['t'], got['what']), (320, 'Dragon'))
+        # The side of a side-lane tower is not certain from its name.
+        self.assertEqual(self.seen(self.event('TurretKilled', 90, TurretKilled='Turret_T1_L_03_A'))['what'], 'side lane tower')
+        self.assertEqual(self.seen(self.event('TurretKilled', 90, TurretKilled='Turret_TOrder_L1_P3_1'))['what'], 'mid tower')
+        got = self.seen(self.event('ChampionKill', 390, 'A2', VictimName='Foe'), dead=True, respawn=20.0)
+        self.assertEqual((got['what'], got['backAt']), ('died', 420))
+        self.assertIsNone(self.seen(self.event('DragonKill', 500)))
+        self.assertIsNone(server.jungler_last_seen([], [], [self.player()], 400))
+
 
 class AssetRefreshTests(unittest.TestCase):
     def setUp(self):

@@ -165,7 +165,7 @@ Local detector metadata includes:
 - priorityScore
 
 Values:
-- detector: teamfight_burst, baron_spawn, dragon_spawn, unspent_gold, level_spike, enemy_item_completed, role_opponent_died, cs_behind_opponent, numbers_advantage, outnumbered, objective_uncontested_smite, objective_prep, baron_buff, respawn_call.
+- detector: teamfight_burst, baron_spawn, dragon_spawn, unspent_gold, level_spike, enemy_item_completed, role_opponent_died, cs_behind_opponent, numbers_advantage, outnumbered, objective_uncontested_smite, objective_prep, baron_buff, respawn_call, item_spike.
 - category: macro, objectives, reset_timing, trading, wave_management.
 - phase: Early (before 14:00), Mid (14:00 to 25:00), Late (25:00 onward).
 
@@ -737,6 +737,7 @@ Each GET /api/game dragonKills entry also has team: ORDER, CHAOS, or null when t
 GET /api/game also returns:
 - objectives: dragonNext and baronNext (game seconds) and elderNext (boolean).
 - summary: kills, itemGoldDiff, down (players dead per team), enemyBackAt, meDead, and opponent (champ, csDiff, levelDiff, itemGoldDiff) or null when there is no single direct opponent. Unknown values are null.
+- summary.jungler: the enemy jungler's last sighting, or null: champ, dead, backAt (game seconds, or null), t and what (for example "Dragon" or "kill on Ahri"; both null when nothing was seen). It lists events the game reported them in. It is not a position.
 - dead and respawn on each player.
 - summary.keyPlayers: carry (ally ahead), threat (enemy ahead) and punish (enemy behind), each null or `{champ, me, k, d, lead}`. lead is item gold against the enemy in the same role, or null. Supports are left out.
 

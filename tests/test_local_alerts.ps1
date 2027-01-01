@@ -10,6 +10,8 @@ foreach ($fn in $ast.FindAll({ param($n) $n -is [System.Management.Automation.La
 }
 function Assert-True { param($Condition, [string]$Message) if (-not $Condition) { throw "FAIL - $Message" } Write-Host "ok - $Message" }
 
+$script:dataDir = Join-Path ([System.IO.Path]::GetTempPath()) ('leaguehelper-alerts-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path $script:dataDir | Out-Null
 $MaxInferencesPerGame = 40
 $script:inferencesThisGame = 0
 $script:myPosition = 'JUNGLE'
@@ -18,6 +20,8 @@ $script:myGameName = 'Me'
 $script:myTagLine = 'EUW'
 $script:lastAlertLevel = 10
 $script:seenEnemyItemKeys = @{}
+$script:completedItemIds = @{}
+$script:lastOpponentLevel = 0
 $script:jungleHistory = New-Object 'System.Collections.Generic.List[object]'
 
 function New-Snapshot {
@@ -78,8 +82,6 @@ Assert-True (Test-ForcedTickAllowed -GameTime 2400) 'the full budget is availabl
 
 # --- Situations built from death timers, objectives, and gold ---
 $ocExe = $null
-$script:dataDir = Join-Path ([System.IO.Path]::GetTempPath()) ('leaguehelper-alerts-' + [guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Force -Path $script:dataDir | Out-Null
 function New-Match {
     # Dead: champion name -> respawn seconds. Events: extra Live Client events.
     param([double]$Time, [hashtable]$Dead = @{}, $Events = @(), [double]$Gold = 200, [int]$MyCs = 90, [int]$FoeCs = 90, [int]$FoeLevel = 10)
@@ -143,6 +145,51 @@ $script:lastAlertLevel = 8
 $lead = New-Match -Time 600 -FoeLevel 8
 $lead.allPlayers[0].level = 9
 Assert-True ((Get-Text (Get-Alerts $lead) 'level_spike') -match 'You are level 9 and Lee Sin is level 8') 'a level lead names both levels'
+
+# --- Spike windows: who finished a full item or an ultimate level first ---
+Assert-True ((Get-CompletedItemIds).Count -eq 0) 'no item catalogue means no spike calls'
+'{"data":{"1":{"name":"Long Sword","gold":{"total":350,"purchasable":true},"into":["2"],"tags":[]},
+"2":{"name":"Big Part","gold":{"total":2300,"purchasable":true},"into":["3"],"tags":[]},
+"3":{"name":"Full Blade","gold":{"total":3000,"purchasable":true},"into":["9"],"tags":[]},
+"4":{"name":"Full Hat","gold":{"total":3200,"purchasable":true},"tags":[]},
+"5":{"name":"Fancy Boots","gold":{"total":2500,"purchasable":true},"tags":["Boots"]},
+"9":{"name":"Ornn Blade","gold":{"total":3000,"purchasable":true},"requiredAlly":"Ornn","tags":[]}}}' | Set-Content -LiteralPath (Join-Path $script:dataDir 'items.json') -Encoding UTF8
+Assert-True (((Get-CompletedItemIds).Keys | Sort-Object) -join ',' -eq '3,4,9') 'parts and boots are not full items; an Ornn upgrade does not hide the item below it'
+function Get-SpikeAlerts {
+    param([double]$Time, $Mine = @(), $Theirs = @(), [int]$FoeLevel = 10, $Dead = @{})
+    $m = New-Match -Time $Time -FoeLevel $FoeLevel -Dead $Dead
+    $m.allPlayers[0].items = @($Mine | ForEach-Object { [pscustomobject]@{ itemID = $_; displayName = "i$_" } })
+    $m.allPlayers[4].items = @($Theirs | ForEach-Object { [pscustomobject]@{ itemID = $_; displayName = "i$_" } })
+    return Get-Alerts $m
+}
+$script:fullItems = $null; $script:itemSpike = $null; $script:lastOpponentLevel = 0; $script:lastAlertLevel = 10
+Assert-True (-not (Get-Text (Get-SpikeAlerts 600 @(3)) 'item_spike')) 'an item that was already there is not news'
+$script:fullItems = $null
+$null = Get-SpikeAlerts 600 @(1)
+Assert-True (-not (Get-Text (Get-SpikeAlerts 605 @(2)) 'item_spike')) 'a part is not a spike'
+Assert-True ((Get-Text (Get-SpikeAlerts 610 @(3)) 'item_spike') -match 'You finished Full Blade first \(1 full item against 0\): look for Lee Sin') 'finishing first is a window'
+Assert-True ((Get-Text (Get-SpikeAlerts 625 @(3)) 'item_spike') -match 'Full Blade') 'the window is offered for 20 seconds'
+Assert-True (-not (Get-Text (Get-SpikeAlerts 635 @(3)) 'item_spike')) 'and then it is old news'
+Assert-True (-not (Get-Text (Get-SpikeAlerts 640 @(3) @(4)) 'item_spike')) 'catching up is not a spike'
+Assert-True ((Get-Text (Get-SpikeAlerts 645 @(3) @(4, 3)) 'item_spike') -match 'Lee Sin finished Full Blade first \(2 full items against 1\): avoid an even 1v1') 'the opponent finishing first is a warning'
+Assert-True (-not (Get-Text (Get-SpikeAlerts 650 @(3, 4) @(4, 3)) 'item_spike')) 'the warning ends when you catch up'
+$null = Get-SpikeAlerts 655 @(3) @(3)
+Assert-True (-not (Get-Text (Get-SpikeAlerts 660 @(3, 4) @(3) 10 @{ 'Ahri' = 30; 'Garen' = 30 }) 'item_spike')) 'no fight call while outnumbered'
+$null = Get-SpikeAlerts 700 @() @() 10
+Assert-True ((Get-Text (Get-SpikeAlerts 705 @() @() 11) 'level_spike') -match 'Lee Sin is level 11 first and you are level 10: avoid an even 1v1') 'an enemy ultimate level comes with a warning'
+Assert-True (-not (Get-Text (Get-SpikeAlerts 710 @() @() 11) 'level_spike')) 'the level warning is given once'
+
+# --- Enemy jungler last seen ---
+$kill = { param($t, $k, $v, $a = @()) @{ EventName = 'ChampionKill'; EventTime = [double]$t; KillerName = $k; VictimName = $v; Assisters = @($a) } }
+Assert-True ($null -eq (Get-JunglerLastSeen -Data (New-Match -Time 300 -Events @((& $kill 200 'E2' 'A2'))) -GameTime 300)) 'someone else''s kill says nothing about the jungler'
+$seen = Get-JunglerLastSeen -Data (New-Match -Time 400 -Events @((& $kill 200 'E2' 'A2' @('E1')), (& $drake 350 'E1'))) -GameTime 400
+Assert-True (($seen.Time -eq 350) -and ($seen.What -eq 'Dragon')) 'the newest sighting wins'
+$seen = Get-JunglerLastSeen -Data (New-Match -Time 300 -Events @((& $kill 200 'E2' 'A2' @('E1')))) -GameTime 300
+Assert-True ($seen.What -eq 'kill on Ahri') 'an assist counts'
+$seen = Get-JunglerLastSeen -Data (New-Match -Time 300 -Events @(@{ EventName = 'TurretKilled'; EventTime = 250.0; TurretKilled = 'Turret_T1_C_05_A'; KillerName = 'E1'; Assisters = @() })) -GameTime 300
+Assert-True ($seen.What -eq 'mid tower') 'a mid tower is named'
+$script:junglerSeen = @{ Time = 600.0; What = 'kill on Ahri' }
+Assert-True ((Get-JungleTempoBlock) -match 'last seen at 10:00 \(30s before this data\): kill on Ahri\. Position since then is unknown') 'the AI gets the same sighting'
 
 # Selection: hold, cooldown and quiet mode
 $script:fakeNow = 1000.0

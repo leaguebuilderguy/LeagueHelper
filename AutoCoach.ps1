@@ -161,6 +161,11 @@ $script:lastAlertScore = 0.0
 $script:lastSampleTime = -100000.0
 $script:workerMode = ''
 $script:seenEnemyItemKeys = @{}
+$script:lastOpponentLevel = 0
+$script:fullItems = $null
+$script:itemSpike = $null
+$script:junglerSeen = $null
+$script:completedItemIds = @{}
 $script:forceTick = $false
 $script:budgetExhausted = $false
 $script:nextUpdateCheckSec = 0.0
@@ -642,6 +647,77 @@ function Get-AlertItemIdentity {
     return ("{0}|{1}|{2}" -f "$($Player.team)", $label, $itemId)
 }
 
+function Get-CompletedItemIds {
+    # Full items: nothing further is built from them. Boots do not count.
+    # The scoreboard price field is not used, because its meaning is not documented.
+    if ($script:completedItemIds.Count) { return $script:completedItemIds }
+    $path = Join-Path $script:dataDir 'items.json'
+    if (-not (Test-Path -LiteralPath $path)) { return $script:completedItemIds }
+    try {
+        $catalog = (Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json).data
+        $upgrades = @{}
+        foreach ($prop in $catalog.PSObject.Properties) {
+            # Ornn upgrades are not bought, so the item below them is already complete.
+            if (($prop.Value.gold.purchasable -ne $true) -or $prop.Value.requiredAlly) { $upgrades[$prop.Name] = $true }
+        }
+        $done = @{}
+        foreach ($prop in $catalog.PSObject.Properties) {
+            $item = $prop.Value
+            if (([double]$item.gold.total -lt 2200) -or (@($item.tags) -contains 'Boots')) { continue }
+            if (@($item.into | Where-Object { $_ -and -not $upgrades.ContainsKey("$_") }).Count) { continue }
+            $done[[int]$prop.Name] = "$($item.name)"
+        }
+        $script:completedItemIds = $done
+    } catch { }
+    return $script:completedItemIds
+}
+
+function Get-FullItems {
+    param($Player, $Completed)
+    $ids = @()
+    foreach ($item in @($Player.items)) {
+        if (-not $item) { continue }
+        try { $id = [int]$item.itemID } catch { continue }
+        if ($Completed.ContainsKey($id)) { $ids += $id }
+    }
+    return ,$ids
+}
+
+function Get-SpikeCandidate {
+    # Who finished a full item first, the player or the direct opponent.
+    # Kept for 20s, so that a stronger alert in the same poll does not swallow it.
+    param($Me, $Opponent, [double]$GameTime)
+    $completed = Get-CompletedItemIds
+    if (-not $Me -or -not $Opponent -or -not $completed.Count) { return $null }
+    $mine = Get-FullItems $Me $completed
+    $theirs = Get-FullItems $Opponent $completed
+    $last = $script:fullItems
+    $foe = "$($Opponent.championName)"
+    $script:fullItems = @{ Mine = $mine; Theirs = $theirs; Foe = $foe }
+    # The first look only sets the starting point. Items may be minutes old.
+    if (-not $last -or ($last.Foe -ne $foe)) { $script:itemSpike = $null; return $null }
+    $ahead = [math]::Max($mine.Count, $theirs.Count)
+    $score = ("{0} full item{1} against {2}" -f $ahead, $(if ($ahead -eq 1) { '' } else { 's' }), [math]::Min($mine.Count, $theirs.Count))
+    $side = ''
+    if (($mine.Count -gt $theirs.Count) -and ($mine.Count -gt $last.Mine.Count)) {
+        $side = 'mine'
+        $new = @($mine | Where-Object { $last.Mine -notcontains $_ })
+        $how = ("look for a trade or an all-in before {0} finishes the next one." -f $foe)
+        if ($script:myPosition -ieq 'JUNGLE') { $how = ("look for {0} or the next objective before they finish theirs." -f $foe) }
+        $text = ("[DERIVED] You finished {0} first ({1}): {2}" -f $(if ($new.Count) { $completed[$new[0]] } else { 'an item' }), $score, $how)
+    } elseif (($theirs.Count -gt $mine.Count) -and ($theirs.Count -gt $last.Theirs.Count)) {
+        $side = 'theirs'
+        $new = @($theirs | Where-Object { $last.Theirs -notcontains $_ })
+        $text = ("[DERIVED] {0} finished {1} first ({2}): avoid an even 1v1 until you finish yours. Fight with teammates instead." -f $foe, $(if ($new.Count) { $completed[$new[0]] } else { 'an item' }), $score)
+    }
+    if ($side) { $script:itemSpike = @{ Side = $side; Text = $text; Until = $GameTime + 20 } }
+    $spike = $script:itemSpike
+    if (-not $spike) { return $null }
+    $stillTrue = (($spike.Side -eq 'mine') -and ($mine.Count -gt $theirs.Count)) -or (($spike.Side -eq 'theirs') -and ($theirs.Count -gt $mine.Count))
+    if (-not $stillTrue -or ($GameTime -gt $spike.Until)) { $script:itemSpike = $null; return $null }
+    return [pscustomobject]@{ Detector = 'item_spike'; BasePriority = 86; Category = 'trading'; Cooldown = 60.0; Text = $spike.Text }
+}
+
 function Get-PlayerRespawn {
     # Seconds until this player is back, or 0 when alive or unknown.
     param($Player)
@@ -802,10 +878,11 @@ function Remove-ConflictingAlerts {
     param($Candidates, $Me, $NextObjective)
     $names = @($Candidates | ForEach-Object { $_.Detector })
     $drop = @()
-    if ($names -contains 'respawn_call') { $drop += @('numbers_advantage', 'outnumbered', 'teamfight_burst', 'role_opponent_died', 'level_spike') }
-    if ($names -contains 'outnumbered') { $drop += @('teamfight_burst', 'dragon_spawn', 'baron_spawn', 'role_opponent_died', 'level_spike', 'objective_prep') }
+    if ($names -contains 'respawn_call') { $drop += @('numbers_advantage', 'outnumbered', 'teamfight_burst', 'role_opponent_died', 'level_spike', 'item_spike') }
+    if ($names -contains 'outnumbered') { $drop += @('teamfight_burst', 'dragon_spawn', 'baron_spawn', 'role_opponent_died', 'level_spike', 'item_spike', 'objective_prep') }
     if ($names -contains 'numbers_advantage') { $drop += @('teamfight_burst', 'objective_uncontested_smite', 'role_opponent_died', 'objective_prep') }
     if ($names -contains 'objective_uncontested_smite') { $drop += 'role_opponent_died' }
+    if ($names -contains 'item_spike') { $drop += @('level_spike', 'enemy_item_completed') }
     if ($names -contains 'objective_prep') { $drop += 'unspent_gold' }
     # Being told to get in position is useless when you respawn after the spawn.
     if ($NextObjective -and ((Get-PlayerRespawn $Me) -gt [double]$NextObjective.SecondsLeft)) { $drop += @('dragon_spawn', 'baron_spawn') }
@@ -1188,6 +1265,22 @@ function Get-LocalAlertCandidates {
         }
     }
     if ($null -ne $level) { $script:lastAlertLevel = [int]$level }
+
+    # The same the other way round, for the levels that unlock or improve an ultimate.
+    $foeLevel = $null
+    if ($opponent -and ($null -ne $opponent.level)) { try { $foeLevel = [int]$opponent.level } catch { } }
+    if (($null -ne $foeLevel) -and ($null -ne $level)) {
+        if (($script:lastOpponentLevel -gt 0) -and ($foeLevel -gt $script:lastOpponentLevel) -and ($foeLevel -gt $level) -and (@(6, 11, 16) -contains $foeLevel)) {
+            $candidates.Add([pscustomobject]@{
+                Detector = 'level_spike'; BasePriority = 72; Category = 'trading'; Cooldown = 60.0
+                Text = ("[DERIVED] {0} is level {1} first and you are level {2}: avoid an even 1v1 until you catch up." -f $opponent.championName, $foeLevel, $level)
+            })
+        }
+        $script:lastOpponentLevel = $foeLevel
+    }
+
+    $spike = Get-SpikeCandidate -Me $Me -Opponent $opponent -GameTime $GameTime
+    if ($spike) { $candidates.Add($spike) }
 
     # Enemy item completions: new scoreboard inventory entries with an observed price.
     foreach ($player in $Data.allPlayers) {
@@ -1575,6 +1668,47 @@ function Add-JungleSnapshot {
     }
 }
 
+function Get-JunglerLastSeen {
+    # Last kill, tower or objective the enemy jungler took part in. This is not a
+    # position. Mirrors jungler_last_seen in ui/server.py.
+    param($Data, [double]$GameTime)
+    $team = ''
+    foreach ($p in $Data.allPlayers) { if (Test-SamePlayer $p $Data.activePlayer) { $team = "$($p.team)"; break } }
+    $found = @($Data.allPlayers | Where-Object { ("$($_.position)" -eq 'JUNGLE') -and $team -and ("$($_.team)" -ne $team) })
+    if (($found.Count -ne 1) -or -not $Data.events) { return $null }
+    $jungler = $found[0]
+    $seen = $null
+    foreach ($e in $Data.events.Events) {
+        try { $t = [double]$e.EventTime } catch { continue }
+        if (($t -gt $GameTime) -or ($seen -and ($t -lt $seen.Time))) { continue }
+        $tookPart = $false
+        foreach ($n in (@("$($e.KillerName)") + @($e.Assisters))) { if (Test-AlertPlayerName -Player $jungler -Name "$n") { $tookPart = $true } }
+        $what = ''
+        switch ("$($e.EventName)") {
+            'ChampionKill' {
+                if (Test-AlertPlayerName -Player $jungler -Name "$($e.VictimName)") { $what = 'died' }
+                elseif ($tookPart) {
+                    $what = 'kill on an ally'
+                    foreach ($p in $Data.allPlayers) { if (Test-AlertPlayerName -Player $p -Name "$($e.VictimName)") { $what = "kill on $($p.championName)"; break } }
+                }
+            }
+            'DragonKill' { if ($tookPart) { $what = 'Dragon' } }
+            'BaronKill' { if ($tookPart) { $what = 'Baron' } }
+            'HeraldKill' { if ($tookPart) { $what = 'Herald' } }
+            'HordeKill' { if ($tookPart) { $what = 'Grubs' } }
+            { $_ -in @('TurretKilled', 'InhibKilled') } {
+                if ($tookPart) {
+                    $what = 'side lane '
+                    if ("$($e.TurretKilled)$($e.InhibKilled)" -cmatch '_C_|_L1_') { $what = 'mid ' }
+                    if ("$($e.EventName)" -eq 'TurretKilled') { $what += 'tower' } else { $what += 'inhibitor' }
+                }
+            }
+        }
+        if ($what) { $seen = @{ Time = $t; What = $what } }
+    }
+    return $seen
+}
+
 function Get-JungleTempoBlock {
     $latest = $null
     if ($script:jungleHistory.Count) { $latest = $script:jungleHistory[$script:jungleHistory.Count - 1] }
@@ -1592,6 +1726,8 @@ function Get-JungleTempoBlock {
         if (($null -ne $prior.Level) -and ($null -ne $latest.Level)) { $delta += ("level {0:+0;-0;0}" -f ([int]$latest.Level - [int]$prior.Level)) }
         if ($delta.Count) { $line += ("; observed delta over {0}s: {1}" -f [int]([double]$latest.Time - [double]$prior.Time), ($delta -join ', ')) }
     }
+    $seen = $script:junglerSeen
+    if ($seen) { $line += ("; last seen at {0} ({1}s before this data): {2}. Position since then is unknown" -f (Format-GameClock $seen.Time), [int]([double]$latest.Time - $seen.Time), $seen.What) }
     return ([Environment]::NewLine + '=== ENEMY JUNGLE TRACKING (observed data only) ===' + [Environment]::NewLine + $line + [Environment]::NewLine + 'CS is not camp count and does not reveal side/position. Treat route or next-play conclusions as PREDICTION with confidence and evidence; never infer confirmed camp clears or vision.')
 }
 
@@ -1774,6 +1910,10 @@ function Start-Session {
     $script:lastSampleTime = -100000.0
     $script:workerMode = ''
     $script:seenEnemyItemKeys = @{}
+    $script:lastOpponentLevel = 0
+    $script:fullItems = $null
+    $script:itemSpike = $null
+    $script:junglerSeen = $null
     $script:forceTick = $false
     $script:budgetExhausted = $false
     $script:lastGoodPollAtSec = Get-ElapsedSeconds
@@ -1838,6 +1978,10 @@ function Close-Session {
     $script:alertHistory = New-Object 'System.Collections.Generic.List[object]'
     $script:lastAlertLevel = 0
     $script:seenEnemyItemKeys = @{}
+    $script:lastOpponentLevel = 0
+    $script:fullItems = $null
+    $script:itemSpike = $null
+    $script:junglerSeen = $null
 }
 
 function New-DeathRecord {
@@ -2680,6 +2824,7 @@ try {
         }
         Add-GameSnapshot -Data $d -GameTime $gt -Seq $script:seq
         Add-JungleSnapshot -Data $d -GameTime $gt
+        $script:junglerSeen = Get-JunglerLastSeen -Data $d -GameTime $gt
         Add-GameEvents -Data $d
 
         Send-ProgressSample -Me $me -ActivePlayer $ap -GameTime $gt

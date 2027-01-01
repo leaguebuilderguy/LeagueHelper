@@ -145,6 +145,7 @@
   #infoCard .islim b { font-family: var(--mono); color: #FFFFFF; }
   #infoCard .plus { color: var(--good) !important; }
   #infoCard .minus { color: var(--bad) !important; }
+  #infoCard .old { color: var(--dim) !important; }
   #infoCard .ibody { display: none; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   #infoCard.open .ibody { display: block; }
   #infoCard.open .islim { display: none; }
@@ -560,7 +561,15 @@ function signed(v, big){
   return { text: (n > 0 ? '+' : (n < 0 ? '\u2212' : '')) + (big && size >= 1000 ? (size / 1000).toFixed(1) + 'k' : Math.round(size)),
     cls: n > 0 ? 'plus' : (n < 0 ? 'minus' : '') };
 }
-function infoRows(s){
+/* Where the enemy jungler last took part in something the game reported. Not a position. */
+function junglerSeen(j, t){
+  if (!isObj(j)) return null;
+  if (j.dead) return { text: num(j.backAt) != null ? 'dead until ' + fmt(j.backAt) : 'dead', cls: 'plus' };
+  if (!j.what || num(j.t) == null || t == null) return null;
+  var ago = Math.max(0, t - j.t);
+  return { text: privacyText(j.what, privacyStrict) + ', ' + fmt(ago) + ' ago', cls: ago > 60 ? 'old' : '' };
+}
+function infoRows(s, t){
   var rows = [], kills = isObj(s.kills) ? s.kills : {}, down = isObj(s.down) ? s.down : {};
   function push(label, value, slim){ if (value) rows.push({ label: label, text: value.text, cls: value.cls || '', slim: slim || '' }); }
   if (num(kills.mine) != null && num(kills.enemy) != null)
@@ -576,6 +585,9 @@ function infoRows(s){
     push('Level vs ' + who, signed(o.levelDiff), 'Lvl');
     push('Item gold vs ' + who, signed(o.itemGoldDiff, true));
   }
+  // Last, so that the longest value wraps to its own line.
+  var seen = junglerSeen(s.jungler, t);
+  if (seen) push('Enemy jungler ' + privacyText(s.jungler.champ, privacyStrict), seen, 'Jungler');
   return rows;
 }
 function planRow(key, label, text){
@@ -597,6 +609,7 @@ function planRows(s, t){
   return out;
 }
 var SAMPLE_SUMMARY = { kills: { mine: 12, enemy: 9 }, itemGoldDiff: 2100, down: { mine: 0, enemy: 1 },
+  jungler: { champ: 'Jungler', dead: false, backAt: null, t: 0, what: 'Dragon' },
   opponent: { champ: 'Opponent', csDiff: -8, levelDiff: 1, itemGoldDiff: -350 } };
 var SAMPLE_FOCUS = { goal: 'SAMPLE \u2014 your goal for this game.', progress: 'On track', state: 'good', evidence: '' };
 function renderInfo(t){
@@ -605,7 +618,7 @@ function renderInfo(t){
   var sample = layoutEditMode && !inGame;
   var s = sample ? SAMPLE_SUMMARY : summaryState;
   var focus = sample ? SAMPLE_FOCUS : (focusState && focusState.sessionId === gameSession ? focusState : null);
-  var rows = isObj(s) ? infoRows(s) : [];
+  var rows = isObj(s) ? infoRows(s, t) : [];
   var open = infoOpen(t) || layoutEditMode;
   var show = layoutEditMode || (inGame && overlayPrefs.infoMode !== 'off' && (rows.length > 0 || !!focus || !!gamePlan));
   card.style.display = show ? 'flex' : 'none';

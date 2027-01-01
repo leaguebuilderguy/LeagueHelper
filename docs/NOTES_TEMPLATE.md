@@ -321,13 +321,13 @@ Refinement of existing champion logic (new champion-specific reasoning remains P
 [BACKLOG]
 Improve knowledge freshness and patch maintenance.
 
-[IDEA]
-Enemy ultimates and summoner spells as punish windows (user, 2027-01-01). The user has a half-built standalone tool that might be integrated later. Do not build anything yet.
+[FEATURE]
+Spike windows and enemy jungler last seen (requested by the user, 2027-01-01).
 
-Before any design:
-- This conflicts with the ban on enemy cooldown tracking (ADR-007, ADR-024). The ban stays until the user changes it in a new decision.
-- Check where the tool gets its data. The Live Client API does not report enemy casts, and screen reading, memory reading and automation stay excluded.
-- Classify it as a HEAVY TASK.
+- item_spike says when the player or the direct opponent finishes a full item first. level_spike also warns when the opponent reaches level 6, 11 or 16 first. Shown for 20 seconds, then dropped.
+- The overlay summary and the AI prompt name the last kill, tower or objective the enemy jungler took part in, and how long ago. Built from game events only. The minimap is not read (ADR-007).
+- Checked with tests and one simulated game. The full-item rule (2,200 gold or more, nothing built from it, no boots) has not been checked against the live item catalogue or a real game.
+- Dropped by the user: a personal record per champion and matchup. Do not propose personal statistics. Champion knowledge comes from one-tricks and other strong players, not from the user's own games.
 
 ---
 
