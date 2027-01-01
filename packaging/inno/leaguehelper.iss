@@ -1,7 +1,9 @@
 ; LeagueHelper per-user Inno Setup installer (Inno Setup 6.x).
 ;
-; This is the phase-2 EXE packaging path. The portable ZIP remains the
-; primary distribution; build the payload first:
+; Legacy alternate installer definition; the current Windows release build uses
+; packaging\LeagueHelper.iss instead. Keep this destination aligned with the
+; official install layout so compiling this file cannot mix binaries into user data.
+; Build the payload first:
 ;
 ;   1. powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-release.ps1
 ;   2. Expand dist\LeagueHelper-win-x64-v<version>.zip so that dist\LeagueHelper exists
@@ -30,7 +32,7 @@ AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 AppUpdatesURL={#AppURL}/releases/latest
-DefaultDirName={localappdata}\{#AppName}
+DefaultDirName={localappdata}\Programs\{#AppName}
 DisableProgramGroupPage=yes
 DefaultGroupName={#AppName}
 PrivilegesRequired=lowest

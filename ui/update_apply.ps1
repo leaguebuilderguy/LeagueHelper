@@ -16,6 +16,7 @@ param(
     [string]$BackupDir,
     [string]$LogDir,
     [int[]]$WaitPid = @(),
+    [string]$CleanupHelperDir,
     [switch]$Restart,
     [switch]$WhatIf
 )
@@ -698,8 +699,39 @@ function Invoke-UpdateApply {
     }
 }
 
+function Start-ApplyHelperDirectoryCleanup {
+    param([string]$HelperDirectory)
+
+    if (-not $HelperDirectory) { return }
+    try {
+        $fullPath = [System.IO.Path]::GetFullPath($HelperDirectory)
+        $tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd([char[]]@([char]92, [char]47))
+        $parent = [System.IO.Path]::GetFullPath((Split-Path -Parent $fullPath)).TrimEnd([char[]]@([char]92, [char]47))
+        $leaf = Split-Path -Leaf $fullPath
+        if (-not $parent.Equals($tempRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
+            -not $leaf.StartsWith('leaguehelper-apply-', [System.StringComparison]::OrdinalIgnoreCase)) {
+            Write-UpdateLog ("Refusing unsafe helper cleanup path: {0}" -f $fullPath) 'WARN'
+            return
+        }
+        # Run cleanup from the temp root so the cleanup process does not lock its target as CWD.
+        $escapedPath = $fullPath.Replace("'", "''")
+        $cleanupScript = "Start-Sleep -Seconds 2`nRemove-Item -LiteralPath '$escapedPath' -Recurse -Force -ErrorAction SilentlyContinue"
+        $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cleanupScript))
+        $powershellExe = Join-Path $PSHOME 'powershell.exe'
+        Start-Process -FilePath $powershellExe -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-EncodedCommand', $encodedCommand) -WorkingDirectory $tempRoot -WindowStyle Hidden -ErrorAction Stop | Out-Null
+        Write-UpdateLog ("Scheduled temporary updater helper cleanup: {0}" -f $fullPath)
+    } catch {
+        Write-UpdateLog ("Could not schedule temporary updater helper cleanup: {0}" -f $_.Exception.Message) 'WARN'
+    }
+}
+
 # Main: run only when executed, not when dot-sourced (tests dot-source this file).
 if ($MyInvocation.InvocationName -ne '.') {
-    $applyExitCode = Invoke-UpdateApply -Staged $Staged -InstallDir $InstallDir -Version $Version -BackupDir $BackupDir -LogDir $LogDir -WaitPid $WaitPid -Restart:$Restart -WhatIf:$WhatIf
+    $applyExitCode = 1
+    try {
+        $applyExitCode = Invoke-UpdateApply -Staged $Staged -InstallDir $InstallDir -Version $Version -BackupDir $BackupDir -LogDir $LogDir -WaitPid $WaitPid -Restart:$Restart -WhatIf:$WhatIf
+    } finally {
+        if ($CleanupHelperDir) { Start-ApplyHelperDirectoryCleanup -HelperDirectory $CleanupHelperDir }
+    }
     exit $applyExitCode
 }

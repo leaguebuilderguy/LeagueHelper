@@ -75,6 +75,9 @@ jobs:
       - name: Test live-game formatter death-window output
         shell: pwsh
         run: ./tests/test_live_game_state.ps1
+      - name: Test detached updater helper cleanup
+        shell: pwsh
+        run: ./tests/test_update_helper_cleanup.ps1
 
       - name: Test local alerts, jungle tracking and request pacing
         shell: pwsh
