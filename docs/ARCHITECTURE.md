@@ -568,6 +568,8 @@ ui/habits.py
 
 Reads recorded games and answers one yes/no question per habit and game. Missing data gives "unknown", never "clean". Partly recorded games, games joined after 5:00, games outside Classic Summoner's Rift and games under 10 minutes are left out. A habit needs at least 3 judged games and a rate of 50%, and retires after 3 clean games in a row. AutoCoach supplies the data: one `progress_sample` heartbeat per game minute, and gold and the next objective on each death.
 
+The same module finds one pattern across games for the top of the Review page: dying within 30 seconds of a kill you got, deaths that follow each other within 2:30, won fights after which nothing was taken, and the two minutes in which you die in the most games. A pattern needs 3 fully recorded games (5 for the two-minute window) and a minimum number of cases; one that also happened in the newest game goes first. The limits are starting values, not calibrated ones.
+
 GET /api/habits feeds the Review page. GET /api/focus returns the one current goal, which the overlay shows and AutoCoach adds to the AI prompt when it comes from history.
 
 ## 8. User Interfaces
@@ -587,7 +589,7 @@ Primary dashboard for:
 - Build intent.
 - Historical information.
 
-A slim left sidebar holds Live, Review, Setup, Tactics and the sound controls. Without a game, Live shows one goal, up to two smaller reminders and champion preparation from the champion packs; it deliberately shows no last or recent games. Coaching History is on Review. Requests that only feed the screen pause while the page is not visible; live coaching, alerts and sound do not.
+A slim left sidebar holds Live, Review, Setup, Tactics and the sound controls. Without a game, Live shows one goal, up to two smaller reminders and champion preparation from the champion packs; it deliberately shows no last or recent games. Live shows the action and its reason largest, then the full advice beside both teams, then the game plan. Review shows one pattern across games, then the last game; everything else there is one closed line each. Coaching History is on Review. Advice and labels use plain words, one font and no capitals. The status panel stays closed until it is opened; a red dot on its button marks a problem. Requests that only feed the screen pause while the page is not visible; live coaching, alerts and sound do not.
 
 ### Tactical interface
 

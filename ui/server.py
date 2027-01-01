@@ -2167,8 +2167,11 @@ def _coach_action(now, session_id):
         observed = coach.get('observedAt')
     if observed is None:
         observed = now - (coach.get('age') or 0)
+    clock = lcu_game_time()
+    made = float(clock) - max(0.0, now - observed) if clock is not None else None
     return {'kind': 'coach', 'text': text, 'observedAt': observed,
-            'sessionId': coach.get('sessionId') or session_id, 'source': 'coach'}
+            'sessionId': coach.get('sessionId') or session_id, 'source': 'coach',
+            'madeAt': made}
 
 
 OBJECTIVE_NAMES = {'dragon': 'Dragon', 'elder': 'Elder Dragon', 'baron': 'Baron',
@@ -2248,6 +2251,27 @@ def _outdated(item, candidates):
     return False
 
 
+NAMED_TIME_GRACE = 5.0
+
+
+def _named_time_end(item, text, observed):
+    """When advice that names a game time ("start it at 16:59") stops being true.
+
+    Only times still ahead when the advice was made count, so "died at 14:20" does
+    not end anything. Returns an epoch time, or None.
+    """
+    made = _num(item.get('madeAt'))
+    if made is None:
+        made = _num(item.get('gameTime'))
+    if made is None or item.get('kind') not in ('coach', 'alert'):
+        return None
+    if item['kind'] == 'coach':
+        line = re.search(r'^\W*DO NOW\W*:(.*)$', str(item.get('text') or ''), re.I | re.M)
+        text = line.group(1) if line else text
+    ahead = [t for t in (int(m) * 60 + int(s) for m, s in re.findall(r'\b(\d{1,2}):([0-5]\d)\b', text)) if t > made]
+    return observed + max(ahead) - made + NAMED_TIME_GRACE if ahead else None
+
+
 def select_action(candidates, now=None, excluded_ids=None, after_ms=None):
     now = time.time() if now is None else now
     excluded_ids = set(str(value) for value in (excluded_ids or []) if value)
@@ -2272,6 +2296,9 @@ def select_action(candidates, now=None, excluded_ids=None, after_ms=None):
             continue
         ttl = float(ACTION_TTL.get(kind, 60.0))
         expires_at = observed + ttl
+        named_end = _named_time_end(item, text, observed)
+        if named_end is not None:
+            expires_at = min(expires_at, named_end)
         if expires_at <= now:
             expired = True
             continue

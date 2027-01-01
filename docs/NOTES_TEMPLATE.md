@@ -497,6 +497,8 @@ Objective reminders still outrank fresher coach advice for up to 60 seconds. Cha
 
 The desktop app shows the dashboard in a LeagueHelper window instead of the browser, with a left sidebar and a start page. See ADR-028. Windows CI drives the real window from source and packaged. Not yet checked in a real game.
 
+The same change tidies the pages (one font, plain words, clear sizes), ends advice whose named time has passed, and opens Review with one pattern across games. Pattern limits are starting values: check them against real recorded games, and check whether the patterns are interesting enough to read.
+
 Known limit: most champion packs hold only matchup warnings, so their champion preparation is short.
 
 ## v1.0.11: Kindred jungle (2027-01-01)
@@ -530,6 +532,7 @@ Still to check in a real ranked game:
 Run and record one end-to-end verification on the installed v1.0.4 build. From the tray, choose Start Debugging Run, perform each check, record Pass/Fail/Blocked under Record Test Result, then choose Export Debug Bundle. Inspect the ZIP before sharing. The bundle records OS/app versions and event timestamps; do not mark a behavior complete from CI or event logs alone.
 
 - Launch from Start Menu; confirm dashboard, backend and AutoCoach start as expected.
+- After three recorded games, check that the Review pattern matches what you remember, and that its dots match your deaths.
 - Confirm the dashboard opens in its own window, X leaves the app in the tray and a left click on the tray icon brings it back.
 - Start a match with the window open: it disappears without a stutter, sound alerts continue, and it returns on Review without taking focus.
 - Turn on start with Windows and restart the PC; confirm only the tray icon appears.

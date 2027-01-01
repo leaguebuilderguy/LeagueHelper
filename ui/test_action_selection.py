@@ -49,6 +49,28 @@ class ActionSelectionDismissTests(unittest.TestCase):
         coach = dict(self.candidates[2], observedAt=100.0, gameTime=650.0)
         self.assertEqual(server.select_action([objective, coach], now=195.0)[0]['kind'], 'objective')
 
+    def coach_at(self, text, made=940.0):
+        return dict(self.candidates[2], text=text, madeAt=made, observedAt=100.0)
+
+    def test_advice_ends_when_its_named_time_has_passed(self):
+        item = self.coach_at('===COACH===\nDO NOW: Start Dragon at 16:00.')
+        action, _ = server.select_action([item], now=124.0)
+        self.assertEqual(action['expiresAt'], 125.0)  # 20 s ahead plus 5 s of grace
+        self.assertEqual(server.select_action([item], now=126.0), (None, True))
+
+    def test_only_future_times_in_the_action_line_end_coach_advice(self):
+        for text in ('Context: Dragon spawns at 16:00.\nDO NOW: Ward their raptors.',
+                     'DO NOW: Punish the death at 14:20.', 'DO NOW: Group for 25:00.'):
+            self.assertEqual(server.select_action([self.coach_at(text)], now=126.0)[0]['expiresAt'], 190.0, text)
+
+    def test_named_time_needs_a_known_game_clock(self):
+        item = self.coach_at('DO NOW: Start Dragon at 16:00.', made=None)
+        self.assertEqual(server.select_action([item], now=126.0)[0]['expiresAt'], 190.0)
+
+    def test_alert_with_a_closed_window_is_not_shown(self):
+        alert = dict(self.candidates[1], text='5v4 until 16:00.', gameTime=950.0, observedAt=100.0)
+        self.assertEqual(server.select_action([alert], now=116.0), (None, True))
+
     def test_respawn_call_ends_the_death_report(self):
         death = {'kind': 'death', 'text': 'Buy', 'observedAt': 100.0, 'sessionId': 's1', 'source': 'death', 'gameTime': 600.0}
         call = {'kind': 'alert', 'text': '5v4, FIGHT', 'observedAt': 99.0, 'sessionId': 's1', 'source': 'alert',

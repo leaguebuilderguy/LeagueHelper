@@ -241,7 +241,7 @@ The server:
 1. Takes the current session from the open game in the timeline database.
 2. Collects candidates from each source. An error in one source skips that source.
 3. Drops candidates whose session differs from the current session (when both are known).
-4. Discards candidates whose observedAt plus TTL is not later than now.
+4. Discards candidates whose expiry is not later than now. Expiry is observedAt plus TTL, or 5 seconds after the last game time that the advice names as still ahead ("Start Dragon at 16:59"), whichever comes first. This applies to coach actions (DO NOW line only) and alerts, and only when the game time of the advice is known.
 5. Skips a death action when a respawn_call alert is newer, and an objective action when an eligible coach action is newer. Newer is decided by game time when both have it, else by observedAt. Skipped or expired actions cannot hide another one.
 6. Applies optional dismissal filters before selecting: repeatable `exclude` values skip only matching action IDs; `afterMs` skips candidates observed at or before that Unix-epoch millisecond timestamp. These filters do not mutate source records or persist dismissals on the server.
 7. Orders remaining candidates by priority (highest first).
@@ -745,6 +745,8 @@ GET /api/game-review?gameId=<id> (default: last finished game) never calls the A
 POST /api/game-review with `{"gameId": 1}` asks the AI once and returns the same structure; a saved review is returned without a new request. Errors: 404 game_not_found, 409 no_key, not_enough_data or review_failed.
 
 GET /api/habits returns games, skipped, minGames, learning, focus (a habit key or null), watch (up to two other recurring habit keys), goal (the goal to show, as in /api/focus but without live state, or null; available without a game) and habits (key, title, goal, games, hits, cleanStreak, recurring, enough, evidence, recent).
+
+It also returns pattern (additive) and patternMissing. pattern is null or has key (after_kill, death_chain, no_payoff, danger_window), title, evidence, next, hits, cases, lastGame (hits in the newest game, or null) and games: up to six `{champ, seconds, marks: [{t, clock, hit}]}`, newest first. patternMissing is games (too few recorded), none (nothing stands out), error, or empty when there is a pattern.
 
 GET /api/focus returns learning, quiet and focus. focus is null or has key, title, goal, evidence, source (history or starter), state (good, watch or missed) and progress.
 

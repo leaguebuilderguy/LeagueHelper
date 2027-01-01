@@ -59,6 +59,48 @@ class HabitTests(unittest.TestCase):
         self.assertEqual(report['watch'], ['objective_deaths', 'early_deaths'])
         self.assertEqual(server.build_habits()['goal']['key'], 'gold_on_death')
 
+    def add_kills(self, session, kills, taken=()):
+        for t, side, actor in kills:
+            timeline.record_event('kill', 'k', {'victim': 'x', 'side': side, 'actor': actor, 'target': 'x'},
+                                  t_game=t, session_id=session)
+        for t in taken:
+            timeline.record_event('objective_taken', 'o', {'eventName': 'DragonKill', 'side': 'mine', 'actor': 'Ahri'},
+                                  t_game=t, session_id=session)
+
+    def test_pattern_needs_three_games_then_counts_deaths_after_own_kills(self):
+        for n in range(1, 4):
+            if n == 3:
+                self.assertEqual(self.report()[0]['patternMissing'], 'games')
+            # Recorded before the game closes, as AutoCoach does.
+            session = play(n, [(500, 100, None), (900, 100, None)], end=False)
+            self.add_kills(session, [(480, 'mine', 'Ahri'), (880, 'mine', 'Jinx')])
+            timeline.record_event('game_end', 'end', session_id=session, at=1700000000.0 + n * 10000 + 1500)
+        pattern = self.report()[0]['pattern']
+        self.assertEqual((pattern['key'], pattern['hits'], pattern['cases'], pattern['lastGame']), ('after_kill', 3, 6, 1))
+        self.assertEqual([m['hit'] for m in pattern['games'][0]['marks']], [True, False])
+        self.assertFalse(any(k.startswith('_') for k in pattern))
+
+    def test_pattern_ignores_games_recorded_without_sides(self):
+        for n in range(1, 5):
+            play(n, [(500, 100, None), (900, 100, None)])
+        report = self.report()[0]
+        self.assertIsNone(report['pattern'])
+        self.assertEqual(report['patternMissing'], 'none')
+
+    def test_won_fights_without_reward(self):
+        game = {'sides': True, 'taken': [690], 'kills': [
+            {'t': t, 'side': 'mine', 'actor': 'Ahri'} for t in (600, 620, 1000, 1010, 1300)]}
+        self.assertEqual(habits._no_payoff(game), [(600, False), (1000, True)])
+
+    def test_death_chain_and_danger_window(self):
+        for n in range(1, 6):
+            play(n, [(730, 100, None), (800, 100, None)])
+        games = habits.load_games(timeline._read_connect())[0]
+        self.assertEqual(habits._death_chain(games[0]), [(730, False), (800, True)])
+        window = habits._danger_window(games)
+        self.assertEqual((window['hits'], window['cases']), (5, 5))
+        self.assertIsNone(habits._danger_window(games[:4]))
+
     def test_two_games_are_not_a_habit_but_three_are(self):
         for n in range(1, 3):
             play(n, [(700, 1800, None)])

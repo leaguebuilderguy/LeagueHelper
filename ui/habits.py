@@ -10,9 +10,10 @@ import json
 import sqlite3
 
 if __package__:
-    from . import review, timeline
+    from . import review, swing, timeline
 else:
     import review
+    import swing
     import timeline
 
 MAX_GAMES = 20
@@ -30,6 +31,14 @@ CS_DROP = 1.5
 LANE_ROLES = ('TOP', 'MIDDLE', 'BOTTOM')
 MODES = ('', 'CLASSIC')
 SAMPLE_LABEL = timeline.SAMPLE_LABEL
+# Patterns: starting values, not calibrated ones.
+AFTER_KILL = 30
+DEATH_CHAIN = 150
+DANGER_SPAN = 120
+DANGER_GAMES = 5
+MIN_CASES = 6
+MIN_HITS = 3
+PATTERN_ROWS = 6
 
 
 def _num(value):
@@ -123,7 +132,8 @@ STARTER = 'early_deaths'
 
 def _load_game(con, row):
     game = {'id': row['id'], 'champ': row['champ'], 'endedAt': row['ended_at'],
-            'deaths': [], 'samples': [], 'seconds': 0.0, 'first': None}
+            'deaths': [], 'samples': [], 'seconds': 0.0, 'first': None,
+            'kills': [], 'taken': [], 'sides': False}
     for event in con.execute(
             'SELECT t_game, kind, label, json FROM events WHERE game_id=? ORDER BY id', (row['id'],)):
         t = _num(event['t_game'])
@@ -136,11 +146,18 @@ def _load_game(con, row):
             game['deaths'].append({'t': t, 'gold': _num(data.get('gold')),
                                    'objectiveIn': _num(data.get('objectiveIn')),
                                    'tracked': 'objectiveIn' in data})
+        elif 'side' in data and 'actor' in data:  # older recordings have no sides or names
+            game['sides'] = True
+            if 'victim' in data:
+                game['kills'].append({'t': t, 'side': data['side'], 'actor': str(data['actor'] or '')})
+            elif data['side'] == 'mine':
+                game['taken'].append(t)
         elif event['kind'] == 'heartbeat' and event['label'] == SAMPLE_LABEL:
             cs = _num(data.get('cs'))
             if cs is not None:
                 game['samples'].append({'t': t, 'cs': cs, 'role': str(data.get('role') or '').upper()})
-    game['samples'].sort(key=lambda item: item['t'])
+    for name in ('samples', 'deaths', 'kills'):
+        game[name].sort(key=lambda item: item['t'])
     return game
 
 
@@ -195,13 +212,120 @@ def evaluate(games):
     return out
 
 
+def _after_kill(game):
+    """Deaths shortly after a kill the player got: [(t, hit)], or None when unknown."""
+    if not game['sides'] or not game['champ']:
+        return None
+    me = game['champ'].casefold()
+    mine = [k['t'] for k in game['kills'] if k['actor'].casefold() == me]
+    return [(d['t'], any(0 <= d['t'] - t <= AFTER_KILL for t in mine)) for d in game['deaths']]
+
+
+def _death_chain(game):
+    times = [d['t'] for d in game['deaths']]
+    return [(t, i > 0 and t - times[i - 1] <= DEATH_CHAIN) for i, t in enumerate(times)]
+
+
+def _no_payoff(game):
+    """Fights won by two or more kills, and whether nothing was taken afterwards."""
+    if not game['sides']:
+        return None
+    fights = []
+    for kill in game['kills']:
+        if fights and kill['t'] - fights[-1][-1]['t'] <= swing.FIGHT_GAP:
+            fights[-1].append(kill)
+        else:
+            fights.append([kill])
+    out = []
+    for fight in fights:
+        sides = [k['side'] for k in fight]
+        if sides.count('mine') - sides.count('enemy') < 2:
+            continue
+        start, end = fight[0]['t'], fight[-1]['t'] + swing.CONVERT_SEC
+        out.append((start, not any(start <= t <= end for t in game['taken'])))
+    return out
+
+
+# key, title, check, evidence, what to do, least share of cases that makes it worth saying
+PATTERNS = (
+    ('after_kill', 'You get the kill, then you die', _after_kill,
+     '%%d of your last %%d deaths came within %d seconds of a kill you got.' % AFTER_KILL,
+     'After a kill, walk out first. Then look for the next play.', 0.3),
+    ('death_chain', 'One death quickly becomes two', _death_chain,
+     '%%d of your last %%d deaths came within %s of the death before.' % swing.clock(DEATH_CHAIN),
+     'After a death, take one safe camp or wave before the next fight.', 0.3),
+    ('no_payoff', 'Your team wins the fight and takes nothing', _no_payoff,
+     '%%d of your last %%d won fights gave no tower or monster within %d seconds.' % swing.CONVERT_SEC,
+     'Ping the tower or monster while the last enemy is falling.', 0.5),
+)
+
+
+def _danger_window(games):
+    """The two minutes in which the player died in the most games."""
+    if len(games) < DANGER_GAMES:
+        return None
+    best = None
+    for start in sorted({int(d['t'] // 60) * 60 for g in games for d in g['deaths']}):
+        end = start + DANGER_SPAN
+        reached = [g for g in games if g['seconds'] >= end]
+        hits = sum(1 for g in reached if any(start <= d['t'] < end for d in g['deaths']))
+        if len(reached) >= DANGER_GAMES and (not best or hits / len(reached) > best[0]):
+            best = (hits / len(reached), start, hits, len(reached))
+    if not best or best[0] < 0.6:
+        return None
+    share, start, hits, count = best
+    span = (swing.clock(start), swing.clock(start + DANGER_SPAN))
+    rows = [(g, [(d['t'], start <= d['t'] < start + DANGER_SPAN) for d in g['deaths']]) for g in games]
+    return {'key': 'danger_window', 'title': '%s to %s is where you die' % span,
+            'evidence': 'You died in those two minutes in %d of %d games.' % (hits, count),
+            'next': 'Before %s, check who is missing before you walk anywhere.' % span[0],
+            'hits': hits, 'cases': count, '_rows': rows, '_score': share / 0.6}
+
+
+def find_pattern(games):
+    """(the one pattern worth showing or None, why there is none).
+
+    A pattern counts moments over several games, where a habit asks one yes/no
+    question per game. Patterns seen in the newest game come first, so the page
+    speaks about what was just played.
+    """
+    if len(games) < MIN_GAMES:
+        return None, 'games'
+    found = []
+    for key, title, check, evidence, todo, least in PATTERNS:
+        rows = [(game, cases) for game, cases in ((g, check(g)) for g in games) if cases is not None]
+        cases = sum(len(c) for _g, c in rows)
+        hits = sum(1 for _g, c in rows for _t, hit in c if hit)
+        in_games = sum(1 for _g, c in rows if any(hit for _t, hit in c))
+        if len(rows) < MIN_GAMES or cases < MIN_CASES or hits < MIN_HITS or in_games < 2 or hits / cases < least:
+            continue
+        found.append({'key': key, 'title': title, 'evidence': evidence % (hits, cases), 'next': todo,
+                      'hits': hits, 'cases': cases, '_rows': rows, '_score': hits / cases / least})
+    window = _danger_window(games)
+    if window:
+        found.append(window)
+    if not found:
+        return None, 'none'
+
+    def last_hits(item):
+        game, cases = item['_rows'][0]
+        return sum(1 for _t, hit in cases if hit) if game is games[0] else None
+
+    best = max(found, key=lambda item: (bool(last_hits(item)), item['_score']))
+    best['lastGame'] = last_hits(best)
+    best['games'] = [{'champ': game['champ'], 'seconds': int(game['seconds']),
+                      'marks': [{'t': int(t), 'clock': swing.clock(t), 'hit': hit} for t, hit in cases]}
+                     for game, cases in best['_rows'][:PATTERN_ROWS]]
+    return {k: v for k, v in best.items() if not k.startswith('_')}, ''
+
+
 def build_habits():
     """Report for the Review page. Newest game first in every 'recent' list."""
     try:
         con = timeline._read_connect()
     except (sqlite3.Error, OSError) as ex:
         return {'ok': False, 'status': 'db_error', 'error': str(ex), 'habits': [],
-                'focus': None, 'watch': [], 'games': 0, 'skipped': 0, 'minGames': MIN_GAMES}
+                'focus': None, 'watch': [], 'pattern': None, 'patternMissing': 'error', 'games': 0, 'skipped': 0, 'minGames': MIN_GAMES}
     try:
         games, skipped = load_games(con)
     finally:
@@ -215,9 +339,11 @@ def build_habits():
     watch = [h['key'] for h in recurring[1:] + occasional][:MAX_WATCH]
     for habit in habits:
         habit.pop('_rank')
+    pattern, missing = find_pattern(games)
     return {'ok': True, 'status': 'ok', 'games': len(games), 'skipped': skipped,
             'minGames': MIN_GAMES, 'habits': habits,
-            'focus': recurring[0]['key'] if recurring else None, 'watch': watch}
+            'focus': recurring[0]['key'] if recurring else None, 'watch': watch,
+            'pattern': pattern, 'patternMissing': missing}
 
 
 def choose_focus(report, learning):

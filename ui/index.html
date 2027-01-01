@@ -31,6 +31,7 @@
     --bad-bd:    rgba(224,102,92,0.30);
 
     /* Text */
+    --sans: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
     --text:      #EDEDED;
     --text2:     #C4C4C4;
     --dim:       #9A9A9A;
@@ -47,11 +48,12 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font: 13.5px/1.45 "Segoe UI", "Inter", system-ui, sans-serif;
+    font: 13.5px/1.45 var(--sans);
     overflow: hidden;
   }
 
   /* Tabular numbers on all numeric outputs */
+  body { font-variant-numeric: tabular-nums; }
   .mono, #clock, .val, .kda, .kda span, .gnext, .hcost .amount,
   .obj .val, .lvl, .trrow > span:last-child, .tlentry b,
   #costTotal, #costSub {
@@ -119,17 +121,17 @@
   .brand-mark { flex: 0 0 auto; display: block; }
 
   #clock {
-    font: 700 20px/1 "Cascadia Mono", Consolas, monospace;
+    font: 700 20px/1 var(--sans);
     color: #fff;
-    letter-spacing: .01em;
+
     font-variant-numeric: tabular-nums;
   }
   #clock.stale { color: var(--warn); text-shadow: none; }
 
   .livepill {
     display: flex; align-items: center; gap: 5px;
-    font-size: 11px; font-weight: 700;
-    letter-spacing: .11em; color: var(--dim); text-transform: uppercase;
+    font-size: 12px; font-weight: 700;
+ color: var(--dim);
   }
   .livepill .st-live  { color: var(--good); animation: pulse 2s infinite; }
   .livepill .st-wait  { color: var(--warn); }
@@ -137,9 +139,9 @@
 
   .obj { display: flex; align-items: center; gap: 5px; }
   .obj i { font-size: 14px; color: var(--dim); }
-  .obj .lab { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--dim); }
+  .obj .lab { font-size: 12px; font-weight: 700; color: var(--dim); }
   .obj .val {
-    font: 600 12.5px/1 "Cascadia Mono", Consolas, monospace;
+    font: 600 13px/1 var(--sans);
     font-variant-numeric: tabular-nums;
   }
   .obj.up .val, .obj.up i   { color: var(--good); }
@@ -148,7 +150,7 @@
 
   .tspacer { flex: 1 1 auto; }
   #summoner {
-    font-size: 12.5px; color: var(--text2);
+    font-size: 13px; color: var(--text2);
     max-width: 26vw; overflow: hidden;
     text-overflow: ellipsis; white-space: nowrap;
   }
@@ -170,7 +172,7 @@
     width: 100%; min-height: 56px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
     background: transparent; border: none; border-radius: var(--r-md);
-    color: var(--dim); font: 600 11px/1 "Segoe UI", "Inter", system-ui, sans-serif;
+    color: var(--dim); font: 600 12px/1 var(--sans);
     text-decoration: none; cursor: pointer;
     transition: color .12s, background .12s;
   }
@@ -180,7 +182,6 @@
   }
   .mode-tab:hover, .sidelink:hover { color: var(--text); background: rgba(255,255,255,.03); }
   .mode-tab[aria-selected="true"] { background: var(--strong-bg); color: var(--strong); }
-  .sidebar .audiostate { font-size: 9px; letter-spacing: .04em; line-height: 1.2; text-align: center; margin-bottom: 4px; }
 
   /* Details panel */
   .detailspanel {
@@ -191,17 +192,17 @@
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     background: rgba(20,20,20,.7);
-    font-size: 11px;
+    font-size: 12px;
   }
   .hcost { display: flex; align-items: baseline; gap: 6px; }
   .hcost .amount {
-    font: 700 13px/1 "Cascadia Mono", Consolas, monospace;
+    font: 700 13px/1 var(--sans);
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
-  .hcost .sub { font-size: 10.5px; color: var(--dim); }
+  .hcost .sub { font-size: 12px; color: var(--dim); }
 
-  .audiostate { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .audiostate { font-size: 12px; font-weight: 700; color: var(--faint); }
   .audiostate.on      { color: var(--good); }
   .audiostate.blocked { color: var(--warn); }
   .audiostate.tap     { color: var(--dim); }
@@ -209,7 +210,7 @@
   .audiostate.voice-on  { color: var(--note); }
   .audiostate.voice-off, .audiostate.nosup { color: var(--faint); }
 
-  .diag { display: none; font-size: 10.5px; color: var(--warn); white-space: nowrap; }
+  .diag { display: none; font-size: 12px; color: var(--warn); white-space: nowrap; }
   .diag.show { display: inline; }
 
   .mutebtn {
@@ -222,14 +223,15 @@
   .mutebtn:hover { color: var(--strong); border-color: var(--strong-bd); }
   .mutebtn[aria-pressed="true"] { color: var(--strong); border-color: var(--strong-bd); }
   .mutebtn.off { color: var(--faint); }
+  .mutebtn.attention { color: var(--warn); border-color: var(--warn); }
   .mutebtn:disabled { cursor: default; opacity: .55; }
 
   .ovlbtn {
     display: inline-flex; align-items: center;
     height: 28px; padding: 0 9px;
     border: 1px solid var(--line); border-radius: var(--r-sm);
-    color: var(--dim); font-size: 10px; font-weight: 700;
-    letter-spacing: .11em; text-decoration: none;
+    color: var(--dim); font-size: 12px; font-weight: 700;
+ text-decoration: none;
     transition: color .12s, border-color .12s;
   }
   .ovlbtn:hover { color: var(--strong); border-color: var(--strong-bd); }
@@ -238,19 +240,19 @@
   .health { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .hbadge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
-    text-transform: uppercase; color: var(--dim);
+    font-size: 12px; font-weight: 700;
+ color: var(--dim);
     border: 1px solid var(--line);
     border-radius: var(--r-sm); padding: 2px 7px; white-space: nowrap;
   }
-  .hbadge i { font-size: 11px; }
+  .hbadge i { font-size: 12px; }
   .hbadge.st-live  { color: var(--good); border-color: rgba(111,191,139,.32); }
   .hbadge.st-wait  { color: var(--warn);   border-color: rgba(227,154,76,.30); }
   .hbadge.st-dead  { color: var(--bad);    border-color: var(--bad-bd); }
   .hbadge.st-info  { color: var(--note);     border-color: var(--note-bd); }
   .hbadge.st-mute  { color: var(--faint); }
 
-  .pill-age { color: var(--dim); font-weight: 400; letter-spacing: .04em; text-transform: none; }
+  .pill-age { color: var(--dim); font-weight: 400; text-transform: none; }
   .pill-age.warn { color: var(--warn); }
   .pill-age.err  { color: var(--bad); }
 
@@ -258,8 +260,8 @@
   .ptitle .age.warn, #planStat.warn, #costAge.warn { color: var(--warn); }
   .ptitle .age.err,  #planStat.err,  #costAge.err  { color: var(--bad); }
 
-  .planstat { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--dim); white-space: nowrap; }
-  .planstat.ok   { color: var(--good); }
+  .planstat { font-size: 12px; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  .planstat.ok   { display: none; }
   .planstat.warn { color: var(--warn); }
   .planstat.err  { color: var(--bad); }
 
@@ -288,53 +290,29 @@
   }
 
   /* ─── ACTION SLOT ─────────────────────────────────────────── */
+  /* The one loud thing on the page. The line at its foot drains as the advice runs out. */
   .actionslot {
-    flex: 0 0 auto;
-    display: flex; flex-direction: column; gap: 5px;
-    padding: 14px 18px;
-    /* 3px left accent bar — clean, not loud */
-    border: 1px solid var(--strong-bd);
-    border-left: 3px solid var(--strong);
-    border-radius: var(--r-md);
-    background: radial-gradient(ellipse 60% 100% at 0% 50%, var(--strong-bg) 0%, transparent 100%);
+    --tone: var(--strong); --wash: #262626;
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 28px;
+    padding: 20px 22px 22px; border-radius: var(--r-lg); background: var(--wash);
   }
-  .actionslot[data-kind="death"] {
-    border-color: var(--bad-bd);
-    border-left-color: var(--bad);
-    background: radial-gradient(ellipse 60% 100% at 0% 50%, var(--bad-bg) 0%, transparent 100%);
-  }
-  .actionslot[data-kind="objective"] {
-    border-color: var(--note-bd);
-    border-left-color: var(--note);
-    background: radial-gradient(ellipse 60% 100% at 0% 50%, var(--note-bg) 0%, transparent 100%);
-  }
-
-  .actionslot[data-kind="alert"] {
-    border-color: rgba(227,154,76,.28);
-    border-left-color: var(--warn);
-    background: radial-gradient(ellipse 60% 100% at 0% 50%, rgba(227,154,76,.08) 0%, transparent 100%);
-  }
-
-  .aslot-head {
-    display: flex; align-items: baseline; gap: 8px;
-    font-size: 10px; font-weight: 700; letter-spacing: .16em;
-    color: var(--strong); text-transform: uppercase;
-  }
-  .actionslot[data-kind="death"]     .aslot-head { color: #E0665C; }
-  .actionslot[data-kind="objective"] .aslot-head { color: var(--note); }
-  .actionslot[data-kind="alert"]     .aslot-head { color: var(--warn); }
-  .aslot-head .asrc  { color: var(--dim); letter-spacing: .04em; text-transform: none; font-weight: 400; font-size: 10.5px; }
-  .aslot-head .aage  { margin-left: auto; color: var(--dim); letter-spacing: .02em; text-transform: none; font-weight: 400; font-size: 11px; }
-  .aslot-head .aage.warn { color: var(--warn); }
-  .aslot-head .aage.err { color: var(--bad); }
-
-  .aslot-text { max-height: 34vh; overflow-y: auto; overflow-wrap: anywhere; white-space: normal; scrollbar-width: thin; font-size: 26px; line-height: 1.28; font-weight: 650; letter-spacing: -.005em; color: var(--text); }
-  .aslot-text.long { font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
-  .aslot-empty { color: var(--dim); font-style: italic; font-size: 13px; }
-  .aslot-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
-  .aslot-actions button { border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 4px 10px; background: rgba(255,255,255,.03); color: var(--dim); font: 700 10px/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: color .12s, border-color .12s, background .12s; }
+  .actionslot[data-kind="alert"] { --tone: var(--warn); --wash: #2B231A; }
+  .actionslot[data-kind="death"] { --tone: var(--bad);  --wash: #2C1E1D; }
+  .aslot-text { max-height: 34vh; overflow-y: auto; overflow-wrap: anywhere; white-space: normal; scrollbar-width: thin; max-width: 34em; font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; color: #FFFFFF; }
+  .aslot-text.mid  { font-size: 25px; line-height: 1.26; }
+  .aslot-text.long { font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: 0; text-wrap: pretty; }
+  .aslot-reason { margin-top: 8px; max-width: 46em; font-size: 15.5px; line-height: 1.45; color: var(--text2); }
+  .aslot-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 12px; white-space: nowrap; }
+  .aslot-head { font-size: 13px; color: var(--dim); }
+  .aslot-head #actionKind { color: var(--tone); font-weight: 600; }
+  .aslot-head .aage { margin-left: 6px; }
+  .aslot-actions { display: flex; gap: 6px; }
+  .aslot-actions button { border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 7px 13px; background: transparent; color: var(--text2); font: 600 13px/1.2 var(--sans); cursor: pointer; transition: color .12s, border-color .12s, background .12s; }
   .aslot-actions button:hover { color: var(--strong); border-color: var(--strong-bd); background: var(--strong-bg); }
   .aslot-actions button:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; }
+  .aslot-life { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.07); }
+  .aslot-life i { display: block; height: 100%; width: 100%; background: var(--tone); transform-origin: left; transition: transform 1s linear; }
 
   /* ─── BUILD STRIP ─────────────────────────────────────────── */
   .buildstrip {
@@ -344,11 +322,11 @@
   }
   .buildstrip .blabel {
     display: flex; align-items: center; gap: 5px;
-    font-size: 10.5px; font-weight: 700;
-    letter-spacing: .18em; color: var(--dim);
+    font-size: 12px; font-weight: 700;
+ color: var(--dim);
   }
   .buildstrip .blabel i { font-size: 12px; }
-  .berr  { font-size: 11px; color: var(--bad); }
+  .berr  { font-size: 12px; color: var(--bad); }
   .bitems {
     display: flex; align-items: center; gap: 4px;
     overflow-x: auto; overflow-y: hidden;
@@ -365,40 +343,40 @@
   .bitem.next  img { border-color: var(--strong); box-shadow: 0 0 8px rgba(255,255,255,.35); }
   .bitem.cur   img { border-color: var(--line-m); }
   .bitem.todo  img { opacity: .45; }
-  .bcomplete { font-size: 10.5px; color: var(--good); letter-spacing: .08em; }
+  .bcomplete { font-size: 12px; color: var(--good); }
   .bitem .chk {
     position: absolute; right: -3px; bottom: -3px;
     background: var(--good); color: #141414;
     border-radius: 50%; width: 12px; height: 12px;
     font-size: 8px; display: flex; align-items: center; justify-content: center;
   }
-  .barrow { color: var(--faint); font-size: 11px; }
+  .barrow { color: var(--faint); font-size: 12px; }
 
   /* ─── PURCHASE PANEL (inside hero-strip) ─────────────────── */
   .purchasepanel { flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; padding: 6px 6px 0; }
-  .pphead { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+  .pphead { font-size: 12px; font-weight: 700; color: var(--dim); }
   .ppline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-  .bpurchase { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--dim); white-space: nowrap; }
+  .bpurchase { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); white-space: nowrap; }
   .bpurchase .gnext {
-    font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace;
+    font: 700 12px/1 var(--sans);
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
-  .bpurchase .bbuy { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--good); }
+  .bpurchase .bbuy { font-weight: 700; color: var(--good); }
   .bpurchase.canbuy .gnext { color: var(--good); }
   .purchasepanel .bpurchase { font-size: 17px; color: var(--text); white-space: normal; }
   .purchasepanel .bpurchase .gnext {
-    font: 700 17px/1.25 "Cascadia Mono", Consolas, monospace;
+    font: 700 17px/1.25 var(--sans);
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
   .purchasepanel .bpurchase .bbuy { font-size: 12px; }
-  .purchasepanel .berr { font-size: 11.5px; }
+  .purchasepanel .berr { font-size: 12px; }
   .ppdetails { margin-top: 2px; font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 3px; }
   .ppdetails .pprow { display: flex; gap: 7px; align-items: flex-start; }
   .ppdetails .pprow::before { content: "\00b7"; color: var(--dim); }
 
-  .objprep { flex: 0 0 auto; padding: 0 4px; font-size: 12.5px; color: var(--warn); }
+  .objprep { flex: 0 0 auto; padding: 0 4px; font-size: 13px; color: var(--warn); }
   .objprep[hidden] { display: none; }
 
   /* ─── DRAWER / HISTORY ────────────────────────────────────── */
@@ -408,8 +386,8 @@
     display: inline-flex; align-items: center; gap: 5px;
     background: transparent; border: 1px solid var(--line);
     color: var(--dim); border-radius: var(--r-sm);
-    padding: 3px 9px; font-size: 10.5px; font-weight: 700;
-    letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    padding: 3px 9px; font-size: 12px; font-weight: 700;
+ cursor: pointer;
     transition: color .12s, border-color .12s;
   }
   .disclosure:hover { color: var(--strong); border-color: var(--strong-bd); }
@@ -423,19 +401,19 @@
   }
   .histlist { list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 150px; overflow-y: auto; }
   .histlist li { max-height: 96px; overflow-y: auto; overflow-wrap: anywhere; font-size: 12px; color: var(--text); scrollbar-width: thin; }
-  .histlist .htime { color: var(--dim); font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; margin-right: 7px; }
-  .histlist .hkind { display: inline-block; min-width: 74px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .histlist .htime { color: var(--dim); font-family: var(--sans); font-size: 12px; margin-right: 7px; }
+  .histlist .hkind { display: inline-block; min-width: 74px; font-size: 12px; font-weight: 700; color: var(--dim); }
   .histlist .hkind.death     { color: var(--bad); }
   .histlist .hkind.objective { color: var(--note); }
-  .why-advice { margin-left: 8px; padding: 2px 7px; border: 1px solid var(--strong-bd); border-radius: var(--r-sm); background: transparent; color: var(--strong); font: 700 10px/1.3 "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+  .why-advice { margin-left: 8px; padding: 2px 7px; border: 1px solid var(--strong-bd); border-radius: var(--r-sm); background: transparent; color: var(--strong); font: 700 12px/1.3 var(--sans); cursor: pointer; }
   .why-advice:hover { border-color: var(--strong); background: var(--strong-bg); }
   .advice-explain { flex: 0 0 auto; margin: 0 4px; padding: 10px 12px; border: 1px solid var(--strong-bd); border-radius: var(--r-md); background: var(--card); display: flex; flex-direction: column; gap: 7px; }
   .advice-explain[hidden] { display: none; }
-  .advice-explain label { color: var(--dim); font-size: 11px; }
+  .advice-explain label { color: var(--dim); font-size: 12px; }
   .aex-head { display: flex; align-items: flex-start; gap: 12px; }
   .aex-head > div { min-width: 0; flex: 1 1 auto; }
   .aex-recommendation { max-height: 76px; overflow-y: auto; overflow-wrap: anywhere; color: var(--text); font-size: 13px; line-height: 1.4; }
-  .aex-note { color: var(--dim); font-size: 11px; line-height: 1.4; }
+  .aex-note { color: var(--dim); font-size: 12px; line-height: 1.4; }
   .aex-saved { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
   .aex-saved article { padding: 7px 9px; border-radius: var(--r-sm); background: var(--card2); font-size: 12px; line-height: 1.45; }
   .aex-saved .aex-question { color: var(--strong); font-weight: 600; }
@@ -443,93 +421,39 @@
   .aex-form { display: flex; gap: 7px; align-items: center; }
   .aex-form input { flex: 1 1 auto; min-width: 0; background: var(--card2); color: var(--text); border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 6px 10px; font-size: 12px; }
   .aex-form button { flex: 0 0 auto; }
-  .aex-status { color: var(--dim); font-size: 11px; min-height: 15px; }
-  .caption { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--dim); }
+  .aex-status { color: var(--dim); font-size: 12px; min-height: 15px; }
+  .caption { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--dim); }
   .caption b { color: var(--text); font-weight: 600; }
 
-  /* ─── MAIN SLAB (coach + teams) ──────────────────────────── */
-  .slab {
-    flex: 1 1 auto; min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    background: var(--card);
-    border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
-  }
-  .vdiv { background: linear-gradient(180deg, transparent, var(--line), transparent); }
-
-  .pane { min-height: 0; display: flex; flex-direction: column; padding: 10px 16px 8px; }
-  .ptitle {
-    flex: 0 0 auto; display: flex; align-items: center; gap: 7px;
-    font-size: 10px; font-weight: 700; letter-spacing: .20em;
-    color: var(--strong); text-transform: uppercase;
-  }
-  .ptitle i { font-size: 14px; }
-  .ptitle .age { margin-left: auto; color: var(--dim); letter-spacing: .04em; text-transform: none; font-weight: 400; font-size: 10px; }
-  .ptitle.blue, .pane.blue .ptitle { color: var(--note); }
-  .ptitle.red,  .pane.red  .ptitle { color: var(--bad); }
+  /* ─── MAIN SLAB: coach and plan on the left, teams on the right ─ */
+  #liveView { overflow-y: auto; overflow-x: hidden; gap: 12px; }
+  .nextrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding: 0 4px; }
+  .nextrow:not(:has(> :not([hidden]):not([style*="display: none"]):not([style*="display:none"]))) { display: none; }
+  .slab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 12px; align-items: stretch; }
+  .pane { min-width: 0; display: flex; flex-direction: column; background: var(--card); border-radius: var(--r-lg); padding: 16px 20px 18px; }
+  .ptitle { display: flex; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 650; color: var(--strong); }
+  .ptitle .age { margin-left: auto; color: var(--dim); font-weight: 400; font-size: 12px; }
+  .ptitle .age.ok { color: var(--dim); }
+  .mystats { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--dim); white-space: nowrap; }
+  .mystats b { color: var(--text); font-weight: 600; }
 
   /* ─── COACH READOUT ───────────────────────────────────────── */
-  #coach {
-    flex: 1 1 auto; min-height: 0; overflow-y: auto;
-    padding-top: 7px;
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 6px 20px; align-content: start;
-  }
-  .chead {
-    grid-column: 1 / -1; color: var(--text2);
-    font-size: 12.5px; padding-bottom: 5px;
-    border-bottom: 1px dashed var(--line); margin-bottom: 2px;
-  }
-  .crow { display: flex; gap: 8px; align-items: flex-start; }
-  .ctag {
-    flex: 0 0 auto;
-    display: flex; align-items: center; gap: 4px;
-    font: 700 10px/1 "Cascadia Mono", Consolas, monospace;
-    letter-spacing: .08em; padding: 4px 7px;
-    border-radius: var(--r-sm);
-    background: rgba(255,255,255,.05);
-    white-space: nowrap;
-  }
-  .ctag i { font-size: 11px; }
-  .ctext { font-size: 14px; line-height: 1.5; color: var(--text); }
+  /* Labels share one column with the game plan, so both read as one list. */
+  #coach { padding-top: 6px; }
+  #coach.old .crow { opacity: .55; }
+  .chead { padding: 6px 0 4px; font-size: 16px; font-weight: 600; color: var(--text); }
+  .crow, #gamePlanList .habit { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 0 14px; padding: 6px 0; align-items: baseline; }
+  .ctag, #gamePlanList .habit b { font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--dim); }
+  .ctext, #gamePlanList .habit span { font-size: 15px; line-height: 1.5; color: var(--text); max-width: 62ch; }
+  .crow.threat .ctag { color: var(--bad); }
+  .crow.avoid .ctag, .crow.now .ctag { color: var(--warn); }
+  #coach.reason-up .crow.reason { display: none; }
+  #gamePlanPanel[hidden] { display: none; }
+  #gamePlanPanel h2 { font: inherit; margin: 0; }
+  #gamePlanList { padding-top: 6px; columns: 2; column-gap: 40px; }
+  #gamePlanList .habit { border: 0; break-inside: avoid; }
 
-  .crow.threat .ctag { color: #E0665C; background: var(--bad-bg); }
-  .crow.build  .ctag { color: var(--text); background: rgba(255,255,255,.10); }
-  .crow.map    .ctag { color: var(--note);  background: var(--note-bg); }
-  .crow.avoid  .ctag { color: #E39A4C; background: rgba(227,154,76,.10); }
-  .crow.ward   .ctag { color: #C4C4C4; background: rgba(255,255,255,.10); }
-
-  /* DO NOW row inside coach readout */
-  .donow {
-    grid-column: 1 / -1;
-    display: flex; gap: 8px; align-items: center;
-    margin-top: 4px;
-    border: 1px solid var(--strong-bd);
-    border-left: 3px solid var(--strong);
-    border-radius: var(--r-md);
-    padding: 8px 11px;
-    background: radial-gradient(ellipse 50% 100% at 0% 50%, var(--strong-bg) 0%, transparent 100%);
-  }
-  .donow .ctag { background: var(--strong); color: #141414; font-weight: 700; }
-  .donow .ctext { font-weight: 600; font-size: 13.5px; }
-
-  .coach-wait { grid-column: 1 / -1; color: var(--dim); font-style: italic; padding: 4px 0; }
-
-  .coachmore { grid-column: 1 / -1; }
-  .coachmore > summary {
-    cursor: pointer; list-style: none;
-    display: inline-flex; align-items: center; gap: 6px;
-    min-height: 26px; color: var(--dim);
-    font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    border: 1px solid var(--line); border-radius: var(--r-sm);
-    padding: 3px 9px;
-    transition: color .12s, border-color .12s;
-  }
-  .coachmore > summary::-webkit-details-marker { display: none; }
-  .coachmore > summary:hover { color: var(--strong); border-color: var(--strong-bd); }
-  .coachmore[open] > summary { color: var(--strong); border-color: var(--strong-bd); margin-bottom: 5px; }
-  .coachmore .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+  .coach-wait { color: var(--dim); font-size: 14px; line-height: 1.5; padding: 6px 0; }
 
   /* ─── DEATH REPORT ────────────────────────────────────────── */
   #deathWrap {
@@ -546,19 +470,16 @@
     transition: color .12s, border-color .12s;
   }
   .deathhead .pinbtn[aria-pressed="true"] { color: var(--strong); border-color: var(--strong-bd); }
-  .deathhead .pinned { color: var(--strong); font-size: 10px; letter-spacing: .04em; text-transform: none; font-weight: 600; }
+  .deathhead .pinned { color: var(--strong); font-size: 12px; text-transform: none; font-weight: 600; }
   .deathhead {
     display: flex; align-items: center; gap: 6px;
-    font-size: 11px; font-weight: 700; letter-spacing: .16em;
-    color: #E0665C; text-transform: uppercase;
+    font-size: 12px; font-weight: 700;
+    color: #E0665C;
   }
   .deathhead i { font-size: 13px; }
-  .deathhead .age { margin-left: auto; color: var(--dim); letter-spacing: .04em; text-transform: none; font-weight: 400; font-size: 10px; }
+  .deathhead .age { margin-left: auto; color: var(--dim); text-transform: none; font-weight: 400; font-size: 12px; }
 
   #death { padding-top: 6px; display: flex; flex-direction: column; gap: 5px; }
-  .crow.why  .ctag { color: #E0665C; background: var(--bad-bg); }
-  .crow.now  .ctag { color: var(--warn); background: rgba(227,154,76,.10); }
-  .crow.next .ctag { color: var(--note);   background: var(--note-bg); }
   .chead.death { color: #E0665C; }
 
   .dloading {
@@ -571,153 +492,114 @@
   .dsec { display: flex; flex-direction: column; gap: 3px; margin-top: 1px; }
   .dsec .dsec-tag {
     display: flex; align-items: center; gap: 5px;
-    font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: .1em;
+    font: 700 12px/1 var(--sans);
   }
   .dsec.obs .dsec-tag { color: #6FBF8B; }
   .dsec.hyp .dsec-tag { color: var(--warn); }
   .dlist { list-style: none; display: flex; flex-direction: column; gap: 2px; margin: 0; }
-  .dlist li { position: relative; padding-left: 11px; font-size: 12.5px; line-height: 1.45; color: var(--text); }
+  .dlist li { position: relative; padding-left: 11px; font-size: 13px; line-height: 1.45; color: var(--text); }
   .dlist li::before { content: "\00b7"; position: absolute; left: 1px; color: var(--dim); }
-  .dinsuf { display: flex; align-items: center; gap: 6px; color: var(--warn); font-size: 12.5px; font-style: italic; padding: 1px 0; }
+  .dinsuf { display: flex; align-items: center; gap: 6px; color: var(--warn); font-size: 13px; font-style: italic; padding: 1px 0; }
   .dinsuf i { font-size: 13px; }
   .dsec details > summary {
     cursor: pointer; list-style: none;
     display: inline-flex; align-items: center; gap: 5px;
-    min-height: 26px; font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace;
-    letter-spacing: .1em; color: var(--warn);
+    min-height: 26px; font: 700 12px/1 var(--sans);
+ color: var(--warn);
   }
   .dsec details > summary::-webkit-details-marker { display: none; }
   .dsec details[open] > summary { margin-bottom: 3px; }
 
-  /* ─── TEAMS ───────────────────────────────────────────────── */
-  .teams { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
-  /* No game: one goal, two smaller ones, and champion preparation */
+  /* ─── NO GAME: one goal, two smaller ones, champion preparation ─ */
   .home { display: none; }
-  #liveView.is-pregame .home {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 14px; flex: 1 1 auto; min-height: 0;
-  }
-  #liveView.is-pregame :is(.slab, #actionSlot) { display: none; }
-  .shell:has(#liveView.is-pregame) .topbar :is(#clock, .obj, #summoner) { display: none; }
-  .eyebrow { font-size: 11.5px; font-weight: 600; color: var(--dim); }
-  .homegoal, .homeprep {
-    min-height: 0; overflow-y: auto;
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg);
-    padding: 22px 24px;
-  }
-  .goalmain { margin: 10px 0 12px; font-size: 30px; line-height: 1.22; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
-  .homenote { color: var(--dim); font-size: 13px; line-height: 1.5; max-width: 60ch; }
+  #liveView.is-pregame .home { display: flex; flex-direction: column; gap: 30px; padding: 26px 14px 20px; }
+  #liveView.is-pregame :is(.slab, .hero-strip, .nextrow) { display: none; }
+  .shell:has(#liveView.is-pregame) .topbar :is(#clock, .obj, .objprep, #summoner) { display: none; }
+  .eyebrow { font-size: 13px; color: var(--dim); }
+  .homegoal { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 26px 48px; align-items: end; }
+  .homegoal:not(:has(#homeWatchWrap:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
+  .goalmain { margin: 6px 0 12px; max-width: 20em; font-size: clamp(34px, 4.1vw, 54px); line-height: 1.08; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; color: #FFFFFF; }
+  .homenote { color: var(--dim); font-size: 15px; line-height: 1.5; max-width: 64ch; }
   .homenote a { color: var(--text2); }
-  #homeWatchWrap { margin-top: 30px; }
-  .homewatch { display: flex; flex-direction: column; margin-top: 4px; }
-  .homewatch div { padding: 12px 0; border-top: 1px solid var(--line); }
-  .homewatch div:first-child { border-top: none; }
-  .homewatch b { display: block; font-size: 15px; font-weight: 600; }
-  .homewatch span { color: var(--dim); font-size: 12.5px; }
-  .prephead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-  .prephead img { width: 60px; height: 60px; border-radius: var(--r-md); display: block; }
+  .homewatch { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px 36px; margin-top: 8px; }
+  .homewatch b { display: block; font-size: 17px; line-height: 1.35; font-weight: 600; margin-bottom: 2px; }
+  .homewatch span { color: var(--dim); font-size: 13.5px; }
+  .homeprep { background: var(--card); border-radius: var(--r-lg); padding: 20px 22px 22px; }
+  .prephead { display: flex; align-items: center; gap: 14px; }
+  .prephead img { width: 52px; height: 52px; border-radius: var(--r-md); display: block; }
   .prephead img[hidden] { display: none; }
+  .prephead .mbtn { margin-left: auto; }
   .prephead select {
-    margin: 2px 0 0 -4px; padding: 2px 4px; max-width: 100%;
+    margin: 0 0 0 -4px; padding: 2px 4px; max-width: 100%;
     background: var(--card); color: var(--text); border: none; border-radius: var(--r-sm);
-    font: 650 21px/1.3 "Segoe UI", "Inter", system-ui, sans-serif; cursor: pointer;
+    font: 650 21px/1.3 var(--sans); cursor: pointer;
   }
-  .prepsec { padding: 12px 0; border-top: 1px solid var(--line); }
-  .prepsec h3 { font-size: 11.5px; font-weight: 600; color: var(--dim); margin-bottom: 6px; }
-  .prepsec ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
-  .prepsec li { font-size: 14px; line-height: 1.45; }
-  .prepsec li span { color: var(--dim); }
-  .homefoot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 0 4px; }
-  .homefoot .healthbig { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; font-size: 11.5px; flex: 1 1 auto; }
+  #prepBody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 22px 40px; margin-top: 18px; }
+  #prepBody > .homenote, .prepsec.wide { grid-column: 1 / -1; }
+  #prepBody > .homenote { font-size: 13px; }
+  .prepsec h3 { font-size: 15px; font-weight: 650; margin-bottom: 8px; }
+  .prepsec ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .prepsec li { font-size: 14.5px; line-height: 1.45; max-width: 62ch; color: var(--text2); }
+  .prepsec li b { color: var(--text); font-weight: 600; }
+  /* Jungle clear: a route, drawn as one. Red and Blue are the buff camps. */
+  .route { display: flex; list-style: none; margin: 4px 0 12px; max-width: 760px; }
+  .route li { flex: 1 1 0; position: relative; padding-top: 22px; font-size: 13.5px; color: var(--text); text-align: left; }
+  .route li::before { content: ""; position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--text2); }
+  .route li::after { content: ""; position: absolute; left: 18px; right: 6px; top: 7px; height: 2px; background: var(--line-m); }
+  .route li:last-child::after { display: none; }
+  .route li.red::before { background: #D9605A; }
+  .route li.blue::before { background: #6C9BD2; }
+  .homefoot { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .homefoot:not(:has(.hrow, .idlemsg:not([style*="none"]))) { display: none; }
+  .homefoot .healthbig { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
   .homefoot .healthbig .hrow b { min-width: 0; }
-  .homefoot .ovlbtn { background: transparent; font-family: inherit; cursor: pointer; }
-  .idlemsg { color: var(--text2); font-size: 12.5px; }
+  .idlemsg { color: var(--text2); font-size: 13px; }
 
-  .tcol { min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 8px; }
-  .tcol.enemy { border-left: 1px solid var(--line); }
-  .tlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-top: 6px; }
-
-  /* Player row */
+  /* ─── TEAMS ───────────────────────────────────────────────── */
+  /* Both lists use the same five rows, so direct opponents face each other. */
+  .teams { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .tcol { min-width: 0; display: flex; flex-direction: column; }
+  .tlist { flex: 1 1 auto; display: grid; grid-auto-rows: minmax(54px, 1fr); padding-top: 8px; gap: 4px; }
   .prow {
-    position: relative; overflow: hidden;
-    display: grid; grid-template-columns: 26px minmax(0,1fr) auto;
-    gap: 8px; align-items: center;
-    padding: 4px 6px; border-radius: 8px; margin-bottom: 3px;
-    transition: background .12s;
+    position: relative; overflow: hidden; min-width: 0;
+    display: grid; grid-template-columns: 38px minmax(0,1fr) auto; gap: 11px; align-items: center;
+    padding: 4px 10px 4px 7px; margin: 0 -7px; border-radius: 9px;
   }
-  .prow.me {
-    background: rgba(255,255,255,.07);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.32);
-  }
-  .advbar { position: absolute; top: 0; bottom: 0; opacity: .14; pointer-events: none; }
-  .advbar.ahead  { left:  0; background: linear-gradient(90deg,  rgba(111,191,139,.9), rgba(111,191,139,0)); }
-  .advbar.behind { right: 0; background: linear-gradient(270deg, rgba(224,102,92,.9),  rgba(224,102,92,0)); }
+  .prow.me { background: #2A2A2A; }
   .delta.plus  { color: var(--good); }
   .delta.minus { color: var(--bad); }
-
-  .hl-champ { color: #FFFFFF; font-weight: 600; }
-  .hl-obj   { color: #FFFFFF;  font-weight: 600; }
-  .hl-item  { color: #FFFFFF; font-weight: 600; }
-
-  .prow img.champ { width: 26px; height: 26px; border-radius: var(--r-sm); display: block; background: var(--card); }
-  .pline { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-  .pname { font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lvl {
-    font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    color: var(--strong);
-    background: var(--strong-bg); border-radius: 4px; padding: 2px 4px;
-  }
-  .pos { font-size: 10px; letter-spacing: .13em; color: var(--dim); text-transform: uppercase; }
-  .you { background: var(--strong); color: #141414; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; letter-spacing: .08em; }
-  .items { display: flex; gap: 2px; margin-top: 3px; flex-wrap: nowrap; overflow: hidden; }
-  .items img { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--line); background: var(--card); }
-  .spells { display: flex; gap: 2px; margin-left: 2px; }
-  .spells img { width: 17px; height: 17px; border-radius: 3px; opacity: .92; }
-  .mextra { font-size: 10.5px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; }
-  .kda {
-    text-align: right;
-    font: 600 12.5px/1.2 "Cascadia Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .kda .k { color: var(--good); }
-  .kda .d { color: var(--bad); }
-  .kda .a { color: var(--note); }
-  .kda .kda-k { color: var(--dim); font-size: 10.5px; font-weight: 400; }
-  .kda .cs { display: block; font-size: 10.5px; color: var(--dim); font-weight: 400; margin-top: 2px; }
-  .kda .gold { color: var(--text); }
+  .hl-champ, .hl-obj, .hl-item { color: #FFFFFF; font-weight: 600; }
+  .aslot-text :is(.hl-champ, .hl-obj, .hl-item) { font-weight: inherit; }
+  .prow img.champ { width: 38px; height: 38px; border-radius: 8px; display: block; background: var(--card); }
+  .pline { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  .pname { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lvl { font-size: 13px; color: var(--dim); }
+  .items { display: flex; gap: 2px; margin-top: 4px; flex-wrap: nowrap; overflow: hidden; }
+  .items img { width: 18px; height: 18px; border-radius: 4px; background: var(--card); }
+  .spells { display: flex; gap: 2px; margin-left: 4px; }
+  .spells img { width: 18px; height: 18px; border-radius: 4px; opacity: .8; }
+  .kda { text-align: right; font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .kda .kda-k { color: var(--faint); font-weight: 400; margin: 0 2px; }
+  .kda .cs { display: block; font-size: 12.5px; color: var(--dim); font-weight: 400; margin-top: 3px; }
+  .kda .delta { margin-left: 7px; }
 
   /* ─── EVENTS LINE ─────────────────────────────────────────── */
-  .eventsline {
-    grid-column: 1 / -1;
-    display: flex; gap: 14px; white-space: nowrap; overflow: hidden;
-    font-size: 11px; color: var(--dim);
-    padding: 5px 16px 6px;
-    border-top: 1px solid var(--line);
-    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-  }
-  .ev b {
-    color: var(--text);
-    font-family: "Cascadia Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600; margin-right: 5px;
-  }
+  .eventsline { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-m); font-size: 13px; color: var(--dim); }
+  .eventsline:empty { display: none; }
+  .ev b { color: var(--text2); font-weight: 600; margin-right: 6px; }
 
   /* ─── TIMELINE STRIP ──────────────────────────────────────── */
-  .tlstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 10.5px; color: var(--dim); min-height: 15px; }
+  .tlstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 12px; color: var(--dim); min-height: 15px; }
   .tlstrip .tllabel {
     display: inline-flex; align-items: center; gap: 5px;
-    min-height: 26px; font-size: 10px; font-weight: 700; letter-spacing: .16em;
+    min-height: 26px; font-size: 12px; font-weight: 700;
     color: var(--dim); cursor: pointer; user-select: none; white-space: nowrap;
     background: transparent; border: 1px solid var(--line); border-radius: var(--r-sm);
     padding: 2px 8px; transition: color .12s, border-color .12s;
   }
   .tlstrip .tllabel:hover { color: var(--strong); border-color: var(--strong-bd); }
   .tlstrip .tllabel[aria-expanded="true"] { color: var(--strong); border-color: var(--strong-bd); }
-  .tlstrip .tlbudget b { color: var(--text); font-family: "Cascadia Mono", Consolas, monospace; font-weight: 600; }
+  .tlstrip .tlbudget b { color: var(--text); font-family: var(--sans); font-weight: 600; }
   .tlstrip .tlbudget i { font-style: normal; color: var(--dim); }
   .tlstrip .tllist { display: none; }
   .tlstrip.open { flex-wrap: wrap; }
@@ -728,30 +610,12 @@
     border-top: 1px dashed var(--line); margin-top: 2px;
   }
   .tlentry { display: inline-block; margin-right: 12px; }
-  .tlentry b { color: var(--text); font-family: "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 4px; }
+  .tlentry b { color: var(--text); font-family: var(--sans); font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 4px; }
   .tlentry.advice    { color: var(--text); }
   .tlentry.death     b { color: var(--bad); }
   .tlentry.objective b { color: var(--note); }
 
   /* ─── REVIEW ──────────────────────────────────────────────── */
-  .review {
-    flex: 0 0 auto;
-    border: 1px solid var(--line-m);
-    border-radius: var(--r-lg);
-    background: var(--card);
-    padding: 8px 12px 9px;
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  .review-head {
-    display: flex; align-items: center; gap: 7px;
-    font-size: 11px; font-weight: 700;
-    letter-spacing: .18em; color: var(--strong); text-transform: uppercase;
-  }
-  .review-head > i { font-size: 13px; }
-  .review-head .rgame {
-    color: var(--text); letter-spacing: .02em; text-transform: none;
-    font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
   .review-close {
     margin-left: auto; flex: 0 0 auto;
     background: transparent; border: 1px solid var(--line); color: var(--dim);
@@ -762,46 +626,42 @@
   }
   .review-close:hover { color: var(--strong); border-color: var(--strong-bd); }
   .review-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 4px 22px; min-height: 0; }
-  .review-sec { font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: .14em; color: var(--dim); margin-bottom: 3px; }
+  .review-sec { font: 400 13px/1.4 var(--sans); color: var(--dim); margin-bottom: 6px; }
   .review-obs { list-style: none; display: flex; flex-direction: column; gap: 1px; }
-  .review-obs li { position: relative; padding-left: 11px; font-size: 12.5px; line-height: 1.4; color: var(--text); }
-  .review-obs li::before { content: "\00b7"; position: absolute; left: 1px; color: var(--dim); }
-  .review-na { margin-top: 3px; font-size: 11.5px; color: var(--dim); }
+  .review-obs li { font-size: 14px; line-height: 1.45; padding: 3px 0; color: var(--text); }
+  .review-na { margin-top: 3px; font-size: 12px; color: var(--dim); }
   .review-prios { display: flex; flex-direction: column; gap: 5px; }
   .review-prio { display: flex; gap: 7px; align-items: flex-start; }
   .review-prio .rnum {
     flex: 0 0 auto; width: 17px; height: 17px; border-radius: 50%;
     background: var(--strong-bg); border: 1px solid var(--strong-bd);
-    color: var(--strong); font: 700 10px/15px "Cascadia Mono", Consolas, monospace; text-align: center;
+    color: var(--strong); font: 700 12px/15px var(--sans); text-align: center;
   }
-  .review-prio .rtitle  { font-weight: 600; font-size: 12.5px; }
-  .review-prio .rfocus  { font-size: 11.5px; color: var(--text); }
-  .review-prio .revid   { font-size: 11px; color: var(--dim); }
+  .review-prio .rtitle  { font-weight: 600; font-size: 13px; }
+  .review-prio .rfocus  { font-size: 12px; color: var(--text); }
+  .review-prio .revid   { font-size: 12px; color: var(--dim); }
 
   /* ─── TRENDS STRIP ────────────────────────────────────────── */
-  .habits { flex: 0 0 auto; padding: 10px 12px; border: 1px solid var(--line-m); border-radius: 10px; font-size: 12px; }
-  .habits h2 { margin: 0 0 4px; font-size: 12px; letter-spacing: .12em; color: var(--strong); }
+  .habits { flex: 0 0 auto; font-size: 13px; }
   .habit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--line-m); }
   .habit b { flex: 0 0 190px; color: var(--text); }
   .habit span { flex: 1 1 280px; min-width: 0; color: var(--dim); }
   .habit .marks { flex: 0 0 auto; letter-spacing: 3px; }
   .habit .marks i { font-style: normal; color: #6FBF8B; }
   .habit .marks i.hit { color: #E0665C; }
-  .habit.focus { border-left: 2px solid var(--strong); padding-left: 10px; }
+  .habit.focus b { color: var(--strong); }
   .habit .goal { flex-basis: 100%; color: var(--strong); }
-  #gamePlanList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); column-gap: 24px; }
-  #gamePlanList .habit b { flex-basis: 130px; }
-  .trendstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 11px; color: var(--dim); min-height: 15px; }
+  .trendstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 12px; color: var(--dim); min-height: 15px; }
   .trendstrip .trlabel {
     display: inline-flex; align-items: center; gap: 5px;
-    min-height: 26px; font-size: 10px; font-weight: 700; letter-spacing: .16em;
+    min-height: 26px; font-size: 12px; font-weight: 700;
     color: var(--dim); cursor: pointer; user-select: none; white-space: nowrap;
     background: transparent; border: 1px solid var(--line); border-radius: var(--r-sm);
     padding: 2px 8px; transition: color .12s, border-color .12s;
   }
   .trendstrip .trlabel:hover { color: var(--strong); border-color: var(--strong-bd); }
   .trendstrip .trlabel[aria-expanded="true"] { color: var(--strong); border-color: var(--strong-bd); }
-  .trendstrip .trsum b { color: var(--text); font-family: "Cascadia Mono", Consolas, monospace; font-weight: 600; }
+  .trendstrip .trsum b { color: var(--text); font-family: var(--sans); font-weight: 600; }
   .trendstrip .trbody { display: none; }
   .trendstrip.open { flex-wrap: wrap; }
   .trendstrip.open .trbody {
@@ -811,20 +671,68 @@
   }
   .trgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 18px; }
   .trsec { min-width: 0; }
-  .trsec .trhead { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; margin-bottom: 2px; }
+  .trsec .trhead { font-size: 12px; font-weight: 700; color: var(--dim); margin-bottom: 2px; }
   .trrow { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .trrow > span:last-child { color: var(--text); font-family: "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .trrow > span:last-child { color: var(--text); font-family: var(--sans); font-variant-numeric: tabular-nums; }
   .trbar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; margin: 1px 0 2px; }
   .trbar i { display: block; height: 100%; background: rgba(224,102,92,.50); }
-  .trnote  { color: var(--faint); font-size: 11px; }
+  .trnote  { color: var(--faint); font-size: 12px; }
   .trempty { color: var(--dim); font-style: italic; }
 
   /* ─── VIEWS ───────────────────────────────────────────────── */
   .view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
   .view[hidden] { display: none; }
   #reviewView, #setupView { overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
-  #reviewView .tlstrip .tllist, #reviewView .trendstrip .trbody { max-height: none; overflow: visible; }
-  #reviewView .tlstrip.open .tllist { max-height: none; overflow: visible; }
+
+  /* ─── REVIEW ──────────────────────────────────────────────── */
+  /* Read in seconds: one pattern, then the last game. The rest waits behind one line each. */
+  #reviewView { gap: 14px; }
+  #swingPanel + .morelist { margin-top: 4px; }
+  .pattern { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 56px; align-items: center; padding: 26px 20px 30px; }
+  .pattern[hidden], #swingPanel[hidden] { display: none; }
+  .pattern.empty { grid-template-columns: minmax(0, 1fr); }
+  .pattern h1 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; font-weight: 650; letter-spacing: -.015em; color: var(--strong); text-wrap: balance; max-width: 17ch; }
+  .pattern.empty h1 { max-width: none; font-size: 28px; }
+  .patternfact { margin-top: 16px; font-size: 15px; line-height: 1.5; color: var(--text2); max-width: 52ch; }
+  .patternnext { margin-top: 12px; font-size: 17px; line-height: 1.45; font-weight: 600; color: var(--text); max-width: 46ch; }
+  .patternnext:empty { display: none; }
+  .pmrow { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; height: 30px; font-size: 13px; color: var(--dim); }
+  .pmrow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pmrow:first-child > span { color: var(--text); font-weight: 600; }
+  .pmline { position: relative; height: 100%; margin-right: 8px; }
+  .pmline u { position: absolute; left: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--line-m); }
+  .pmline > i { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #6A6A6A; }
+  .pmline > i.hit { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; background: var(--bad); box-shadow: 0 0 0 3px var(--bg); }
+  .pmaxis { height: 22px; }
+  .pmaxis .pmline > i { width: auto; height: auto; margin: 0; top: 2px; transform: translateX(-50%); background: none; font-style: normal; font-size: 12px; }
+  .pmkey { display: flex; align-items: center; gap: 7px; margin: 10px 0 0 90px; font-size: 12px; color: var(--dim); }
+  .pmkey i { width: 8px; height: 8px; border-radius: 50%; background: #6A6A6A; }
+  .pmkey i.hit { background: var(--bad); }
+  .pmkey i:not(.hit) { margin-left: 12px; }
+  #swingPanel { flex: 0 0 auto; }
+  #swingPanel h2 { font: inherit; margin: 0; }
+  .swinglist { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px 32px; padding-top: 12px; }
+  .swinglist h3 { font-size: 13px; font-weight: 400; color: var(--dim); margin: 0 0 4px; }
+  .swinglist h3 b { color: var(--text); font-weight: 600; margin-left: 4px; }
+  .swinglist p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); }
+  .swinglist small { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4; color: var(--dim); }
+  #swingAsk { align-self: flex-start; margin-top: 14px; }
+  .morelist { flex: 0 0 auto; padding: 0 20px; }
+  .more, .morelist .drawer, .morelist .tlstrip, .morelist .trendstrip { display: block; padding: 0; min-height: 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .more:has(> [hidden]), .more:has(> [style*="display: none"]), .more:has(> [style*="display:none"]) { display: none; }
+  .more > summary, .morelist .disclosure, .morelist .tllabel, .morelist .trlabel { display: inline-flex; align-items: center; gap: 14px; width: auto; min-height: 42px; padding: 0; border: 0; background: none; font: 400 14px/1.4 var(--sans); color: var(--text2); cursor: pointer; list-style: none; }
+  .more > summary { display: flex; }
+  .more > summary::-webkit-details-marker { display: none; }
+  .morelist :is(.disclosure, .tllabel, .trlabel) > i { display: none; }
+  .more > summary:hover, .morelist :is(.disclosure, .tllabel, .trlabel):hover { color: var(--strong); }
+  .more > summary .meta, .morelist .disclosure span, .morelist .tlbudget, .morelist .trsum { color: var(--dim); font-size: 13px; }
+  .morelist .tlbudget, .morelist .trsum { margin-left: 14px; }
+  .more[open], .morelist .tlstrip.open, .morelist .trendstrip.open { padding-bottom: 14px; }
+  .morelist .drawerbody { margin: 0 0 14px; padding: 0; border: 0; background: none; }
+  .morelist .histlist { max-height: none; gap: 8px; }
+  .morelist .histlist li { max-height: none; font-size: 13px; }
+  .morelist .tllist, .morelist .trbody { max-height: none !important; overflow: visible !important; border: 0 !important; }
+  .morelist .advice-explain { margin: 0 0 14px; }
 
   /* ─── SETUP ───────────────────────────────────────────────── */
   .setupcard {
@@ -836,8 +744,8 @@
   }
   .setupcard h2 {
     display: flex; align-items: center; gap: 7px;
-    font-size: 12px; font-weight: 700; letter-spacing: .16em;
-    color: var(--strong); text-transform: uppercase;
+    font-size: 12px; font-weight: 700;
+    color: var(--strong);
   }
   .setupcard p, .setupcard .note { font-size: 12px; color: var(--dim); line-height: 1.5; }
   .setupgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 18px; align-items: start; }
@@ -851,7 +759,7 @@
     border-radius: var(--r-sm); min-height: 26px; padding: 2px 6px;
     font-size: 12px; max-width: 100%;
   }
-  .audioctl .val { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11.5px; color: var(--text); text-align: right; }
+  .audioctl .val { font-family: var(--sans); font-size: 12px; color: var(--text); text-align: right; }
   .audioctl .btnrow, .setupcard .btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
 
   .statusline { font-size: 12px; color: var(--dim); }
@@ -872,10 +780,10 @@
     border: 1px solid var(--strong-bd);
     background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
     border-radius: var(--r-md);
-    padding: 7px 11px; font-size: 12.5px; color: var(--text);
+    padding: 7px 11px; font-size: 13px; color: var(--text);
   }
   .updatebanner .ubtxt { flex: 1 1 auto; min-width: 190px; line-height: 1.4; }
-  .updatebanner .ubver { color: var(--strong); font-family: "Cascadia Mono", Consolas, monospace; font-weight: 700; }
+  .updatebanner .ubver { color: var(--strong); font-family: var(--sans); font-weight: 700; }
   .updatebanner .mbtn { min-height: 26px; }
   .setupcard select.updatesel {
     background: #0F0F0F; color: var(--text);
@@ -898,12 +806,12 @@
   }
   .modalhead {
     display: flex; align-items: center; gap: 8px;
-    font-size: 11px; font-weight: 700;
-    letter-spacing: .16em; color: var(--strong); text-transform: uppercase;
+    font-size: 12px; font-weight: 700;
+ color: var(--strong);
   }
   .modalhead .x { margin-left: auto; background: transparent; border: none; color: var(--dim); font-size: 19px; line-height: 1; cursor: pointer; }
   .modalhead .x:hover { color: var(--text); }
-  .modalnote { font-size: 11px; color: var(--dim); }
+  .modalnote { font-size: 12px; color: var(--dim); }
   .modalnote code { color: var(--strong); }
   #planText {
     min-height: 180px; flex: 1 1 auto; resize: vertical;
@@ -911,11 +819,11 @@
     border: 1px solid var(--line-m);
     border-radius: var(--r-md);
     padding: 9px 10px;
-    font: 13px/1.5 "Cascadia Mono", Consolas, monospace;
+    font: 13px/1.5 var(--sans);
   }
   #planText:focus { outline: none; border-color: var(--strong-bd); }
-  .modalerr  { min-height: 15px; font-size: 11px; color: var(--bad); white-space: pre-wrap; }
-  .modalstatus { font-size: 11px; color: var(--good); margin-right: auto; }
+  .modalerr  { min-height: 15px; font-size: 12px; color: var(--bad); white-space: pre-wrap; }
+  .modalstatus { font-size: 12px; color: var(--good); margin-right: auto; }
   .modalrow { display: flex; align-items: center; gap: 8px; }
 
   /* Shared buttons */
@@ -933,40 +841,20 @@
   .mbtn:disabled { opacity: .45; cursor: default; }
 
   /* ─── RESPONSIVE ──────────────────────────────────────────── */
-  @media (max-height: 880px) {
-    .shell { gap: 6px; padding: 7px 14px 8px; }
-    #clock { font-size: 18px; }
-    .bitem img { width: 20px; height: 20px; }
-    .pane { padding: 8px 12px 6px; }
-    .ctext { font-size: 13.5px; }
-    .prow { padding: 3px 5px; margin-bottom: 2px; }
-    .prow img.champ { width: 23px; height: 23px; }
-    .items img { width: 15px; height: 15px; }
-    .spells img { width: 14px; height: 14px; }
-    .eventsline { font-size: 11px; padding: 4px 14px 5px; }
-    .review-obs li, .review-prio .rfocus { font-size: 12px; }
-    #planText { min-height: 140px; }
-    .hero-strip { flex-direction: column; }
-    .hero-strip .purchasepanel { width: 100%; }
-    .aslot-text { font-size: 22px; }
+  @media (max-height: 760px) {
+    .aslot-text { font-size: 26px; }
+    .aslot-text.mid { font-size: 21px; }
+    .actionslot { padding: 14px 20px 16px; }
+    .tlist { grid-auto-rows: minmax(50px, 1fr); }
   }
-
-  @media (max-width: 1150px) {
+  @media (max-width: 1080px) {
     /* The sidebar stays in place; the page beside it scrolls. */
-    .shell { overflow-y: auto; }
-    .slab { grid-template-columns: 1fr; grid-template-rows: auto auto auto; overflow: visible; }
-    .vdiv { display: none; }
-    #coach { max-height: none; overflow-y: visible; }
-    .teams { height: auto; }
-    .tlist { overflow-y: visible; }
-    .review-body { grid-template-columns: 1fr; }
-    .view { flex: none; }
-    #liveView.is-pregame .home { grid-template-columns: 1fr; grid-template-rows: auto; flex: none; }
-    .homegoal, .homeprep { overflow: visible; }
-    #liveView:not(.is-pregame) { min-height: 70vh; }
-    .eventsline { white-space: normal; flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; }
+    .slab, .review-body, .homegoal, .pattern { grid-template-columns: minmax(0, 1fr); }
+    #gamePlanList { columns: 1; }
     .hero-strip { flex-direction: column; }
     .hero-strip .purchasepanel { width: 100%; }
+    .aslot-text { font-size: 26px; }
+    .aslot-text.mid { font-size: 21px; }
   }
 
   @media (max-width: 720px) {
@@ -1013,11 +901,11 @@
   <button class="mutebtn" id="muteBtn" aria-pressed="true" aria-label="sound effects" title="toggle sound">
     <i class="ph-fill ph-speaker-high" id="muteIcon" aria-hidden="true"></i>
   </button>
-  <span class="audiostate off" id="audioState" aria-live="polite">audio off</span>
+  <span class="sr-only" id="audioState" aria-live="polite">audio off</span>
   <button class="mutebtn" id="voiceBtn" aria-pressed="false" aria-label="spoken coaching" title="toggle spoken coaching">
     <i class="ph-fill ph-speaker-slash" id="voiceIcon" aria-hidden="true"></i>
   </button>
-  <span class="audiostate voice-off" id="voiceState" aria-live="polite">voice off</span>
+  <span class="sr-only" id="voiceState" aria-live="polite">voice off</span>
   <button class="iconbtn" id="detailsToggle" aria-expanded="false" aria-controls="detailsPanel" aria-label="status details" title="status details">
     <i class="ph-fill ph-sliders-horizontal" aria-hidden="true"></i>
     <span class="dot" aria-hidden="true"></span>
@@ -1049,19 +937,17 @@
 
     <!-- Objective timers -->
     <div class="obj" id="objDragon" title="">
-      <i class="ph-fill ph-fire" aria-hidden="true"></i>
-      <span class="lab">DRG</span>
+      <span class="lab">Dragon</span>
       <span class="val" id="dragonVal" aria-label="dragon timer">--:--</span>
     </div>
     <div class="obj" id="objBaron" title="">
-      <i class="ph-fill ph-skull" aria-hidden="true"></i>
-      <span class="lab">BRN</span>
+      <span class="lab">Baron</span>
       <span class="val" id="baronVal" aria-label="baron timer">--:--</span>
     </div>
     <div class="obj gold" id="objPhase">
-      <i class="ph-fill ph-clock" aria-hidden="true"></i>
       <span class="val" id="phaseVal" aria-label="game phase">—</span>
     </div>
+    <div class="objprep" id="objectivePrep" hidden></div>
 
     <div class="tspacer"></div>
 
@@ -1094,7 +980,7 @@
       <span class="sub" id="costAge"></span>
     </div>
     <span class="diag" id="diag"></span>
-    <a class="ovlbtn" id="overlayBtn" href="/overlay" target="_blank" rel="noopener" title="read-only OBS / second-monitor overlay">OVERLAY</a>
+    <a class="ovlbtn" id="overlayBtn" href="/overlay" target="_blank" rel="noopener" title="read-only OBS / second-monitor overlay">Overlay</a>
   </div>
 
   <!-- ════════════════════════════════════════════════════════ -->
@@ -1107,9 +993,11 @@
     <!-- ── No game running: goals and champion preparation ──── -->
     <div class="home" id="homePanel">
       <section class="homegoal" aria-labelledby="homeGoalLabel">
-        <div class="eyebrow" id="homeGoalLabel">Your goal</div>
-        <p class="goalmain" id="homeGoal"></p>
-        <p class="homenote" id="homeGoalNote"></p>
+        <div>
+          <div class="eyebrow" id="homeGoalLabel">Your goal</div>
+          <p class="goalmain" id="homeGoal"></p>
+          <p class="homenote" id="homeGoalNote"></p>
+        </div>
         <div id="homeWatchWrap" hidden>
           <div class="eyebrow">Also keep in mind</div>
           <div class="homewatch" id="homeWatch"></div>
@@ -1122,13 +1010,13 @@
             <div class="eyebrow" id="homePrepLabel">Champion prep</div>
             <select id="prepChampion" aria-label="champion to prepare"></select>
           </div>
+          <button class="mbtn" id="pregamePlanBtn" type="button">Edit build plan</button>
         </div>
         <div id="prepBody"></div>
       </section>
       <footer class="homefoot">
         <div class="idlemsg" id="idleMsg">Not in a game yet.</div>
         <div class="healthbig" id="pregameStatus"></div>
-        <button class="ovlbtn" id="pregamePlanBtn" type="button">EDIT BUILD PLAN</button>
       </footer>
     </div>
 
@@ -1136,18 +1024,18 @@
     <div class="hero-strip">
       <!-- Primary action (DO NOW / Death / Objective) -->
       <section class="actionslot" id="actionSlot" data-kind="coach" aria-label="Primary action" hidden>
-        <div class="aslot-head">
-          <i class="ph-fill ph-lightning" aria-hidden="true"></i>
-          <span id="actionKind">Do this now</span>
-          <span class="asrc" id="actionSource"></span>
-          <span class="aage" id="actionAge"></span>
-          <span class="aage" id="actionExpiry"></span>
+        <div>
+          <div class="aslot-text" id="actionText"></div>
+          <p class="aslot-reason" id="actionReason" hidden></p>
         </div>
-        <div class="aslot-text" id="actionText"></div>
-        <div class="aslot-actions">
-          <button id="actionDismiss" type="button" title="Dismiss this advice until a new recommendation arrives">Dismiss</button>
-          <button id="actionNext" type="button" title="Skip this advice and show the next eligible action">Next</button>
+        <div class="aslot-side">
+          <div class="aslot-head" id="actionHead"><span id="actionKind">Coach</span><span class="aage" id="actionExpiry"></span></div>
+          <div class="aslot-actions">
+            <button id="actionDismiss" type="button" title="Dismiss this advice until a new recommendation arrives">Dismiss</button>
+            <button id="actionNext" type="button" title="Skip this advice and show the next eligible action">Next</button>
+          </div>
         </div>
+        <div class="aslot-life" aria-hidden="true"><i id="actionLife"></i></div>
       </section>
 
       <!-- Recall / purchase guidance -->
@@ -1159,23 +1047,14 @@
       </section>
     </div>
 
-    <!-- ── AI game plan and who matters now ───────────────── -->
-    <section class="habits" id="gamePlanPanel" aria-labelledby="gamePlanTitle" hidden>
-      <h2 id="gamePlanTitle">GAME PLAN</h2>
-      <p class="trnote" id="gamePlanNote"></p>
-      <div id="gamePlanList"></div>
-    </section>
-
-    <!-- ── Objective prep warning ─────────────────────────── -->
-    <div class="objprep" id="objectivePrep" hidden></div>
-
+    <div class="nextrow">
     <!-- ── Build strip: owned → next → future ──────────────── -->
     <div class="buildstrip" id="buildStrip" style="display:none" aria-label="Build plan progress">
-      <span class="blabel"><i class="ph-fill ph-hammer" aria-hidden="true"></i>BUILD</span>
+      <span class="blabel">Build</span>
       <span class="planstat" id="planStat"></span>
-      <span class="hbadge st-mute" id="packBadge" style="display:none"></span>
       <div class="bitems" id="buildItems"></div>
       <span class="berr" id="buildErr"></span>
+    </div>
     </div>
 
     <!-- ── Main slab: coach readout + 5v5 teams ─────────────── -->
@@ -1183,8 +1062,7 @@
       <!-- Coach pane (left) -->
       <div class="pane">
         <div class="ptitle">
-          <i class="ph-fill ph-brain" aria-hidden="true"></i>
-          Coach readout
+          Coach
           <span class="age" id="coachAge"></span>
         </div>
 
@@ -1206,34 +1084,31 @@
         </div>
 
         <!-- Coach readout grid -->
-        <div id="coach"><div class="coach-wait">Waiting for the first coach tick…</div></div>
+        <div id="coach"><div class="coach-wait">Waiting for the first advice.</div></div>
       </div>
 
-      <!-- Vertical divider -->
-      <div class="vdiv" aria-hidden="true"></div>
-
       <!-- Teams pane (right) -->
-      <div class="pane" style="padding:0">
+      <div class="pane">
         <!-- 5v5 matchup grid -->
         <div class="teams">
           <div class="tcol">
-            <div class="ptitle blue" id="teamTitle1">
-              <i class="ph-fill ph-shield" aria-hidden="true"></i>Your team
-            </div>
+            <div class="ptitle"><span id="teamTitle1">Your team</span><span class="mystats" id="myStats"></span></div>
             <div class="tlist" id="team1"></div>
           </div>
           <div class="tcol enemy">
-            <div class="ptitle red" id="teamTitle2">
-              <i class="ph-fill ph-sword" aria-hidden="true"></i>Enemy team
-            </div>
+            <div class="ptitle"><span id="teamTitle2">Enemy team</span></div>
             <div class="tlist" id="team2"></div>
           </div>
         </div>
+        <div class="eventsline" id="events" aria-live="polite" aria-atomic="false"></div>
       </div>
-
-      <!-- Events ticker (bottom spanning row) -->
-      <div class="eventsline" id="events" aria-live="polite" aria-atomic="false"></div>
     </div>
+
+    <!-- ── AI game plan and who matters now ───────────────── -->
+    <section class="pane" id="gamePlanPanel" aria-labelledby="gamePlanTitle" hidden>
+      <div class="ptitle"><h2 id="gamePlanTitle">Game plan</h2><span class="age" id="gamePlanNote"></span></div>
+      <div id="gamePlanList"></div>
+    </section>
   </main>
 
   <!-- ════════════════════════════════════════════════════════ -->
@@ -1241,44 +1116,58 @@
   <!-- ════════════════════════════════════════════════════════ -->
   <main id="reviewView" class="view" role="tabpanel" aria-labelledby="modeReview" hidden>
 
+    <!-- One pattern across games: the thing to read before the next queue -->
+    <section class="pattern" id="patternPanel" aria-labelledby="patternTitle" hidden>
+      <div>
+        <h1 id="patternTitle"></h1>
+        <p class="patternfact" id="patternFact"></p>
+        <p class="patternnext" id="patternNext"></p>
+      </div>
+      <div class="patternmap" id="patternMap"></div>
+    </section>
+
     <!-- The play that swung the last game -->
-    <section class="habits" id="swingPanel" aria-labelledby="swingTitle" hidden>
-      <h2 id="swingTitle">THE PLAY THAT SWUNG THE GAME</h2>
-      <p class="trnote" id="swingNote" role="status" aria-live="polite"></p>
-      <div id="swingList"></div>
+    <section class="pane" id="swingPanel" aria-labelledby="swingTitle" hidden>
+      <div class="ptitle"><h2 id="swingTitle">Last game</h2><span class="age" id="swingNote" role="status" aria-live="polite"></span></div>
+      <div class="swinglist" id="swingList"></div>
       <button class="mbtn" id="swingAsk" type="button" hidden>Ask the AI to review this game</button>
     </section>
 
-    <!-- Post-game review card -->
-    <div class="review" id="reviewPanel" style="display:none">
-      <div class="review-head">
-        <i class="ph-fill ph-flag-checkered" aria-hidden="true"></i>POST-GAME REVIEW
-        <span class="rgame" id="reviewGame"></span>
-        <button class="review-close" id="reviewClose" aria-label="dismiss this review" title="dismiss this review">
-          <i class="ph-fill ph-x" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div class="review-body">
-        <div>
-          <div class="review-sec">OBSERVED</div>
-          <ul class="review-obs" id="reviewObs"></ul>
-          <div class="review-na" id="reviewNa"></div>
-        </div>
-        <div>
-          <div class="review-sec">PRIORITIES</div>
-          <div class="review-prios" id="reviewPrios"></div>
+    <div class="morelist">
+    <details class="more">
+      <summary>More from this game<span class="meta" id="reviewGame"></span></summary>
+      <div class="review" id="reviewPanel" style="display:none">
+        <div class="review-body">
+          <div>
+            <h3 class="review-sec">What was recorded</h3>
+            <ul class="review-obs" id="reviewObs"></ul>
+            <div class="review-na" id="reviewNa"></div>
+          </div>
+          <div>
+            <h3 class="review-sec">Work on</h3>
+            <div class="review-prios" id="reviewPrios"></div>
+          </div>
         </div>
       </div>
-    </div>
+    </details>
+
+    <!-- Habits: one yes/no check per recorded game, across games -->
+    <details class="more">
+      <summary>Habits<span class="meta" id="habitCount"></span></summary>
+      <section class="habits" id="habitPanel" aria-label="Habits" hidden>
+        <p class="trnote" id="habitNote"></p>
+        <div id="habitList"></div>
+      </section>
+    </details>
 
     <!-- ── Advice history drawer ─────────────────────────── -->
     <div class="drawer">
       <button class="disclosure" id="actionDrawerToggle" aria-expanded="false" aria-controls="actionDrawerBody">
-        <i class="ph-fill ph-clock-counter-clockwise" aria-hidden="true"></i>Coaching History
+        <i class="ph-fill ph-clock-counter-clockwise" aria-hidden="true"></i>Coaching history
         <span id="actionCount"></span>
       </button>
       <div class="drawerbody" id="actionDrawerBody" hidden>
-        <ol class="histlist" id="actionHistory"><li>no advice recorded yet</li></ol>
+        <ol class="histlist" id="actionHistory"><li>No advice recorded yet</li></ol>
         <div class="caption" id="ttsCaption">spoken captions appear here</div>
       </div>
     </div>
@@ -1286,7 +1175,7 @@
     <section class="advice-explain" id="adviceExplainPanel" hidden aria-label="Historical advice explanation">
       <div class="aex-head">
         <div>
-          <div class="review-sec">WHY THIS ADVICE?</div>
+          <div class="review-sec">Why this advice?</div>
           <div class="aex-recommendation" id="adviceExplainRecommendation"></div>
         </div>
         <button class="review-close" id="adviceExplainClose" type="button" aria-label="Close explanation">×</button>
@@ -1304,26 +1193,20 @@
     <!-- Timeline strip -->
     <div class="tlstrip" id="tlStrip" style="display:none">
       <button class="tllabel" id="tlToggle" aria-expanded="false" aria-controls="tlList" title="toggle timeline">
-        <i class="ph-fill ph-clock-counter-clockwise" aria-hidden="true"></i>TIMELINE
+        <i class="ph-fill ph-clock-counter-clockwise" aria-hidden="true"></i>Timeline
       </button>
       <span class="tlbudget" id="tlBudget"></span>
       <div class="tllist" id="tlList"></div>
     </div>
 
-    <!-- Habits: one yes/no check per recorded game, across games -->
-    <section class="habits" id="habitPanel" aria-labelledby="habitTitle" hidden>
-      <h2 id="habitTitle">HABITS</h2>
-      <p class="trnote" id="habitNote"></p>
-      <div id="habitList"></div>
-    </section>
-
     <!-- Trends strip -->
     <div class="trendstrip" id="trendStrip" style="display:none">
       <button class="trlabel" id="trToggle" aria-expanded="false" aria-controls="trBody" title="toggle trends">
-        <i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>TRENDS
+        <i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>Trends
       </button>
       <span class="trsum" id="trSummary"></span>
       <div class="trbody" id="trBody"></div>
+    </div>
     </div>
   </main>
 
@@ -1463,17 +1346,16 @@ const SPELL_ICONS = { Flash:'SummonerFlash', Ignite:'SummonerDot', Teleport:'Sum
   Cleanse:'SummonerBoost', Snowball:'SummonerSnowball', Clarity:'SummonerMana' };
 const POS = { MIDDLE:'MID', BOTTOM:'BOT', UTILITY:'SUP', JUNGLE:'JGL', TOP:'TOP', NONE:'' };
 
-const COACH_TAGS = [
-  ['THREAT', 'ph-warning-octagon', 'threat'],
-  ['BUILD', 'ph-hammer', 'build'],
-  ['MAP', 'ph-map-trifold', 'map'],
-  ['AVOID', 'ph-prohibit', 'avoid'],
-  ['WARD', 'ph-eye', 'ward']
-];
+// Words in the AI's answer, and the plain label shown for each.
+const COACH_LABELS = {
+  THREAT: 'Threat', BUILD: 'Buy', MAP: 'Map', AVOID: 'Avoid', WARD: 'Ward',
+  CONTEXT: 'Situation', REASON: 'Why', REASONING: 'Why', ALT: 'Otherwise', ABSTAIN: 'Not known',
+  TRIAGE: 'Priorities', EXPERIMENTAL: 'Untested idea'
+};
 const DEATH_TAGS = [
-  ['WHY', 'ph-magnifying-glass', 'why'],
-  ['NOW', 'ph-hourglass', 'now'],
-  ['NEXT', 'ph-arrow-right', 'next']
+  ['WHY', 'Why', 'why'],
+  ['NOW', 'Now', 'now'],
+  ['NEXT', 'Next', 'next']
 ];
 const MOJIBAKE = [
   [/\u00d4\u00c7\u00f6/g, '\u2014'],
@@ -1617,13 +1499,13 @@ function refreshAudioState(){
   if (icon) icon.className = 'ph-fill ' + (!soundOn ? 'ph-speaker-slash' : (audioReady ? 'ph-speaker-high' : 'ph-speaker-low'));
   if (btn) {
     btn.classList.toggle('off', !soundOn);
+    btn.classList.toggle('attention', state === 'blocked' || state === 'tap');
     btn.title = state === 'off' ? 'sound off — click to enable'
       : (state === 'on' ? 'sound on — click to test/mute'
       : (state === 'blocked' ? 'sound on but blocked by browser — click to allow audio' : 'sound on — click to enable/test audio'));
   }
   if (st) {
     st.textContent = { off: 'audio off', on: 'audio on', blocked: 'audio blocked', tap: 'audio tap to enable' }[state];
-    st.className = 'audiostate ' + state;
   }
 }
 function ensureAudio(){
@@ -1754,7 +1636,6 @@ function refreshVoiceState(){
   if (icon) icon.className = 'ph-fill ' + (!ttsSupported || !voiceOn || ttsBlocked ? 'ph-speaker-slash' : 'ph-speaker-high');
   if (st) {
     st.textContent = !ttsSupported ? 'voice n/a' : (ttsBlocked ? 'voice blocked' : (voiceOn ? 'voice on' : 'voice off'));
-    st.className = 'audiostate ' + state;
   }
   if (detail) {
     detail.textContent = !ttsSupported ? 'unavailable: this browser has no speech synthesis.'
@@ -2014,9 +1895,10 @@ function renderPregame(){
   const plan = panelInfo.get('plan');
   const planOk = !plan || plan.st === 'ok' || plan.st === 'missing' || plan.st === 'no_game';
   const row = (label, text, ok) => '<div class="hrow"><b>' + label + '</b><span class="statusline' + (ok ? '' : ' warn') + '">' + esc(text) + '</span></div>';
-  const html = row('live client', conn.detail || conn.text, conn.cls !== 'st-dead' && conn.cls !== 'st-wait')
-    + row('coach', coach.text, coach.ok)
-    + row('build plan', plan ? plan.st + (plan.detail ? ' \u2014 ' + safeDiag(plan.detail) : '') : 'checking\u2026', planOk);
+  // Only what needs attention; the full status is behind the sidebar's status button.
+  const html = (conn.cls === 'st-dead' || conn.cls === 'st-wait' ? row('Game connection', conn.detail || conn.text, false) : '')
+    + (coach.ok ? '' : row('Coach', coach.text, false))
+    + (planOk ? '' : row('Build plan', plan.st + (plan.detail ? ': ' + safeDiag(plan.detail) : ''), false));
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 
@@ -2181,8 +2063,10 @@ function updateHealthUI(force){
   const pillAge = document.getElementById('gameAge');
   if (pillAge) {
     if (inGame && age != null) {
-      pillAge.textContent = '\u00b7 ' + relAge(age);
-      pillAge.className = 'pill-age' + ((gameStatus === 'api_error' || isStale()) ? ' warn' : '');
+      // The age only matters when the data is late.
+      const late = gameStatus === 'api_error' || isStale();
+      pillAge.textContent = late ? relAge(age) + ' old' : '';
+      pillAge.className = 'pill-age' + (late ? ' warn' : '');
     } else {
       pillAge.textContent = '';
     }
@@ -2225,7 +2109,7 @@ const ACTION_META = {
   coach: { label: 'Coach', priority: 1, ttlMs: 60000 },
   objective: { label: 'Objective', priority: 2, ttlMs: 120000 },
   alert: { label: 'Alert', priority: 2, ttlMs: 30000 },
-  death: { label: 'Death', priority: 3, ttlMs: 180000 }
+  death: { label: 'After your death', priority: 3, ttlMs: 180000 }
 };
 
 function timeMs(v){
@@ -2323,7 +2207,7 @@ function renderActionHistory(){
     return;
   }
   if (count) count.textContent = actionHistory.length ? '(' + actionHistory.length + ')' : '';
-  if (!actionHistory.length) { list.innerHTML = '<li>no advice recorded yet</li>'; return; }
+  if (!actionHistory.length) { list.innerHTML = '<li>No advice recorded yet</li>'; return; }
   list.innerHTML = actionHistory.map(h => {
     const t = new Date(h.at);
     const hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ':' + String(t.getSeconds()).padStart(2, '0');
@@ -2333,24 +2217,42 @@ function renderActionHistory(){
 }
 
 function updateActionMeta(){
-  const ageEl = document.getElementById('actionAge');
+  const head = document.getElementById('actionHead');
   const expEl = document.getElementById('actionExpiry');
-  if (!activeAction) {
-    if (ageEl) ageEl.textContent = '';
-    if (expEl) expEl.textContent = '';
-    return;
-  }
+  const life = document.getElementById('actionLife');
+  const a = activeAction;
+  renderActionReason();
+  if (!a) { if (expEl) expEl.textContent = ''; return; }
   const nowMs = Date.now();
-  const ageSec = Math.max(0, (nowMs - activeAction.observedMs) / 1000);
-  if (ageEl) {
-    ageEl.textContent = 'source ' + relAge(ageSec) + ' old';
-    ageEl.className = 'aage' + (ageSec > 90 ? ' warn' : '');
+  const left = Math.max(0, a.expiresMs - nowMs);
+  if (head) head.title = 'Based on the game ' + relAge(Math.max(0, (nowMs - a.observedMs) / 1000)) + ' ago';
+  if (expEl) expEl.textContent = left > 0 ? relAge(Math.ceil(left / 1000)) + ' left' : 'expired';
+  if (life) life.style.transform = 'scaleX(' + Math.min(1, left / Math.max(1000, a.expiresMs - a.observedMs)).toFixed(3) + ')';
+}
+
+// The coach's reason belongs under its instruction. It stays in the readout
+// while something else is on top.
+let coachCall = { action: '', reason: '' };
+function renderActionReason(){
+  const el = document.getElementById('actionReason'), readout = document.getElementById('coach');
+  const a = activeAction;
+  const same = t => String(t).replace(/\s+/g, ' ').trim();
+  const show = !!(a && a.kind === 'coach' && coachCall.reason && same(a.text) === same(coachCall.action));
+  if (el) {
+    el.hidden = !show;
+    const html = show ? highlight(coachCall.reason) : '';
+    if (el.innerHTML !== html) el.innerHTML = html;
   }
-  if (expEl) {
-    const left = Math.round((activeAction.expiresMs - nowMs) / 1000);
-    expEl.textContent = left > 0 ? 'expires in ' + relAge(left) : 'expired';
-    expEl.className = 'aage' + (left <= 0 ? ' err' : (left <= 15 ? ' warn' : ''));
-  }
+  if (readout) readout.classList.toggle('reason-up', show);
+}
+
+// Advice that names a game time ("start it at 16:59") ends when that time passes.
+// The server applies the same rule (select_action); this covers the local fallback.
+function namedTimeLeftMs(text, ageSec){
+  if (!state.inGame || num(state.time) == null) return null;
+  const made = num(state.time) - (num(ageSec) || 0);
+  const times = [...String(text).matchAll(/\b(\d{1,2}):([0-5]\d)\b/g)].map(m => +m[1] * 60 + +m[2]).filter(t => t > made);
+  return times.length ? (Math.max(...times) + 5 - num(state.time)) * 1000 : null;
 }
 
 function speakAction(a){
@@ -2370,13 +2272,12 @@ function renderActionSlot(){
     el.hidden = false;
     el.dataset.kind = sel.kind;
     const kindEl = document.getElementById('actionKind');
-    const srcEl = document.getElementById('actionSource');
     const textEl = document.getElementById('actionText');
-    if (kindEl) kindEl.textContent = ACTION_META[sel.kind].label + ' action';
-    if (srcEl) srcEl.textContent = sel.source ? '\u00b7 ' + sel.source : '';
+    if (kindEl) kindEl.textContent = ACTION_META[sel.kind].label;
     if (textEl) {
       textEl.innerHTML = highlight(sel.text);
-      textEl.classList.toggle('long', String(sel.text).length > 140);
+      textEl.classList.toggle('mid', sel.text.length > 70 && sel.text.length <= 170);
+      textEl.classList.toggle('long', sel.text.length > 170);
     }
     updateActionMeta();
     recordAdvice(sel, false);
@@ -2676,39 +2577,39 @@ function playerCard(p, opp){
   if (!isObj(p)) return '';
   const pos = POS[p.pos] ?? p.pos;
   const goldN = num(p.gold);
-  let bar = '', deltaTxt = '', tip = '';
+  let deltaTxt = '', tip = '';
   if (isObj(opp)) {
     const pv = num(p.value), ov = num(opp.value);
     if (pv != null && ov != null) {
       const dv = pv - ov, ad = Math.abs(dv);
       if (ad >= 150) {
-        const pct = Math.min(100, ad / 20);
-        bar = `<span class="advbar ${dv > 0 ? 'ahead' : 'behind'}" style="width:${pct}%"></span>`;
         const v = ad >= 1000 ? (ad / 1000).toFixed(1) + 'k' : String(ad);
-        deltaTxt = ` · <span class="delta ${dv > 0 ? 'plus' : 'minus'}">${dv > 0 ? '+' : '-'}${v}</span>`;
+        deltaTxt = ` <span class="delta ${dv > 0 ? 'plus' : 'minus'}">${dv > 0 ? '+' : '-'}${v}</span>`;
         const kind = p.valueKind === 'inventory_catalog_value' ? 'inventory catalog value' : 'item value';
         tip = ` title="${kind} vs ${esc(opp.champ)}: ${dv > 0 ? '+' : ''}${Math.round(dv)} (not total gold)"`;
       }
     }
   }
-  let extra = '';
-  if (p.me) {
-    const a = isObj(p.abil) ? p.abil : {};
-    extra = `<div class="mextra">${goldN != null ? '<span class="gold" title="available gold">' + Math.round(goldN) + 'g</span> · ' : ''}Q${numTxt(a.Q)} W${numTxt(a.W)} E${numTxt(a.E)} R${numTxt(a.R)}${p.keystone ? ' · ' + esc(p.keystone) : ''}</div>`;
-  }
   const key = safeChampKey(p.key || p.champ);
   const valueLabel = deltaTxt && isObj(opp) ? (', item value ' + (num(p.value) - num(opp.value) >= 0 ? 'ahead of ' : 'behind ') + String(opp.champ || 'opponent') + ' by ' + Math.abs(Math.round(num(p.value) - num(opp.value)))) : '';
   const kdaLabel = 'Kills ' + numTxt(p.k, 'unknown') + ', deaths ' + numTxt(p.d, 'unknown') + ', assists ' + numTxt(p.a, 'unknown') +
     ', ' + numTxt(p.cs, 'unknown') + ' creep score' + (goldN != null ? ', ' + Math.round(goldN) + ' gold available' : '') + valueLabel;
-  return `<div class="prow${p.me ? ' me' : ''}"${tip}>${bar}
-    <img class="champ" src="${cdnUrl('/img/champion/' + key + '.png')}" data-fallback="${cdnUrl('/img/champion/Unknown.png')}" title="${esc(p.champ)}" alt="${esc(p.champ)}">
+  return `<div class="prow${p.me ? ' me' : ''}"${tip}>
+    <img class="champ" src="${cdnUrl('/img/champion/' + key + '.png')}" data-fallback="${cdnUrl('/img/champion/Unknown.png')}" title="${esc(p.champ + (pos ? ', ' + pos : '') + (p.me ? ', you' : ''))}" alt="${esc(p.champ)}">
     <div>
-      <div class="pline"><span class="pname">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span>${p.me ? '<span class="you">YOU</span>' : `<span class="pos">${esc(pos)}</span>`}</div>
+      <div class="pline"><span class="pname">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span></div>
       ${itemImgs(p.items, p.spells)}
-      ${extra}
     </div>
     <div class="kda" role="group" aria-label="${esc(kdaLabel)}"><span class="k">${numTxt(p.k, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="d">${numTxt(p.d, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="a">${numTxt(p.a, '–')}</span><span class="cs">${numTxt(p.cs, '–')} CS${deltaTxt}</span></div>
   </div>`;
+}
+function renderMyStats(me){
+  const el = document.getElementById('myStats');
+  if (!el) return;
+  const gold = me ? num(me.gold) : null, a = me && isObj(me.abil) ? me.abil : null;
+  const ranks = a ? ['Q', 'W', 'E', 'R'].filter(k => num(a[k]) != null).map(k => k + num(a[k])).join(' ') : '';
+  el.innerHTML = (gold != null ? '<b>' + Math.round(gold).toLocaleString('en-US') + '</b> gold' : '') + (ranks ? '&ensp;' + ranks : '');
+  el.title = me && me.keystone ? String(me.keystone) : '';
 }
 function explicitSoul(s){
   let raw;
@@ -2775,16 +2676,16 @@ function renderTopbar(s, now, stale){
       el.classList.toggle('up', left <= 0);
       el.classList.toggle('soon', left > 0 && left <= 60);
     }
-    return left <= 0 ? 'UP' : fmt(left);
+    return left <= 0 ? 'up' : fmt(left);
   };
-  document.getElementById('dragonVal').textContent = val('objDragon', dt.next) + (dt.total ? ' (' + dt.total + ')' : '');
+  document.getElementById('dragonVal').textContent = val('objDragon', dt.next) + (dt.total ? ', ' + dt.total + ' taken' : '');
   const bkr = (Array.isArray(s.baronKills) ? s.baronKills : [])
     .map(k => num(isObj(k) ? k.t : k)).filter(v => v != null).sort((a, b) => a - b);
   const bNext = isObj(s.objectives) ? num(s.objectives.baronNext) : (bkr.length ? bkr[bkr.length - 1] + 360 : 1200);
   document.getElementById('baronVal').textContent = val('objBaron', bNext);
   const phaseEl = document.getElementById('objPhase');
   if (phaseEl) phaseEl.classList.toggle('stale', !!stale && t != null);
-  document.getElementById('phaseVal').textContent = t == null ? '—' : (t < 14*60 ? 'EARLY' : (t < 25*60 ? 'MID' : 'LATE'));
+  document.getElementById('phaseVal').textContent = t == null ? '—' : (t < 14*60 ? 'Early game' : (t < 25*60 ? 'Mid game' : 'Late game'));
   const prep = document.getElementById('objectivePrep');
   if (prep) {
     if (!stale && t != null) {
@@ -2794,8 +2695,8 @@ function renderTopbar(s, now, stale){
         : (bLeft > 0 && bLeft <= 120 ? { name: 'Baron', left: bLeft } : null);
       if (soon) {
         prep.hidden = false;
-        prep.innerHTML = '<i class="ph-fill ph-hourglass"></i> Prepare for <b>' + soon.name + '</b> in ' + fmt(soon.left) +
-          (soon.name === 'dragon' && dt.elderNext ? ' \u00b7 elder next' : '');
+        prep.innerHTML = 'Prepare for <b>' + soon.name + '</b> in ' + fmt(soon.left) +
+          (soon.name === 'dragon' && dt.elderNext ? ' (Elder)' : '');
       } else prep.hidden = true;
     } else prep.hidden = true;
   }
@@ -2815,7 +2716,7 @@ function renderEvents(ev){
     else if (e.n === 'HordeKill') txt = 'Voidgrub slain';
     else if (e.n === 'TurretKilled') txt = 'Turret destroyed';
     else if (e.n === 'InhibKilled') txt = 'Inhibitor destroyed';
-    else if (e.n === 'Ace') txt = 'ACE';
+    else if (e.n === 'Ace') txt = 'Ace';
     else if (e.n === 'FirstBlood') txt = 'First blood';
     if (txt) out.push(`<span class="ev"><b>${fmt(e.t)}</b>${esc(txt)}</span>`);
   }
@@ -2846,7 +2747,7 @@ function renderPlan(items){
     .filter(it => isObj(it) && typeof it.name === 'string' && it.name.length <= 60);
   if (errEl) errEl.textContent = '';
   if (!lastPlanItems.length) {
-    strip.style.display = activePack ? 'flex' : 'none';
+    strip.style.display = 'none';
     document.getElementById('buildItems').innerHTML = '';
     renderPackBadge();
     return;
@@ -2904,28 +2805,17 @@ function packLabel(pack){
   const bits = ['versioned champion pack'];
   if (roles.length) bits.push(roles.join('/'));
   if (retrieved) bits.push('retrieved ' + retrieved);
-  return { text: 'pack ' + name + (patch ? ' \u00b7 patch ' + patch : ''), title: bits.join(' \u00b7 ') };
+  return { text: 'pack ' + name + (/^\d/.test(patch) ? ', patch ' + patch : ', not checked against the current patch'), title: bits.join(' \u00b7 ') };
 }
 
 function renderPackBadge(){
-  const el = document.getElementById('packBadge');
-  const strip = document.getElementById('buildStrip');
   const setupEl = document.getElementById('setupPack');
-  if (!el) return;
   if (!state.inGame || !isObj(activePack)) {
-    el.style.display = 'none';
-    el.textContent = '';
-    el.title = '';
     if (setupEl) setupEl.textContent = state.inGame ? 'no pack for this champion/role' : 'none (no live game)';
     return;
   }
   const info = packLabel(activePack);
-  el.className = 'hbadge st-info';
-  el.textContent = info.text;
-  el.title = info.title;
-  el.style.display = '';
   if (setupEl) setupEl.textContent = info.text + ' \u2014 ' + info.title;
-  if (strip && strip.style.display === 'none') strip.style.display = 'flex';
 }
 
 async function ensurePack(champ, role){
@@ -3134,12 +3024,13 @@ function render(s){
   const t = num(s.time);
   document.getElementById('clock').textContent = t == null ? '--:--' : fmt(t);
   document.getElementById('clock').classList.remove('stale');
+  renderMyStats(me);
   renderTopbar(s, t);
   renderEvents(s.events);
   renderPlan(lastPlanItems);
   const mode = typeof s.mode === 'string' && s.mode ? s.mode : 'live';
-  if (!teams.resolved) setStatus('wait', 'live · ' + mode + ' · identity unresolved');
-  else setStatus('live', 'live · ' + mode);
+  if (!teams.resolved) setStatus('wait', 'Live, but your player was not recognised');
+  else setStatus('live', mode === 'CLASSIC' ? 'Live' : 'Live, ' + mode.toLowerCase());
   renderReview();
   renderUpdateBanner();
 }
@@ -3179,7 +3070,7 @@ function handleGame(j){
     markPanel('game', 'no_game', typeof j.reason === 'string' ? j.reason : '');
     const why = typeof j.reason === 'string' && j.reason ? ' (' + j.reason.replace(/_/g, ' ') + ')' : '';
     renderIdle('no_game', 'Not in a game yet' + why + '.');
-    setStatus('wait', 'not in a game');
+    setStatus('wait', 'Not in a game');
     return;
   }
   if (status === 'api_error') {
@@ -3229,32 +3120,44 @@ function renderCoach(j){
   if (changed) chime('tick');
   if (text) lastCoachText = text;
   if (!text && isObj(j.worker) && j.worker.status === 'local_only') { el.innerHTML = '<div class="coach-wait">AI coaching is off. Local alerts are still active. Connect Gemini in Setup, or turn off Quiet Climb Mode in Tactics, to get AI advice.</div>'; return; }
-  if (!text) { el.innerHTML = '<div class="coach-wait">Waiting for the first coach tick…</div>'; return; }
+  if (!text) { el.innerHTML = '<div class="coach-wait">Waiting for the first advice.</div>'; return; }
   if (text === 'OUT OF GAME') { el.innerHTML = '<div class="coach-wait">' + esc(coachIdleMessage(false)) + '</div>'; return; }
-  let html = '', threatHtml = '', threatCount = 0, hadAction = false;
+  let html = '', hadAction = false;
+  const call = { action: '', reason: '' };
   // Coach health is reported next to the last advice, never instead of it.
   if (state.inGame && typeof j.notice === 'string' && j.notice) html += '<div class="coach-wait">' + esc(safeDiag(j.notice)) + '</div>';
   for (const raw of text.split(/\r?\n/)) {
     const l = plainLine(raw);
     if (!l || l === '===COACH===') continue;
-    let m;
-    const tag = COACH_TAGS.find(t => (m = l.match(new RegExp('^[-\\u2022]\\s*' + t[0] + '\\s*:\\s*(.*)$', 'i'))));
-    if (tag) {
-      const row = `<div class="crow ${tag[2]}"><span class="ctag"><i class="ph-fill ${tag[1]}"></i>${tag[0]}</span><span class="ctext">${highlight(m[1])}</span></div>`;
-      if (tag[2] === 'threat' || tag[2] === 'avoid') { threatHtml += row; threatCount++; }
-      else html += row;
-    } else if ((m = l.match(/^DO NOW\s*:\s*(.*)$/i))) {
-      if (registerAction('coach', m[1], { ageSec: age, sessionId: j.sessionId, source: 'coach file' })) hadAction = true;
-    } else if ((m = l.match(/^(CONTEXT|REASON|REASONING|ALT|ABSTAIN|TRIAGE|EXPERIMENTAL)\s*:\s*(.*)$/i))) {
-      html += `<div class="crow"><span class="ctag">${m[1].toUpperCase()}</span><span class="ctext">${highlight(m[2])}</span></div>`;
+    const m = l.match(/^(?:[-\u2022]\s*)?([A-Za-z]+)\s*:\s*(.*)$/);
+    const key = m ? m[1].toUpperCase() : '';
+    const act = l.match(/^DO NOW\s*:\s*(.*)$/i);
+    if (act) {
+      call.action = act[1];
+      const left = namedTimeLeftMs(act[1], age);
+      if ((left == null || left > 0) && registerAction('coach', act[1], { ageSec: age, sessionId: j.sessionId, source: 'coach file', ttlMs: left == null ? undefined : Math.min(ACTION_META.coach.ttlMs, left) })) hadAction = true;
+    } else if (COACH_LABELS[key]) {
+      let value = m[2].charAt(0).toUpperCase() + m[2].slice(1);
+      if (key === 'REASON' || key === 'REASONING') call.reason = value;
+      if (key === 'TRIAGE') value = value.replace(/WIN PATH\s*=/i, 'Win by: ').replace(/LEVER\s*=/i, 'Biggest swing: ').replace(/FLIP CHECK\s*=/i, 'Changes if: ').replace(/\s*\|\s*/g, '. ');
+      html += `<div class="crow ${key.startsWith('REASON') ? 'reason' : key.toLowerCase()}"><span class="ctag">${COACH_LABELS[key]}</span><span class="ctext">${highlight(value)}</span></div>`;
     } else {
-      html += `<div class="chead">${highlight(l)}</div>`;
+      html += `<div class="chead">${highlight(calmCase(l))}</div>`;
     }
   }
-  if (threatCount) {
-    html += `<details class="coachmore"><summary><i class="ph-fill ph-warning-octagon"></i>threats &amp; evidence (${threatCount})</summary><div class="cgrid">${threatHtml}</div></details>`;
-  }
-  el.innerHTML = html || '<div class="coach-wait">' + (hadAction ? 'Primary action shown above.' : 'Coach tick had no readable sections.') + '</div>';
+  coachCall = call;
+  el.classList.toggle('old', age != null && age > 90);
+  el.innerHTML = html || '<div class="coach-wait">' + (hadAction ? 'The advice is shown above.' : 'The last answer could not be read.') + '</div>';
+  renderActionReason();
+}
+
+// The AI writes its headline in capitals. Show it as a sentence, with names intact.
+function calmCase(text){
+  if (/[a-z]/.test(text) || !/[A-Z]/.test(text)) return text;
+  let out = text.toLowerCase().replace(/^\W*[a-z]/, c => c.toUpperCase());
+  const names = [...(state.myTeam || []), ...(state.enemyTeam || [])].filter(isObj).map(p => String(p.champ || '')).concat(['Baron', 'Smite', 'Flash', 'Elder', 'Herald']);
+  for (const n of names) if (n) out = out.replace(new RegExp('\\b' + n.replace(/[^\w' ]/g, '.').toLowerCase() + '\\b', 'g'), n);
+  return out.replace(/\b([qwer])\b(?= |$)/g, c => c.toUpperCase());
 }
 
 const DEATH_INSUFFICIENT_RE = /^insufficient evidence\b/i;
@@ -3287,18 +3190,18 @@ function structuredDeathHtml(st, ageSec, sessionId){
     html += `<div class="dinsuf"><i class="ph-fill ph-question"></i>Insufficient evidence for a cause \u2014 the report could not establish why.</div>`;
   } else {
     if (factsReal.length) {
-      html += '<div class="dsec obs"><div class="dsec-tag"><i class="ph-fill ph-binoculars"></i>OBSERVED</div><ul class="dlist">';
+      html += '<div class="dsec obs"><div class="dsec-tag">What happened</div><ul class="dlist">';
       for (const t of factsReal) html += `<li>${highlight(t)}</li>`;
       html += '</ul></div>';
     }
     if (hypsReal.length) {
-      html += '<div class="dsec hyp"><details><summary><i class="ph-fill ph-question"></i>HYPOTHESIS (' + hypsReal.length + ')</summary><ul class="dlist">';
+      html += '<div class="dsec hyp"><details><summary>Possible causes (' + hypsReal.length + ')</summary><ul class="dlist">';
       for (const t of hypsReal) html += `<li>${highlight(t)}</li>`;
       html += '</ul></details></div>';
     }
   }
-  if (now) html += `<div class="crow now"><span class="ctag"><i class="ph-fill ph-hourglass"></i>NOW</span><span class="ctext">${highlight(now)}</span></div>`;
-  if (next) html += `<div class="crow next"><span class="ctag"><i class="ph-fill ph-arrow-right"></i>NEXT</span><span class="ctext">${highlight(next)}</span></div>`;
+  if (now) html += `<div class="crow now"><span class="ctag">Now</span><span class="ctext">${highlight(now)}</span></div>`;
+  if (next) html += `<div class="crow next"><span class="ctag">Next</span><span class="ctext">${highlight(next)}</span></div>`;
   return html;
 }
 
@@ -3373,7 +3276,7 @@ function renderDeath(j){
     } else {
       const tag = DEATH_TAGS.find(t => (m = l.match(new RegExp('^' + t[0] + '\\s*:\\s*(.*)$', 'i'))));
       if (tag && (tag[2] === 'now' || tag[2] === 'next')) acts.push([tag[2], m[1]]);
-      else if (tag) html += `<div class="crow ${tag[2]}"><span class="ctag"><i class="ph-fill ${tag[1]}"></i>${tag[0]}</span><span class="ctext">${highlight(m[1])}</span></div>`;
+      else if (tag) html += `<div class="crow ${tag[2]}"><span class="ctag">${tag[1]}</span><span class="ctext">${highlight(m[1])}</span></div>`;
       else html += `<div class="chead death">${highlight(l)}</div>`;
     }
   }
@@ -3381,7 +3284,7 @@ function renderDeath(j){
   const doNow = acts.find(a => a[0] === 'doNow') || acts.find(a => a[0] === 'now');
   if (doNow) registerAction('death', doNow[1], actOpts);
   const nextRow = acts.find(a => a[0] === 'next');
-  if (nextRow) html += `<div class="crow next"><span class="ctag"><i class="ph-fill ph-arrow-right"></i>NEXT</span><span class="ctext">${highlight(nextRow[1])}</span></div>`;
+  if (nextRow) html += `<div class="crow next"><span class="ctag">Next</span><span class="ctext">${highlight(nextRow[1])}</span></div>`;
   const dkey = 'text|' + text.slice(0, 300);
   if (dkey !== lastDeathAnnouncedKey && age <= 20) {
     lastDeathAnnouncedKey = dkey;
@@ -3495,7 +3398,6 @@ let lastTimeline = null;
 let currentExplainAdviceId = null;
 let reviewAvailable = null;
 let lastReview = null;
-let reviewDismissedGame = null;
 let tlEventSeen = null;
 
 function tlClock(v){
@@ -3512,13 +3414,12 @@ function renderTimeline(){
   const j = lastTimeline;
   if (!j || !j.ok) { strip.style.display = 'none'; return; }
   const inf = isObj(j.inference) ? j.inference : {};
-  const used = num(inf.used), limit = num(inf.limit), remaining = num(inf.remaining);
+  const used = num(inf.used), limit = num(inf.limit);
   let budgetTxt = '';
   if (used != null && limit != null) {
-    budgetTxt = 'inferences <b>' + used + '/' + limit + '</b>' +
-      (remaining != null ? ' <i>(' + remaining + ' left)</i>' : '');
+    budgetTxt = '<b>' + used + '</b> of ' + limit + ' AI requests used';
   } else if (!j.game) {
-    budgetTxt = 'no game yet';
+    budgetTxt = 'No game yet';
   }
   budget.innerHTML = budgetTxt;
   const rows = [];
@@ -3532,7 +3433,7 @@ function renderTimeline(){
   const tail = rows.slice(-14);
   list.innerHTML = tail.length
     ? tail.map(r => `<span class="tlentry ${esc(r.cls)}" title="${esc(r.text)}"><b>${tlClock(r.t)}</b>${esc(r.text.slice(0, 160))}</span>`).join('')
-    : '<span class="tlentry">no timeline entries yet</span>';
+    : '<span class="tlentry">Nothing recorded yet</span>';
   strip.style.display = 'flex';
   strip.classList.toggle('open', tlOpen);
   const tgl = document.getElementById('tlToggle');
@@ -3689,9 +3590,7 @@ function reviewGameLabel(j){
   const champ = typeof g.champ === 'string' && g.champ ? g.champ : 'unknown champion';
   const mode = typeof g.mode === 'string' && g.mode ? g.mode : '';
   const dur = num(g.durationSec);
-  const id = num(g.id);
-  return champ + (mode ? ' · ' + mode : '') + (dur != null ? ' · ' + fmt(dur) : '')
-    + (id != null ? ' · game #' + Math.round(id) : '');
+  return champ + (mode && mode !== 'CLASSIC' ? ', ' + mode : '') + (dur != null ? ', ' + fmt(dur) : '');
 }
 
 function renderReview(){
@@ -3699,8 +3598,7 @@ function renderReview(){
   if (!panel) return;
   const j = lastReview;
   const active = !!(state.inGame && num(state.time) != null);
-  const dismissed = j && isObj(j.game) && reviewDismissedGame === j.game.id;
-  if (!j || !j.ok || active || dismissed || !isObj(j.game)) { panel.style.display = 'none'; return; }
+  if (!j || !j.ok || active || !isObj(j.game)) { panel.style.display = 'none'; return; }
   document.getElementById('reviewGame').textContent = reviewGameLabel(j);
   const obs = (Array.isArray(j.observations) ? j.observations : [])
     .filter(isObj)
@@ -3709,12 +3607,12 @@ function renderReview(){
   const obsEl = document.getElementById('reviewObs');
   obsEl.innerHTML = obs.length
     ? obs.map(t => `<li>${highlight(t.slice(0, 400))}</li>`).join('')
-    : '<li>no observations recorded</li>';
+    : '<li>Nothing was recorded.</li>';
   const na = (Array.isArray(j.unavailable) ? j.unavailable : [])
     .filter(t => typeof t === 'string' && t)
     .slice(0, 8);
   const naEl = document.getElementById('reviewNa');
-  naEl.textContent = na.length ? 'not observed: ' + na.join(' ') : '';
+  naEl.textContent = na.length ? 'Not recorded: ' + na.join(' ') : '';
   const prios = (Array.isArray(j.priorities) ? j.priorities : []).filter(isObj).slice(0, 3);
   const priosEl = document.getElementById('reviewPrios');
   priosEl.innerHTML = prios.map((p, i) => {
@@ -3725,9 +3623,9 @@ function renderReview(){
     return `<div class="review-prio"><span class="rnum">${i + 1}</span><div>` +
       `<div class="rtitle">${esc(title)}</div>` +
       (focus ? `<div class="rfocus">${highlight(focus)}</div>` : '') +
-      (evidence.length ? `<div class="revid">evidence: ${esc(evidence.join(' · '))}</div>` : '') +
+      (evidence.length ? `<div class="revid">${esc(evidence.join('. '))}</div>` : '') +
       '</div></div>';
-  }).join('') || '<div class="review-na">no priorities generated</div>';
+  }).join('') || '<div class="review-na">Nothing stood out.</div>';
   panel.style.display = 'flex';
 }
 
@@ -3765,14 +3663,14 @@ function renderTrendsBody(j){
   const parts = [];
   const games = isObj(j.games) ? j.games : {};
   const champs = (Array.isArray(j.champs) ? j.champs : []).filter(isObj);
-  let html = '<div class="trsec"><div class="trhead">Champions (n=' + trCount(games.played) + ' ended games)</div>';
+  let html = '<div class="trsec"><div class="trhead">Champions, ' + trCount(games.played) + ' finished games</div>';
   if (!champs.length) html += '<div class="trempty">no completed games recorded</div>';
   for (const c of champs.slice(0, 8)) {
     const gamesN = num(c.games) || 0;
     const avg = num(c.avgDeaths);
     html += '<div class="trrow"><span>' + esc(typeof c.champ === 'string' ? c.champ : '(unknown)') +
-      ' <span class="trnote">n=' + trCount(gamesN) + '</span></span><span>' + trCount(c.deaths) + ' d' +
-      (avg != null ? ' \u00b7 ' + avg.toFixed(2) + '/game' : '') + '</span></div>';
+      ' <span class="trnote">' + trCount(gamesN) + (gamesN === 1 ? ' game' : ' games') + '</span></span><span>' +
+      (avg != null ? avg.toFixed(1) + ' deaths a game' : trCount(c.deaths) + ' deaths') + '</span></div>';
   }
   html += '</div>';
   parts.push(html);
@@ -3780,8 +3678,8 @@ function renderTrendsBody(j){
   const db = isObj(j.deathBuckets) ? j.deathBuckets : {};
   const buckets = (Array.isArray(db.buckets) ? db.buckets : []).filter(isObj);
   const maxBucket = buckets.reduce((m, b) => Math.max(m, num(b.count) || 0), 0);
-  html = '<div class="trsec"><div class="trhead">Death minute (n=' + trCount(db.total) +
-    ((num(db.unknown) || 0) > 0 ? ' \u00b7 clock unknown ' + trCount(db.unknown) : '') + ')</div>';
+  html = '<div class="trsec"><div class="trhead">When you die, ' + trCount(db.total) + ' deaths' +
+    ((num(db.unknown) || 0) > 0 ? ', ' + trCount(db.unknown) + ' without a time' : '') + '</div>';
   if (!(num(db.total) > 0)) html += '<div class="trempty">no deaths recorded</div>';
   for (const b of buckets) {
     const count = num(b.count) || 0;
@@ -3794,7 +3692,7 @@ function renderTrendsBody(j){
   const obj = isObj(j.objectives) ? j.objectives : {};
   const counts = (Array.isArray(obj.counts) ? obj.counts : [])
     .filter(c => isObj(c) && (num(c.count) || 0) > 0);
-  html = '<div class="trsec"><div class="trhead">Objective events (n=' + trCount(obj.total) + ')</div>';
+  html = '<div class="trsec"><div class="trhead">Objective events, ' + trCount(obj.total) + '</div>';
   if (!counts.length) html += '<div class="trempty">no objective events recorded</div>';
   for (const c of counts) {
     html += '<div class="trrow"><span>' + esc(String(c.label || '')) + '</span><span>' +
@@ -3805,10 +3703,10 @@ function renderTrendsBody(j){
 
   const inf = isObj(j.inference) ? j.inference : {};
   const cost = num(inf.cost);
-  html = '<div class="trsec"><div class="trhead">Inference (n=' + trCount(inf.requests) + ')</div>';
-  html += '<div class="trrow"><span>ok / failed</span><span>' + trCount(inf.ok) + ' / ' + trCount(inf.failed) + '</span></div>';
-  html += '<div class="trrow"><span>tokens in / out</span><span>' + trCount(inf.tokensIn) + ' / ' + trCount(inf.tokensOut) + '</span></div>';
-  html += '<div class="trrow"><span>cost</span><span>' + (cost != null ? '$' + cost.toFixed(4) : '$—') + '</span></div>';
+  html = '<div class="trsec"><div class="trhead">AI requests, ' + trCount(inf.requests) + '</div>';
+  html += '<div class="trrow"><span>Answered / failed</span><span>' + trCount(inf.ok) + ' / ' + trCount(inf.failed) + '</span></div>';
+  html += '<div class="trrow"><span>Tokens in / out</span><span>' + trCount(inf.tokensIn) + ' / ' + trCount(inf.tokensOut) + '</span></div>';
+  html += '<div class="trrow"><span>Cost</span><span>' + (cost != null ? '$' + cost.toFixed(4) : '$—') + '</span></div>';
   html += '</div>';
   parts.push(html);
 
@@ -3828,8 +3726,8 @@ function renderTrends(){
   const db = isObj(j.deathBuckets) ? j.deathBuckets : {};
   const inf = isObj(j.inference) ? j.inference : {};
   const cost = num(inf.cost);
-  summary.innerHTML = '<b>' + trCount(games.played) + '</b> games (n) \u00b7 <b>' +
-    trCount(db.total) + '</b> deaths (n) \u00b7 $' + (cost != null ? cost.toFixed(4) : '—') + ' inference';
+  summary.innerHTML = '<b>' + trCount(games.played) + '</b> games, <b>' + trCount(db.total) + '</b> deaths' +
+    (cost ? ', $' + cost.toFixed(2) + ' for AI' : '');
   body.innerHTML = renderTrendsBody(j);
   strip.style.display = 'flex';
   strip.classList.toggle('open', trendsOpen);
@@ -3854,7 +3752,49 @@ async function pollTrends(){
   } catch (e) { /* keep the last trends view */ }
 }
 
+// One pattern across games, drawn as one line per game with a dot for each moment.
+function renderPattern(j){
+  const panel = document.getElementById('patternPanel');
+  if (!isObj(j) || !j.ok) { panel.hidden = true; return; }
+  panel.hidden = false;
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const p = isObj(j.pattern) ? j.pattern : null;
+  const map = document.getElementById('patternMap');
+  panel.classList.toggle('empty', !p);
+  if (!p) {
+    const games = num(j.games) || 0, min = num(j.minGames) || 3;
+    map.innerHTML = '';
+    set('patternNext', '');
+    if (games < min) {
+      set('patternTitle', `${min - games} more ${min - games === 1 ? 'game' : 'games'} until your first pattern`);
+      set('patternFact', 'LeagueHelper looks for something you keep doing across games. It needs games recorded from start to end.');
+    } else {
+      set('patternTitle', 'No pattern stands out');
+      set('patternFact', `Nothing repeated often enough in your last ${games} recorded games.`);
+    }
+    return;
+  }
+  const last = num(p.lastGame);
+  set('patternTitle', String(p.title));
+  set('patternFact', String(p.evidence) + (last == null ? '' : last ? ` Last game: ${last === 1 ? 'once' : last === 2 ? 'twice' : last + ' times'}.` : ' Not in your last game.'));
+  set('patternNext', String(p.next));
+  const rows = (Array.isArray(p.games) ? p.games : []).filter(isObj);
+  const span = Math.max(600, ...rows.map(g => num(g.seconds) || 0));
+  const at = t => (100 * Math.max(0, Math.min(span, t)) / span).toFixed(2) + '%';
+  const ticks = [];
+  for (let m = 0; m * 60 <= span; m += 10) ticks.push(`<i style="left:${at(m * 60)}">${m}</i>`);
+  map.innerHTML = rows.map((g, i) => {
+    const marks = (Array.isArray(g.marks) ? g.marks : []).filter(isObj);
+    const hits = marks.filter(m => m.hit).length;
+    return `<div class="pmrow" role="img" aria-label="${esc(String(g.champ || 'Game'))}: ${hits} of ${marks.length}"><span>${i ? esc(String(g.champ || '')) : 'Last game'}</span>` +
+      `<div class="pmline"><u style="width:${at(num(g.seconds) || 0)}"></u>` +
+      marks.map(m => `<i class="${m.hit ? 'hit' : ''}" style="left:${at(num(m.t) || 0)}" title="${esc(String(m.clock))}"></i>`).join('') + '</div></div>';
+  }).join('') + `<div class="pmrow pmaxis" aria-hidden="true"><span>Minute</span><div class="pmline">${ticks.join('')}</div></div>` +
+    `<p class="pmkey"><i class="hit"></i>${p.key === 'no_payoff' ? 'nothing taken' : 'this pattern'}<i></i>${p.key === 'no_payoff' ? 'fight paid off' : 'other deaths'}</p>`;
+}
+
 function renderHabits(j){
+  renderPattern(j);
   const panel = document.getElementById('habitPanel');
   if (!panel) return;
   if (!isObj(j) || !j.ok || !Array.isArray(j.habits)) { panel.hidden = true; return; }
@@ -3865,6 +3805,7 @@ function renderHabits(j){
     (games < min ? `At least ${min} are needed before anything counts as a habit. ` : '') +
     (skipped ? `${skipped} partly recorded games were left out. ` : '') +
     'These are counts of what happened, not causes.';
+  document.getElementById('habitCount').textContent = `${games} ${games === 1 ? 'game' : 'games'} checked`;
   document.getElementById('habitList').innerHTML = j.habits.filter(h => isObj(h) && h.games > 0).map(h => {
     const focus = h.key === j.focus && j.learning !== 'off';
     const marks = (Array.isArray(h.recent) ? h.recent : []).slice().reverse()
@@ -3936,19 +3877,30 @@ async function renderPrep(report){
   if (select.value !== wanted) return;
   const pack = isObj(r.json) ? r.json : {};
   art.src = cdnUrl('/img/champion/' + champ.replace(/ &.*/, '').replace(/[^A-Za-z]/g, '') + '.png');
-  const rows = (items, first, second) => (Array.isArray(items) ? items.filter(isObj) : []).slice(0, 4).map(i => {
-    const text = esc(String(i[first] || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    const more = second && i[second] ? ` <span>${esc(String(i[second])).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</span>` : '';
-    return '<li>' + (second ? `<b>${text}</b>` : text) + more + '</li>';
-  }).join('');
+  // Packs write "**AVOID** mark duels \u2014 bring a lane first." Show it as two sentences.
+  const sentence = t => String(t || '').replace(/\*\*(.+?)\*\*/g, (_, w) => /[a-z]/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())
+    .replace(/\s+\u2014\s+(\S)/g, (_, c) => '. ' + c.toUpperCase());
+  const list = items => Array.isArray(items) ? items.filter(isObj).slice(0, 4) : [];
+  const rows = (items, first, second) => list(items).map(i => '<li>' +
+    (second ? `<b>${esc(sentence(i[first]))}.</b> ${esc(sentence(i[second]))}` : esc(sentence(i[first]))) + '</li>').join('');
   const section = (title, html) => html ? `<div class="prepsec"><h3>${title}</h3><ul>${html}</ul></div>` : '';
+  // A jungle clear such as "Red>Krugs>Raptors, then ..." is drawn as a route.
+  const early = list(pack.heuristics), ROUTE = /^((?:[A-Z][a-z]+>){2,}[A-Z][a-z]+)[,.]?\s*(.*)$/;
+  const clear = early.find(i => ROUTE.test(String(i.note)));
+  let route = '';
+  if (clear) {
+    const [, path, rest] = String(clear.note).match(ROUTE);
+    route = '<div class="prepsec wide"><h3>First clear</h3><ol class="route">' +
+      path.split('>').map(c => `<li class="${c.toLowerCase()}">${esc(c)}</li>`).join('') + '</ol><ul>' +
+      (rest ? `<li>${esc(rest.charAt(0).toUpperCase() + rest.slice(1))}</li>` : '') + '</ul></div>';
+  }
   const planText = document.getElementById('planText');
   const line = (planText ? planText.value : '').split('\n').find(l => l.startsWith(`PLAN[${champ}]:`));
-  body.innerHTML = section('Play it like this', rows(pack.decisionRules, 'rule')) +
-    section('Early game', rows(pack.heuristics, 'name', 'note')) +
+  body.innerHTML = route + section('Play it like this', rows(pack.decisionRules, 'rule')) +
+    section('Early game', rows(early.filter(i => i !== clear), 'name', 'note')) +
     section('Watch out for', rows(pack.counters, 'name', 'note')) +
     section('Your build path', line ? `<li>${esc(line.slice(line.indexOf(':') + 1).trim())}</li>` : '') +
-    (/^\d/.test(String(pack.patch)) ? '' : '<p class="homenote">Researched, not checked against the current patch.</p>');
+    (/^\d/.test(String(pack.patch)) ? '' : '<p class="homenote">From research. Not checked against the current patch.</p>');
   prepLoaded = wanted;
 }
 document.getElementById('prepChampion').addEventListener('change', ev => {
@@ -3988,7 +3940,7 @@ function renderGamePlan(game){
   });
   panel.hidden = !html;
   document.getElementById('gamePlanNote').textContent = plan
-    ? 'Made by the AI at the start from champions and roles. It is a prediction.' : '';
+    ? 'The AI\'s prediction from the start of the game' : '';
   document.getElementById('gamePlanList').innerHTML = html;
 }
 
@@ -4000,6 +3952,7 @@ async function pollGamePlan(){
 }
 
 let swingGameId = null;
+const upFirst = t => t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.');
 function renderSwing(j){
   const panel = document.getElementById('swingPanel');
   if (!panel) return;
@@ -4009,16 +3962,18 @@ function renderSwing(j){
   const result = j.result === 'win' ? ', win' : (j.result === 'lose' ? ', loss' : '');
   const notes = {
     working: 'The AI is reviewing this game.',
-    ready: 'Moments and times come from the recording. The explanation is the AI\'s reading of them.',
-    basic: 'This is the largest recorded swing. ' + (j.canAsk ? '' : 'Connect Gemini in Setup for an explanation.'),
+    ready: 'Times are recorded, the explanation is the AI\'s',
+    basic: 'The largest recorded swing. ' + (j.canAsk ? '' : 'Connect Gemini in Setup for an explanation.'),
     not_enough_data: 'Too little of this game was recorded to find a deciding play.'
   };
-  document.getElementById('swingNote').textContent = `${j.champ || 'Last game'}${result}. ${notes[j.status] || ''}`;
+  document.getElementById('swingTitle').textContent = `Last game: ${j.champ || 'unknown champion'}${result}`;
+  document.getElementById('swingNote').textContent = notes[j.status] || '';
   const v = isObj(j.review) ? j.review : {};
-  const row = (label, m) => isObj(m) ? `<div class="habit"><b>${esc(label)} (${esc(String(m.clock))})</b><span>` +
-    `${m.why ? esc(String(m.why)) + '<br>' : ''}<small>${esc(String(m.what))}${m.note ? '. ' + esc(String(m.note)) : ''}</small></span></div>` : '';
-  document.getElementById('swingList').innerHTML = row('Deciding play', v.swing) + row('Best chance missed', v.missed) +
-    (v.next ? `<div class="habit focus"><b>Next game</b><span class="goal">${esc(String(v.next))}</span></div>` : '');
+  const row = (label, m) => isObj(m) ? `<div><h3>${esc(label)} <b>${esc(String(m.clock))}</b></h3>` +
+    `<p>${esc(m.why ? String(m.why) : upFirst(String(m.what)))}</p>` +
+    `<small>${m.why ? esc(upFirst(String(m.what))) : ''}${m.note ? ' ' + esc(String(m.note)) : ''}</small></div>` : '';
+  document.getElementById('swingList').innerHTML = row('The play that swung it', v.swing) + row('Best chance missed', v.missed) +
+    (v.next ? `<div><h3>Next game</h3><p>${esc(String(v.next))}</p></div>` : '');
   document.getElementById('swingAsk').hidden = !(j.status === 'basic' && j.canAsk);
 }
 
@@ -4594,8 +4549,6 @@ function setMode(mode){
     if (view) view.hidden = k !== currentMode;
   }
   if (currentMode === 'review') {
-    tlOpen = true;
-    trendsOpen = true;
     renderTimeline();
     renderTrends();
     renderReview();
@@ -4634,11 +4587,6 @@ if (detailsBtn) detailsBtn.addEventListener('click', () => {
   detailsBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
   if (panel) panel.hidden = open;
 });
-
-// Test builds run in debug mode, so connection details start open.
-fetchJson('/api/debug', 6000).then(r => {
-  if (r.ok && r.json && r.json.debug === true && detailsBtn && detailsBtn.getAttribute('aria-expanded') !== 'true') detailsBtn.click();
-}).catch(() => {});
 
 const drawerBtn = document.getElementById('actionDrawerToggle');
 if (drawerBtn) drawerBtn.addEventListener('click', () => {
@@ -4804,11 +4752,6 @@ if (tlToggleEl) tlToggleEl.addEventListener('click', () => {
   tlOpen = !tlOpen;
   tlToggleEl.setAttribute('aria-expanded', tlOpen ? 'true' : 'false');
   renderTimeline();
-});
-const reviewCloseEl = document.getElementById('reviewClose');
-if (reviewCloseEl) reviewCloseEl.addEventListener('click', () => {
-  if (lastReview && isObj(lastReview.game)) reviewDismissedGame = lastReview.game.id;
-  renderReview();
 });
 scheduleLoop(pollTrends, 15000);
 scheduleLoop(pollHabits, 30000);
