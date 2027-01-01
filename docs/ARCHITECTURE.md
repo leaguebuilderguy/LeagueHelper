@@ -321,6 +321,7 @@ Examples include:
 - Unspent gold opportunities.
 - Teamfight kill bursts.
 - Enemy item completions.
+- Spike windows: you or your direct opponent finish a full item first, or the opponent reaches level 6, 11 or 16 first. Full items come from the cached item catalogue (items.json), not from the scoreboard price.
 - Direct opponent deaths.
 - Observable CS differences.
 
@@ -419,7 +420,7 @@ AutoCoach assembles the coaching prompt from the following, in this order:
 - Shared macro knowledge.
 - Champion pack.
 - Role-specific knowledge.
-- Observed jungle tracking.
+- Observed jungle tracking, including the last kill, tower or objective the enemy jungler took part in.
 - Evidence-bounded enemy-jungle invade rules (including confirmed death windows, with camp state and live positions explicitly unknown).
 - The game plan and the key players (see 4.7).
 - Player-ultimate readiness guardrail: learned ability rank is not cooldown readiness; the current collector supplies no cooldown/cast state.
@@ -637,7 +638,7 @@ All three pages use one neutral palette: charcoal surfaces, soft white text and 
 
 By default the clock, Dragon and Baron touch and are drawn as one strip (joinStrip). They remain separate elements, so moving one detaches it. The status element is hidden while the connection is healthy in a game and appears when something is wrong.
 
-The game summary is one slim line (kills, item gold, players alive, CS and level against the direct opponent, current goal). It unfolds while the player is dead and during the first 90 seconds. At the start it shows the game plan; while dead it adds the key players and the swing play. The overlay cannot be scrolled in a game, so fitCard shrinks text that is too tall and then shortens the last reasons. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
+The game summary is one slim line (kills, item gold, players alive, the enemy jungler's last sighting, CS and level against the direct opponent, current goal). It unfolds while the player is dead and during the first 90 seconds. At the start it shows the game plan; while dead it adds the key players and the swing play. The overlay cannot be scrolled in a game, so fitCard shrinks text that is too tall and then shortens the last reasons. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
 
 Recovery shortcuts:
 - Ctrl+Shift+F9: fold/unfold the game summary.

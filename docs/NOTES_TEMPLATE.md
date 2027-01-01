@@ -321,6 +321,14 @@ Refinement of existing champion logic (new champion-specific reasoning remains P
 [BACKLOG]
 Improve knowledge freshness and patch maintenance.
 
+[FEATURE]
+Spike windows and enemy jungler last seen (requested by the user, 2027-01-01).
+
+- item_spike says when the player or the direct opponent finishes a full item first. level_spike also warns when the opponent reaches level 6, 11 or 16 first. Shown for 20 seconds, then dropped.
+- The overlay summary and the AI prompt name the last kill, tower or objective the enemy jungler took part in, and how long ago. Built from game events only. The minimap is not read (ADR-007).
+- Checked with tests and one simulated game. The full-item rule (2,200 gold or more, nothing built from it, no boots) has not been checked against the live item catalogue or a real game.
+- Dropped by the user: a personal record per champion and matchup. Do not propose personal statistics. Champion knowledge comes from one-tricks and other strong players, not from the user's own games.
+
 ---
 
 [BUG]

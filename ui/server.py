@@ -1004,6 +1004,61 @@ def key_players(my_team, enemy_team):
             'punish': min(weak, key=strength) if weak else None}
 
 
+SEEN_OBJECTIVES = {'DragonKill': 'Dragon', 'BaronKill': 'Baron', 'HeraldKill': 'Herald', 'HordeKill': 'Grubs'}
+
+
+def jungler_last_seen(players, events, enemy_team, now):
+    """Last kill, tower or objective that the enemy jungler took part in.
+
+    The game reports who took part, not where they are now. A kill therefore
+    names the player who died instead of guessing a place. None when unknown.
+    Mirrors Get-JunglerLastSeen in AutoCoach.ps1.
+    """
+    junglers = [p for p in enemy_team if str(p.get('pos') or '').upper() == 'JUNGLE']
+    if len(junglers) != 1:
+        return None
+    jungler = junglers[0]
+    full = str(jungler.get('name') or '').lower()
+    names = {full, full.split('#')[0]} - {''}
+    champs = {}
+    for player in players:
+        for key in ('riotId', 'riotIdGameName', 'summonerName'):
+            if player.get(key):
+                champs.setdefault(str(player[key]).lower(), player.get('championName'))
+    seen = None
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        t = _num(event.get('EventTime'))
+        if t is None or (now is not None and t > now) or (seen and t < seen['t']):
+            continue
+        kind = event.get('EventName')
+        helpers = event.get('Assisters') if isinstance(event.get('Assisters'), list) else []
+        took_part = any(str(n or '').lower() in names for n in [event.get('KillerName')] + helpers)
+        what = None
+        if kind == 'ChampionKill':
+            victim = str(event.get('VictimName') or '').lower()
+            if victim in names:
+                what = 'died'
+            elif took_part:
+                what = 'kill on ' + str(champs.get(victim) or 'an ally')
+        elif took_part and kind in SEEN_OBJECTIVES:
+            what = SEEN_OBJECTIVES[kind]
+        elif took_part and kind in ('TurretKilled', 'InhibKilled'):
+            # Middle is the only lane that both known tower name formats agree on.
+            name = str(event.get('TurretKilled') or event.get('InhibKilled') or '')
+            what = ('mid ' if '_C_' in name or '_L1_' in name else 'side lane ') + (
+                'tower' if kind == 'TurretKilled' else 'inhibitor')
+        if what:
+            seen = {'t': t, 'what': what}
+    respawn = jungler.get('respawn') if jungler.get('dead') else None
+    back = round(now + respawn) if respawn and now is not None else None
+    if not seen and not jungler.get('dead'):
+        return None
+    return {'champ': jungler.get('champ'), 'dead': jungler.get('dead'), 'backAt': back,
+            't': seen['t'] if seen else None, 'what': seen['what'] if seen else None}
+
+
 def game_summary(me, my_team, enemy_team, now):
     """One-glance comparison built only from scoreboard values."""
     def total(team, key):
@@ -1126,6 +1181,10 @@ def build_state():
     events.sort(key=lambda x: x['t'])
 
     ctx = game_context((data, None))
+    now = _num(g.get('gameTime'))
+    summary = game_summary(next((p for p in my_team if p['me']), None), my_team, enemy_team, now)
+    summary['jungler'] = jungler_last_seen(
+        [p for p in players if isinstance(p, dict)], raw_events if isinstance(raw_events, list) else [], enemy_team, now)
     return {
         'status': 'live',
         'inGame': True,
@@ -1144,8 +1203,7 @@ def build_state():
         'dragonKills': dragon_kills,
         'baronKills': baron_kills,
         'objectives': objective_timers(dragon_kills, baron_kills),
-        'summary': game_summary(next((p for p in my_team if p['me']), None), my_team, enemy_team,
-                                _num(g.get('gameTime'))),
+        'summary': summary,
     }
 
 

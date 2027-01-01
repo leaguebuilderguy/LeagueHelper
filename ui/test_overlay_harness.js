@@ -518,6 +518,14 @@ assert(info.els.infoCard.style.display === 'flex' && isOpen(), 'summary opens at
 info.T.applyGame(infoGame());
 assert(!isOpen() && /5\u20137/.test(info.els.infoSlim.innerHTML) && /\u22122\.1k/.test(info.els.infoSlim.innerHTML), 'summary folds to one line while playing');
 assert(info.els.infoBody.innerHTML.indexOf('<b>Zed') < 0 && info.els.infoBody.innerHTML.indexOf('Item gold vs') < 0, 'summary escapes names and leaves unknown values out');
+const withJungler = j => { const g = infoGame(); g.summary = Object.assign({ jungler: j }, g.summary); return g; };
+info.T.applyGame(withJungler({ champ: 'Lee Sin', dead: false, t: 665, what: 'kill on Ahri' }));
+assert(/Jungler <b class="">kill on Ahri, 0:3[56] ago/.test(info.els.infoSlim.innerHTML), 'the enemy jungler sighting is on the slim line');
+info.T.applyGame(withJungler({ champ: 'Lee Sin', dead: false, t: 500, what: 'Dragon' }));
+assert(/<b class="old">Dragon, 3:2/.test(info.els.infoSlim.innerHTML), 'an old sighting is dimmed');
+info.T.applyGame(withJungler({ champ: 'Lee Sin', dead: true, backAt: 725, t: 695, what: 'died' }));
+assert(/dead until 12:05/.test(info.els.infoSlim.innerHTML), 'a dead jungler shows when they are back');
+info.T.applyGame(infoGame());
 info.window.__leagueHelperToggleInfo();
 assert(isOpen(), 'the shortcut unfolds the summary');
 const dead = infoGame(); dead.summary = Object.assign({}, dead.summary, { meDead: true });
