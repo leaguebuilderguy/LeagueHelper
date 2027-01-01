@@ -322,6 +322,16 @@ Refinement of existing champion logic (new champion-specific reasoning remains P
 Improve knowledge freshness and patch maintenance.
 
 [FEATURE]
+Shorter AI prompt (requested by the user, 2027-01-01). HEAVY: it changes every AI answer.
+
+- Problem: in a simulated jungle call the AI read about 36,000 characters, 85% of it general text. Only about 1,500 were about the champion.
+- Now about 11,000 characters, about 44% general. Rules that repeated each other are merged, and only the current phase and the enemy champions in the game are sent.
+- Every unverified pack line carried a 36-character tag. It is now [U], which frees about a third of a full pack.
+- Player names are replaced by champions in AI prompts.
+- Sources for the jungle and mid rules: a Season 16 guide by a self-stated multi-season Challenger jungler (mobafire 652416, updated 2026-11-23); an uncredited Season 16 jungle summary (vortexgaming.io 732923) and a mid guide without a named author (dodge.gg), both used only for plain, checkable habits. All of it is heuristic.
+- Not done: comparing old and new answers from the real AI. That needs a Gemini key and real game states.
+
+[FEATURE]
 Spike windows and enemy jungler last seen (requested by the user, 2027-01-01).
 
 - item_spike says when the player or the direct opponent finishes a full item first. level_spike also warns when the opponent reaches level 6, 11 or 16 first. Shown for 20 seconds, then dropped.

@@ -56,7 +56,7 @@ AutoCoach.ps1
     |       +--> ui/packs.py
     |       |       |
     |       |       v
-    |       |   Champion pack prompt (1800 chars default)
+    |       |   Champion pack prompt (3000 chars default)
     |       |
     |       +--> knowledge/
     |
@@ -366,7 +366,7 @@ New role-specific matchup packs use:
 - schema: leaguehelper.pack.v2
 - authoringSchema: leaguehelper.champion-role.v1
 
-The default live prompt budget is 1800 characters.
+The default live prompt budget is 3000 characters.
 
 The renderer produces a content manifest describing what information actually reached the model. AutoCoach currently uses only the rendered text; it does not save the manifest.
 
@@ -396,22 +396,22 @@ Do not assume every Markdown document under knowledge/ is automatically loaded.
 
 Verify whether the live code actually reads it.
 
+Get-KnowledgeText sends only part of these files. Sections named EARLY, MID or LATE are sent only in that phase (before 14:00, until 25:00, after). Lines that start with [champion names] are sent only when one of them is on the enemy team. The game plan request gets every phase. Keep these files short: general text above about half of the prompt pushes out champion knowledge and the live game. tests/test_round2_prompt_contracts.py guards the size.
+
 ### 4.5 Coaching prompt construction
 
 AutoCoach assembles the coaching prompt from the following, in this order:
 
 - A short request instruction (live tick or death report; death reports include the pre-death window).
-- Decision engine.
-- Tactical playbook.
-- Optional coaching modes (and any user-supplied scout notes).
+- Decision rules, including what is unknown, the invade rule and the rule that a learned ultimate is not a ready one.
+- Notes on enemy champions in this game (tactical playbook).
+- Coaching modes that are switched on (and any user-supplied scout notes).
 - Shared macro knowledge.
 - Champion pack.
 - Role-specific knowledge.
 - Observed jungle tracking, including the last kill, tower or objective the enemy jungler took part in.
-- Evidence-bounded enemy-jungle invade rules (including confirmed death windows, with camp state and live positions explicitly unknown).
 - The game plan and the key players (see 4.7).
-- Player-ultimate readiness guardrail: learned ability rank is not cooldown readiness; the current collector supplies no cooldown/cast state.
-- Current game snapshot.
+- Current game snapshot. It names champions, never player names.
 - Privacy-minimized decision-time snapshot and compact decision summary stored with each successful coach advice record.
 - Current build intent (the matching PLAN line plus the non-PLAN notes).
 - Previous coaching readout.
@@ -458,7 +458,7 @@ The fallback is chosen by configuration, not by failure. OpenCode is used only w
 
 On the OpenCode path, AutoCoach uses the model from LEAGUEHELPER_MODEL, then coach_model.txt, then a built-in default, and runs the lol-coach agent. The agent file must be available to OpenCode (install.ps1 asks the user to copy it into the OpenCode agent folder).
 
-Known limitation (from reading the code and measuring the files, not from a live run): the OpenCode path passes the whole prompt on the command line, capped at 28,000 characters (MaxCommandLineChars). The always-included and role knowledge files alone are about 27,600 characters for jungle and 30,400 for mid, before live game data. With the current documents, OpenCode requests for those roles are expected to fail with "prompt too large", and other roles are likely to as well. The Gemini path uses a prompt file and is not affected.
+The OpenCode path passes the whole prompt on the command line, capped at 28,000 characters (MaxCommandLineChars). Until 2027-01-01 the fixed text alone was larger than that. A simulated prompt is now about 11,000 characters, so it should fit. This was measured, not tried with OpenCode.
 
 The provider boundary must remain independent of the coaching decision and output contracts.
 

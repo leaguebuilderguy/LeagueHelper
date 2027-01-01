@@ -198,30 +198,24 @@ if ($me) {
     }
 }
 
-$idParts = @()
-foreach ($p in $d.allPlayers) {
-    $full = Get-PlayerLabel $p
-    $alias = "$($p.riotIdGameName)"
-    if (-not $alias) { $alias = "$($p.summonerName)" }
-    if (-not $full) { $full = $alias; $alias = '' }
-    $namePart = $full
-    if ($alias -and ($alias -ine $full)) { $namePart = "$full($alias)" }
-    $teamCode = '?'
-    if ("$($p.team)" -eq 'ORDER') { $teamCode = 'O' }
-    elseif ("$($p.team)" -eq 'CHAOS') { $teamCode = 'C' }
-    $idParts += ("{0} {1} {2}={3}" -f $teamCode, (Pos-Short "$($p.position)"), $namePart, $p.championName)
-}
-if ($idParts) { Write-Output ("IDENT " + ($idParts -join ' | ')) }
-
 $teamByName = @{}
+$champByName = @{}
 foreach ($p in $d.allPlayers) {
     foreach ($n in @((Get-PlayerLabel $p), "$($p.riotIdGameName)", "$($p.summonerName)")) {
         $n = "$n"
         if ($n) {
             $key = $n.ToLowerInvariant()
-            if (-not $teamByName.ContainsKey($key)) { $teamByName[$key] = "$($p.team)" }
+            if (-not $teamByName.ContainsKey($key)) { $teamByName[$key] = "$($p.team)"; $champByName[$key] = "$($p.championName)" }
         }
     }
+}
+
+function Get-Who {
+    # Champion for a player name. The coach never needs the name itself.
+    param($Name)
+    $champ = $champByName["$Name".ToLowerInvariant()]
+    if ($champ) { return $champ }
+    return "$Name"
 }
 
 $teamTotals = @{}
@@ -275,30 +269,30 @@ foreach ($e in $d.events.Events) {
             else { $unknownElems++ }
         }
         if ($et -gt $lastDragon) { $lastDragon = $et; $lastDragonType = "$($e.DragonType)" }
-        $events += ("{0} Drg {1} {2}" -f (Fmt-Time $et), $e.DragonType, $e.KillerName)
+        $events += ("{0} Drg {1} {2}" -f (Fmt-Time $et), $e.DragonType, (Get-Who $e.KillerName))
     } elseif ($name -eq 'BaronKill') {
         if ($et -gt $lastBaron) { $lastBaron = $et }
-        $events += ("{0} Baron {1}" -f (Fmt-Time $et), $e.KillerName)
+        $events += ("{0} Baron {1}" -f (Fmt-Time $et), (Get-Who $e.KillerName))
     } elseif ($name -eq 'HeraldKill') {
-        $events += ("{0} Herald {1}" -f (Fmt-Time $et), $e.KillerName)
+        $events += ("{0} Herald {1}" -f (Fmt-Time $et), (Get-Who $e.KillerName))
     } elseif ($name -eq 'HordeKill') {
-        $events += ("{0} Grubs {1}" -f (Fmt-Time $et), $e.KillerName)
+        $events += ("{0} Grubs {1}" -f (Fmt-Time $et), (Get-Who $e.KillerName))
     } elseif ($name -eq 'ChampionKill') {
-        $events += ("{0} K {1}>{2}" -f (Fmt-Time $et), $e.KillerName, $e.VictimName)
+        $events += ("{0} K {1}>{2}" -f (Fmt-Time $et), (Get-Who $e.KillerName), (Get-Who $e.VictimName))
     } elseif ($name -eq 'TurretKilled') {
         $side = '?'
         $tk = "$($e.TurretKilled)"
         if ($tk -like '*TOrder*') { $side = 'O' }
         elseif ($tk -like '*TChaos*') { $side = 'C' }
-        $events += ("{0} Turret {1} {2}" -f (Fmt-Time $et), $side, $e.KillerName)
+        $events += ("{0} Turret {1} {2}" -f (Fmt-Time $et), $side, (Get-Who $e.KillerName))
     } elseif ($name -eq 'InhibKilled') {
         $side = '?'
         $ik = "$($e.InhibKilled)"
         if ($ik -like '*TOrder*') { $side = 'O' }
         elseif ($ik -like '*TChaos*') { $side = 'C' }
-        $events += ("{0} Inhib {1} {2}" -f (Fmt-Time $et), $side, $e.KillerName)
+        $events += ("{0} Inhib {1} {2}" -f (Fmt-Time $et), $side, (Get-Who $e.KillerName))
     } elseif ($name -eq 'FirstBlood') {
-        $events += ("{0} FirstBlood {1}" -f (Fmt-Time $et), $e.Recipient)
+        $events += ("{0} FirstBlood {1}" -f (Fmt-Time $et), (Get-Who $e.Recipient))
     }
 }
 

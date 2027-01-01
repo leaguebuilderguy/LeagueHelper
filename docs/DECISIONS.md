@@ -612,3 +612,15 @@ Decision:
 - The window must not cost the game anything: closed means its memory is freed, and during a match it is hidden and asleep.
 - The browser is only a fallback for when WebView2 cannot be used.
 - Window work follows ADR-022: native calls run on the GUI thread, and the JavaScript bridge has no public attributes.
+
+## ADR-030: The AI Reads the Game and the Champion, Not a Rulebook
+
+Status: Accepted (requested by the user, 2027-01-01)
+
+Decision:
+
+- General coaching text stays under half of a live prompt. It was about 85%: five overlapping documents repeated the same rules.
+- A rule is written once. Send only the current game phase and only the enemy champions in this game.
+- The safety rules stay complete in every prompt: unknowns, ABSTAIN, no cooldowns, no claimed camps, no "ult now" (ADR-007, ADR-024).
+- New general text must replace other general text. Freed room goes to champion packs and live facts.
+- Basis: Google advises short, direct prompts for Gemini 3, and research finds that irrelevant text lowers reasoning accuracy (arXiv 2505.18761, tested on other models and maths problems). That our advice improved is not proven until compared in real games.

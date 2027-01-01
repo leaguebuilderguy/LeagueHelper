@@ -191,6 +191,24 @@ Assert-True ($seen.What -eq 'mid tower') 'a mid tower is named'
 $script:junglerSeen = @{ Time = 600.0; What = 'kill on Ahri' }
 Assert-True ((Get-JungleTempoBlock) -match 'last seen at 10:00 \(30s before this data\): kill on Ahri\. Position since then is unknown') 'the AI gets the same sighting'
 
+# --- What the AI gets to read ---
+$script:dir = $root
+$rules = Get-KnowledgeText 'knowledge/macro/SHARED_GAME_SENSE.md' -GameTime 600
+Assert-True (($rules -match '## EARLY') -and ($rules -notmatch '## MID|## LATE')) 'only the current phase is sent'
+Assert-True ((Get-KnowledgeText 'knowledge/macro/SHARED_GAME_SENSE.md' -GameTime 1600) -match '## LATE') 'late game gets late game advice'
+Assert-True ((Get-KnowledgeText 'knowledge/macro/SHARED_GAME_SENSE.md') -match '(?s)## EARLY.*## MID.*## LATE') 'the game plan sees every phase'
+$jungle = Get-KnowledgeText 'knowledge/jungle/ADVANCED_JUNGLE.md' -GameTime 900
+Assert-True (($jungle -match '## ALWAYS') -and ($jungle -match '## MID') -and ($jungle -notmatch '## EARLY')) 'role rules for every phase stay in'
+$foes = Get-KnowledgeText 'knowledge/tactical/TACTICAL_PLAYBOOK.md' -GameTime 900 -Enemies @('Lee Sin', 'Zed', 'Garen')
+Assert-True (($foes -match '- Lee Sin: Strong early') -and ($foes -match '- Zed: Needs a target alone') -and ($foes -notmatch 'Kindred|Malphite')) 'only enemies in this game are described'
+Assert-True (-not (Get-KnowledgeText 'knowledge/tactical/TACTICAL_PLAYBOOK.md' -GameTime 900 -Enemies @('Garen'))) 'no matching enemy means no heading either'
+Assert-True ((Get-KnowledgeText 'knowledge/decision/DECISION_ENGINE.md' -GameTime 900) -match 'skilled ranked solo-queue carry') 'the decision rules are always complete'
+$notes = Get-CoachNotes -Champ 'Rengar' -Lines @('PLAN[Rengar]: A -> B', 'Notes for the coach:', '- Plan syntax: x', '- Nunu: x', '- Boots priority: x', '- my own note')
+Assert-True ($notes -eq "- Boots priority: x`r`n- my own note") 'file format notes and notes for Nunu are left out'
+Update-Roster -Data (New-Match -Time 600)
+Assert-True ((Get-ChampionOf 'E2') -eq 'Zed') 'the AI gets a champion instead of a player name'
+Assert-True ((Get-ChampionOf 'Turret_T1') -eq 'Turret_T1') 'an unknown name stays as it is'
+
 # Selection: hold, cooldown and quiet mode
 $script:fakeNow = 1000.0
 function Get-ElapsedSeconds { return $script:fakeNow }
