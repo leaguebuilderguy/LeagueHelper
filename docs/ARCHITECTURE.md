@@ -604,6 +604,10 @@ The desktop supervisor manages:
 
 Inside the page, #overlay-root fills the viewport. Nine elements (clock, status, dragon, baron, coaching, alternative, death report, troubleshooting, game summary) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. The coaching card splits a coach readout into its labelled lines and shows the DO NOW line first; alerts, objectives and death advice have their own label and colour. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v2; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
 
+All three pages use one neutral palette: charcoal surfaces, soft white text and grey details. Colour only marks meaning: green (--good) for a good opening or lead, amber (--warn) for alerts and timers about to run out, red (--bad) for death, danger and errors. Do not add decorative accent colours.
+
+By default the clock, Dragon and Baron touch and are drawn as one strip (joinStrip). They remain separate elements, so moving one detaches it. The status element is hidden while the connection is healthy in a game and appears when something is wrong.
+
 The game summary is one slim line (kills, item gold, players alive, CS and level against the direct opponent, current goal). It unfolds while the player is dead and during the first 90 seconds. At the start it shows the game plan; while dead it adds the key players and the swing play. The overlay cannot be scrolled in a game, so fitCard shrinks text that is too tall and then shortens the last reasons. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
 
 Recovery shortcuts:

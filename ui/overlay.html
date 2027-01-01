@@ -29,23 +29,24 @@
     --advice-scale: 1;
     --timer-scale: var(--scale);
     --chroma: #00B140;
-    /* Smoked obsidian glass, matching the dashboard design tokens. */
-    --obsidian: #080A0F;
-    --panel: rgba(8, 10, 15, 0.76);
-    --border: rgba(255, 255, 255, 0.08);
-    --teal: #14B8A6;
-    --indigo: #6366F1;
-    --emerald: #10B981;
-    --rose: #F43F5E;
-    --text: #E9EEF5;
-    --dim: #8A95A8;
+    /* Neutral palette shared with the dashboard. Colour only marks good, warn and bad. */
+    --charcoal: #141414;
+    --panel: rgba(20, 20, 20, 0.84);
+    --border: rgba(255, 255, 255, 0.09);
+    --strong: #EDEDED;
+    --soft: #9A9A9A;
+    --good: #6FBF8B;
+    --warn: #E39A4C;
+    --bad: #E0665C;
+    --text: #EDEDED;
+    --dim: #9A9A9A;
     --mono: "Cascadia Mono", Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }
   body { color: var(--text); font: 600 14px/1.3 "Segoe UI", "Inter", system-ui, sans-serif; }
   /* Solid backgrounds are only for browser and streaming use (?bg=dark|chroma). */
-  body.bg-dark { background: var(--obsidian); }
+  body.bg-dark { background: var(--charcoal); }
   body.bg-chroma { background: var(--chroma); }
   #overlay-root {
     position: fixed; inset: 0; width: 100vw; height: 100vh;
@@ -61,8 +62,7 @@
   .ovl {
     position: absolute; left: 0; top: 0; width: var(--w); height: var(--h);
     display: flex; align-items: center; min-width: 0; min-height: 0;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    text-shadow: 0 1px 4px rgba(0,0,0,.65);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
   }
   body.bg-chroma .ovl { background: rgba(255,255,255,.6); border-color: rgba(0,0,0,.3); color: #06210F; text-shadow: none; }
 
@@ -72,23 +72,30 @@
     font: 700 min(72cqh, 30cqw)/1 var(--mono); color: #FFFFFF;
     font-variant-numeric: tabular-nums;
   }
-  .clock.stale { color: var(--indigo); }
+  .clock.stale { color: var(--soft); }
   .obj { gap: 5%; }
   .obj > * { white-space: nowrap; }
   .obj .lab { font-size: min(34cqh, 8cqw); font-weight: 700; letter-spacing: .1em; color: var(--dim); }
   .obj .val { font: 700 min(62cqh, 14cqw)/1 var(--mono); color: #FFFFFF; font-variant-numeric: tabular-nums; }
   .obj .state { font-size: min(28cqh, 7cqw); font-weight: 700; letter-spacing: .08em; color: var(--dim); }
   .obj .state:empty { display: none; }
-  .obj.up .val, .obj.up .state { color: var(--emerald); }
-  .obj.soon .val, .obj.soon .state { color: var(--teal); }
+  .obj.up .val, .obj.up .state { color: var(--good); }
+  /* Clock, dragon and baron read as one strip while they sit side by side. */
+  .join-left { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-color: transparent; }
+  .join-right { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-color: transparent; }
+  .join-left::before { content: ""; position: absolute; left: 0; top: 25%; width: 1px; height: 50%; background: rgba(255,255,255,.16); }
+  .obj.soon .val, .obj.soon .state { color: var(--warn); }
   .obj.stale .val, .obj.stale .state { color: var(--dim); }
   .conn {
     font-size: min(44cqh, 10cqw); font-weight: 700; letter-spacing: .1em;
     text-transform: uppercase; white-space: nowrap;
   }
-  .conn.conn-live { color: var(--emerald); }
-  .conn.conn-wait { color: var(--indigo); }
-  .conn.conn-warn, .conn.conn-dead { color: var(--rose); }
+  /* A healthy connection needs no attention, so only trouble is shown in a game. */
+  body:not(.layout-edit) #connCard.ok { display: none; }
+  .conn.conn-live { color: var(--dim); }
+  .conn.conn-wait { color: var(--soft); }
+  .conn.conn-warn { color: var(--warn); }
+  .conn.conn-dead { color: var(--bad); }
   .conn.conn-idle { color: var(--dim); }
 
   /* Text cards: while locked they shrink to their text and --h is the limit.
@@ -108,27 +115,27 @@
   }
   /* The instruction comes first and largest; the reason follows in smaller text,
      so a short card loses detail before it loses the action. */
-  #donow { --accent: var(--teal); --accent-bg: rgba(20,184,166,.16); flex-direction: column; gap: 8px; border-left: 3px solid var(--accent); }
+  #donow { --accent: var(--strong); --accent-bg: rgba(255,255,255,.09); flex-direction: column; gap: 8px; border-left: 2px solid var(--accent); }
   #donow .ahead { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-width: 0; }
   #donow .glyph { align-self: center; color: var(--accent); background: var(--accent-bg); }
-  #donow .acall { min-width: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; color: var(--accent); overflow-wrap: anywhere; }
+  #donow .acall { min-width: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; color: var(--dim); overflow-wrap: anywhere; }
   #donow .acall:empty { display: none; }
-  #donow[data-kind="alert"] { --accent: #FB923C; --accent-bg: rgba(251,146,60,.16); }
-  #donow[data-kind="objective"] { --accent: #38BDF8; --accent-bg: rgba(56,189,248,.16); }
-  #donow[data-kind="death"] { --accent: var(--rose); --accent-bg: rgba(244,63,94,.18); }
-  #donow .why { -webkit-box-orient: vertical; overflow: hidden; margin-top: 7px; font-size: max(12px, .74em); font-weight: 500; line-height: 1.4; color: #B4BECC; }
-  #nextrec { border-left: 2px solid var(--indigo); }
-  #nextrec .glyph { color: #A5A8FF; background: rgba(99,102,241,.18); }
-  #nextrec .text { color: #C3CBD8; }
-  #death { border-left: 2px solid var(--rose); flex-direction: column; gap: 8px; }
+  #donow[data-kind="alert"] { --accent: var(--warn); --accent-bg: rgba(227,154,76,.16); }
+  #donow[data-kind="objective"] { --accent: #C4C4C4; --accent-bg: rgba(255,255,255,.08); }
+  #donow[data-kind="death"] { --accent: var(--bad); --accent-bg: rgba(224,102,92,.18); }
+  #donow .why { -webkit-box-orient: vertical; overflow: hidden; margin-top: 7px; font-size: max(12px, .74em); font-weight: 500; line-height: 1.4; color: #ABABAB; }
+  #nextrec { border-left: 2px solid #6B6B6B; }
+  #nextrec .glyph { color: #9A9A9A; background: rgba(255,255,255,.07); }
+  #nextrec .text { color: #C4C4C4; }
+  #death { border-left: 2px solid var(--bad); flex-direction: column; gap: 8px; }
   #death .dhead { display: flex; align-items: baseline; gap: 12px; flex: 0 0 auto; min-width: 0; }
-  #death .dtag { background: rgba(244,63,94,.18); color: var(--rose); }
-  #death .dtext { color: var(--rose); font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+  #death .dtag { background: rgba(224,102,92,.18); color: var(--bad); }
+  #death .dtext { color: var(--text); font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
   #death .ddetail { display: flex; flex-direction: column; gap: 4px; }
   #death .drow { display: flex; flex: 0 0 auto; gap: 10px; font-size: max(11px, calc(var(--action-font-size) * var(--advice-scale) * .72 * var(--fit, 1))); line-height: 1.35; }
   #death .drow .k { flex: 0 0 auto; min-width: 3.4em; font-weight: 700; font-size: .82em; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
   #death .drow .v { min-width: 0; overflow-wrap: anywhere; }
-  #death .drow.do .k { color: var(--rose); }
+  #death .drow.do .k { color: var(--bad); }
   #death.do-now-shown .drow.do { display: none; } /* already shown in the DO NOW card */
   /* Game summary: one slim strip that unfolds into a small scoreboard. */
   #infoCard { flex-direction: column; gap: 0; padding: 7px 12px; font-size: calc(13px * var(--fit, 1)); }
@@ -136,8 +143,8 @@
   #infoCard .islim span, #infoCard .irow b { white-space: nowrap; font-variant-numeric: tabular-nums; }
   #infoCard .islim span { color: var(--dim); }
   #infoCard .islim b { font-family: var(--mono); color: #FFFFFF; }
-  #infoCard .plus { color: var(--emerald) !important; }
-  #infoCard .minus { color: var(--rose) !important; }
+  #infoCard .plus { color: var(--good) !important; }
+  #infoCard .minus { color: var(--bad) !important; }
   #infoCard .ibody { display: none; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   #infoCard.open .ibody { display: block; }
   #infoCard.open .islim { display: none; }
@@ -146,18 +153,18 @@
   #infoCard .irow b { font-family: var(--mono); color: #FFFFFF; }
   #infoCard .iplan { padding: 3px 0; line-height: 1.35; color: #FFFFFF; overflow-wrap: anywhere; }
   #infoCard .iplan i { margin-right: 6px; font: 700 .8em/1 var(--mono); letter-spacing: .06em; color: var(--dim); }
-  #infoCard .iplan.carry i, #infoCard .iplan.punish i { color: var(--emerald); }
-  #infoCard .iplan.threat i { color: var(--rose); }
-  #infoCard .iplan.swing i { color: var(--teal); }
+  #infoCard .iplan.carry i, #infoCard .iplan.punish i { color: var(--good); }
+  #infoCard .iplan.threat i { color: var(--bad); }
+  #infoCard .iplan.swing i { color: var(--strong); }
   #infoCard .igoal { padding-top: 5px; margin-top: 5px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
   #infoCard .igoal:empty { display: none; }
   #infoCard .igoal small { display: block; font-size: 12px; font-weight: 500; color: var(--dim); }
-  #infoCard .igoal small.watch { color: #FB923C; }
-  #infoCard .igoal small.missed { color: var(--rose); }
+  #infoCard .igoal small.watch { color: var(--warn); }
+  #infoCard .igoal small.missed { color: var(--bad); }
   #infoCard .igoal .ievidence { display: none; }
   #infoCard.open .igoal .ievidence { display: block; }
   .diagText { font-size: 12px; color: var(--dim); }
-  .diagText .notice { display: block; color: #FFC2CC; font-size: 14px; }
+  .diagText .notice { display: block; color: #EDEDED; font-size: 14px; }
   .diagText .notice:empty { display: none; }
   body.bg-chroma .ovl * { color: #06210F; }
 
@@ -168,11 +175,11 @@
   /* Edit mode: every card is shown, movable and resizable. */
   body.layout-edit .ovl {
     display: flex !important; pointer-events: auto; cursor: move; touch-action: none;
-    user-select: none; -webkit-user-select: none; outline: 1px dashed rgba(0,235,190,.9);
+    user-select: none; -webkit-user-select: none; outline: 1px dashed rgba(237,237,237,.9);
   }
   body.layout-edit .ovl::after {
     content: attr(data-label); position: absolute; top: -17px; left: 8px; padding: 2px 5px;
-    color: #00EBBE; background: rgba(5,12,24,.9); border-radius: 3px;
+    color: #EDEDED; background: rgba(20,20,20,.9); border-radius: 3px;
     font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .1em; text-shadow: none; white-space: nowrap;
   }
   .rz { display: none; }
@@ -180,7 +187,7 @@
   .rz-n, .rz-s { left: 12px; right: 12px; height: 9px; cursor: ns-resize; }
   .rz-e, .rz-w { top: 12px; bottom: 12px; width: 9px; cursor: ew-resize; }
   .rz-n { top: -4px; } .rz-s { bottom: -4px; } .rz-e { right: -4px; } .rz-w { left: -4px; }
-  .rz-nw, .rz-ne, .rz-sw, .rz-se { width: 14px; height: 14px; border: 2px solid #071321; border-radius: 3px; background: #00EBBE; }
+  .rz-nw, .rz-ne, .rz-sw, .rz-se { width: 14px; height: 14px; border: 2px solid #141414; border-radius: 3px; background: #EDEDED; }
   .rz-nw { top: -6px; left: -6px; cursor: nwse-resize; }
   .rz-se { bottom: -6px; right: -6px; cursor: nwse-resize; }
   .rz-ne { top: -6px; right: -6px; cursor: nesw-resize; }
@@ -190,18 +197,18 @@
   body.layout-edit #editorToolbar {
     display: flex; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000;
     align-items: center; gap: 12px; padding: 10px 14px; max-width: calc(100vw - 16px); flex-wrap: wrap;
-    background: rgba(8,10,15,.94); border: 1px solid rgba(255,255,255,.16); border-radius: 12px;
+    background: rgba(20,20,20,.94); border: 1px solid rgba(255,255,255,.16); border-radius: 12px;
     color: var(--text); font: 600 13px/1 "Segoe UI", sans-serif; pointer-events: auto;
   }
   #editorToolbar label { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-  #editorToolbar output { min-width: 34px; font-variant-numeric: tabular-nums; color: var(--teal); }
-  #editorToolbar input { accent-color: var(--teal); cursor: pointer; }
+  #editorToolbar output { min-width: 34px; font-variant-numeric: tabular-nums; color: var(--strong); }
+  #editorToolbar input { accent-color: var(--strong); cursor: pointer; }
   #editorToolbar input[type="range"] { width: 110px; }
   #editorToolbar select, #editorToolbar button {
-    padding: 7px 12px; color: var(--text); background: #1A202C; border: 1px solid rgba(255,255,255,.16);
+    padding: 7px 12px; color: var(--text); background: #232323; border: 1px solid rgba(255,255,255,.16);
     border-radius: 8px; font: inherit; cursor: pointer;
   }
-  #editorToolbar button:hover, #editorToolbar :focus-visible { border-color: var(--teal); outline: none; }
+  #editorToolbar button:hover, #editorToolbar :focus-visible { border-color: var(--strong); outline: none; }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
@@ -447,6 +454,8 @@ function paintConn(){
     var c = connInfo();
     el.textContent = c.text;
     el.className = 'conn conn-' + c.cls;
+    var pill = document.getElementById('connCard');
+    if (pill) pill.classList.toggle('ok', c.cls === 'live');
   }
   var s = document.getElementById('sources');
   if (s) {
@@ -639,7 +648,8 @@ var FIT_STEPS = [1, 0.92, 0.84, 0.76, 0.68];
 function fitCard(id, boxId){
   var el = document.getElementById(id), box = document.getElementById(boxId);
   if (!el || !box || !el.style.setProperty || el.style.display === 'none') return;
-  var over = function(){ return box.scrollHeight > box.clientHeight + 1 || el.scrollHeight > el.clientHeight + 1; };
+  // In edit mode the resize handles stick out of the card and would count as overflow.
+  var over = function(){ return box.scrollHeight > box.clientHeight + 1 || (!layoutEditMode && el.scrollHeight > el.clientHeight + 1); };
   var why = box.querySelectorAll ? box.querySelectorAll('.why') : [];
   var i;
   for (i = 0; i < why.length; i++) { why[i].style.display = ''; why[i].style.webkitLineClamp = ''; }
@@ -1344,18 +1354,19 @@ function viewport(){
 /* Starting layout in CSS pixels. WebView2 reports the viewport already divided
    by the Windows display scale, so 2560x1440 at 100% and at 125% both fit. */
 function defaultRects(name, view){
-  var c = clockScaleParam, t = timerScaleParam, a = adviceScaleParam, gap = 8;
+  var a = adviceScaleParam, gap = 8, stripH = Math.round(56 * timerScaleParam);
   var big = name === 'second-monitor';
-  var clock = { w: 180 * c, h: 60 * c };
-  var timer = { w: 226 * t, h: 52 * t };
+  // Clock, dragon and baron share one strip as wide as the advice card. Edges are
+  // rounded here so that neighbours touch exactly.
+  function strip(x, y, w, part){
+    var edges = [0, 0.24, 0.62, 1].map(function(f){ return Math.round(x + w * f); });
+    return { x: edges[part], y: y, w: edges[part + 1] - edges[part], h: stripH };
+  }
   if (name === 'strip') {
-    var sw = clock.w + 130 + timer.w * 2 + gap * 3, sx = (view.w - sw) / 2;
-    var aw = Math.min(620 * a, view.w * 0.5), ay = 12 + Math.max(clock.h, timer.h) + gap, ax = (view.w - aw) / 2;
+    var aw = Math.min(620 * a, view.w * 0.5), sx = (view.w - aw) / 2, ay = 12 + stripH + gap, ax = (view.w - aw) / 2;
     return {
-      ovlTop: { x: sx, y: 12, w: clock.w, h: clock.h },
-      connCard: { x: sx + clock.w + gap, y: 12, w: 130, h: clock.h },
-      objDragon: { x: sx + clock.w + 130 + gap * 2, y: 12, w: timer.w, h: timer.h },
-      objBaron: { x: sx + clock.w + 130 + timer.w + gap * 3, y: 12, w: timer.w, h: timer.h },
+      ovlTop: strip(sx, 12, aw, 0), objDragon: strip(sx, 12, aw, 1), objBaron: strip(sx, 12, aw, 2),
+      connCard: { x: sx + aw + gap, y: 12, w: 130, h: stripH },
       donow: { x: ax, y: ay, w: aw, h: 260 },
       nextrec: { x: ax + aw + gap, y: ay, w: Math.min(380, view.w * 0.24), h: 160 },
       death: { x: ax - Math.min(420, view.w * 0.24) - gap, y: ay, w: Math.min(420, view.w * 0.24), h: 260 },
@@ -1367,22 +1378,19 @@ function defaultRects(name, view){
   var left = name === 'default' ? 24 : (big ? (view.w - width) / 2 : view.w - width - 24);
   var side = name === 'default' ? left + width + gap : left - width - gap;
   if (big) side = left;
-  var y1 = 40, y2 = y1 + clock.h + gap, y3 = y2 + timer.h + gap, adviceH = big ? 420 : 340;
-  timer.w = (width - gap) / 2;
+  var y1 = 40, y2 = y1 + stripH + gap, adviceH = big ? 420 : 340;
   // Same top line, beside the other cards: enough room to unfold without covering them.
   var infoX = name === 'default' ? side + width + gap : 24;
   var infoRoom = name === 'default' ? view.w - infoX - gap : (big ? left : side) - 24 - gap;
   var infoW = clamp(infoRoom, MIN_SIZE.infoCard[0], big ? 420 : 380);
   if (!big && name !== 'default') infoX = Math.max(0, side - gap - infoW);
   return {
-    ovlTop: { x: left, y: y1, w: clock.w, h: clock.h },
-    connCard: { x: left + clock.w + gap, y: y1, w: Math.min(150, width - clock.w - gap), h: clock.h },
-    objDragon: { x: left, y: y2, w: timer.w, h: timer.h },
-    objBaron: { x: left + timer.w + gap, y: y2, w: timer.w, h: timer.h },
-    donow: { x: left, y: y3, w: width, h: adviceH },
-    nextrec: { x: left, y: y3 + adviceH + gap, w: width, h: 120 },
-    death: { x: side, y: big ? y3 + adviceH + 128 + gap : y3, w: width, h: 260 },
-    diagCard: { x: big ? 24 : side, y: big ? view.h - 110 : y1, w: big ? 420 : width, h: 80 },
+    ovlTop: strip(left, y1, width, 0), objDragon: strip(left, y1, width, 1), objBaron: strip(left, y1, width, 2),
+    connCard: { x: name === 'default' ? side : left - gap - 150, y: y1, w: 150, h: stripH },
+    donow: { x: left, y: y2, w: width, h: adviceH },
+    nextrec: { x: left, y: y2 + adviceH + gap, w: width, h: 120 },
+    death: { x: side, y: big ? y2 + adviceH + 128 + gap : y2 + 80 + gap, w: width, h: 260 },
+    diagCard: { x: big ? 24 : side, y: big ? view.h - 110 : y2, w: big ? 420 : width, h: 80 },
     infoCard: { x: infoX, y: y1, w: infoW, h: 280 }
   };
 }
@@ -1430,9 +1438,25 @@ function paintRect(node, rect){
   node.style.setProperty('--w', rect.w + 'px');
   node.style.setProperty('--h', rect.h + 'px');
 }
+/* Square off the touching edges of the strip, but only where cards really touch. */
+function joinStrip(){
+  var ids = ['ovlTop', 'objDragon', 'objBaron'];
+  var rects = ids.map(currentRect);
+  var touch = [0, 1].map(function(i){
+    var a = rects[i], b = rects[i + 1];
+    return a.x + a.w === b.x && a.y === b.y && a.h === b.h;
+  });
+  ids.forEach(function(id, i){
+    var node = document.getElementById(id);
+    if (!node) return;
+    node.classList.toggle('join-left', i > 0 && touch[i - 1]);
+    node.classList.toggle('join-right', i < 2 && touch[i]);
+  });
+}
 function applyLayout(){
   if (!layoutNodes) return;
   for (var i = 0; i < layoutNodes.length; i++) paintRect(layoutNodes[i], currentRect(layoutNodes[i].id));
+  joinStrip();
 }
 function installLayoutEditing(){
   layoutNodes = ELEMENT_IDS.map(function(id){ return document.getElementById(id); }).filter(Boolean);
@@ -1460,6 +1484,7 @@ function installLayoutEditing(){
         ? resizeRect(drag.rect, drag.dir, dx, dy, MIN_SIZE[node.id], view)
         : moveRect(drag.rect, dx, dy, view);
       paintRect(node, savedRects[node.id]);
+      joinStrip();
     });
     function finish(event){
       if (!drag || (event && drag.pointer !== event.pointerId)) return;
