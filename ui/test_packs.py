@@ -213,6 +213,14 @@ class SelectPackTests(unittest.TestCase):
                 self.assertTrue(all(entry.get('verified') is False
                                     for entry in pack['decisionRules']))
 
+    def test_kindred_jungle_pack_reaches_the_prompt_in_full(self):
+        pack = packs.select_pack('Kindred', 'jungle', require_role=True)
+        text, manifest = packs.pack_prompt(pack, with_manifest=True)
+        self.assertFalse(manifest['truncated'])
+        for section in manifest['sections']:
+            self.assertEqual(section['entries'], section['entries_total'], section['id'])
+        self.assertIn('575+ suggests 4+ marks', text)
+
 
 class PackPromptTests(unittest.TestCase):
     def setUp(self):

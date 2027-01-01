@@ -319,6 +319,8 @@ Status: Accepted
 
 The browser dashboard remains the primary full application interface.
 
+In the desktop app the same page is shown in LeagueHelper's own window (ADR-028). A browser can still open it.
+
 The Windows desktop wrapper provides:
 - Launching.
 - Process supervision.
@@ -583,7 +585,7 @@ Decision:
 - AI coaching is the product (ADR-001). When no AI provider is available, AutoCoach keeps running so that local alerts, the timeline and a factual death report still work. This is a fallback. Do not design features around playing without a key.
 - Quiet Climb Mode makes no AI requests and shows only a short list of local alerts plus one goal.
 - A habit is reported only from fully recorded games, with its sample size, after at least 3 judged games. Missing data is unknown, not clean. Habits describe what happened and never claim a cause or a player's state of mind.
-- Only one goal is active at a time. A starter goal must be labelled as not based on history.
+- Only one goal is active at a time. The start page may also list up to two other recurring habits as smaller reminders; they are never shown in a game or sent to the AI as goals. A starter goal must be labelled as not based on history.
 - Objective timers are the ranked Summoner's Rift timers, from one rule set per language (common.ps1 and ui/server.py).
 
 ## ADR-027: One AI Plan Before and One AI Review After Each Game
@@ -597,3 +599,16 @@ Decision:
 - Neither runs without an AI key or in Quiet Climb Mode. Without an AI answer the Review page shows the measured moment with no explanation.
 - The respawn call and the key players use alive state, respawn timers, K/D and item gold only. Cooldowns, positions and waves stay unknown (ADR-007, ADR-024).
 - Their thresholds are starting values, not calibrated ones. Change them from real recorded games.
+
+## ADR-028: The Dashboard Has Its Own Window
+
+Status: Accepted (requested by the user, 2027-01-01)
+
+Decision:
+
+- The desktop app shows the dashboard in its own WebView2 window. The page, the local server and every API stay the same. This is not a native rewrite (ADR-012), and Start-Ui.cmd still uses a browser (ADR-003).
+- Chosen by the user: open at launch but not when Windows starts the app; X goes to the tray; hide when a match starts and return on Review; slim left sidebar; dark Windows title bar without a custom frame; the most important thing large and details smaller; a start page with one goal, two smaller reminders and champion preparation, without recent games.
+- Live keeps every section, tidied: the action wins by size and its reason sits directly under it. Review opens with one short pattern that a one-trick would notice, readable before the next queue, and the single game second (chosen by the user, 2027-01-01). A pattern states counts and its sample, never a cause, and says so when too few games are recorded.
+- The window must not cost the game anything: closed means its memory is freed, and during a match it is hidden and asleep.
+- The browser is only a fallback for when WebView2 cannot be used.
+- Window work follows ADR-022: native calls run on the GUI thread, and the JavaScript bridge has no public attributes.

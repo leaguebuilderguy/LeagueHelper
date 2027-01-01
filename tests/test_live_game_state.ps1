@@ -17,7 +17,7 @@ try {
             }
             championStats = @{
                 currentHealth = 900; maxHealth = 1200; attackDamage = 80
-                abilityPower = 120; armor = 60; magicResist = 40; moveSpeed = 340
+                abilityPower = 120; armor = 60; magicResist = 40; moveSpeed = 340; attackRange = 575
             }
             fullRunes = @{ keystone = @{ displayName = 'Electrocute' } }
         }
@@ -43,6 +43,11 @@ try {
     $joined = $output -join [Environment]::NewLine
     if ($joined -notmatch 'O Neeko J .*\| UP') { throw 'Our alive state was not exposed in team output.' }
     if ($joined -notmatch 'C LeeSin J .*\| DEAD\(18s\)') { throw 'Enemy jungler death timer was not exposed accurately.' }
+    if ($joined -notmatch 'STATS HP 900/1200 .* MS 340 Range 575') { throw 'Own attack range was not exposed in the stats line.' }
+    $fixture.activePlayer.championStats.Remove('attackRange')
+    $fixture | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $fixturePath -Encoding UTF8
+    $joined = (& $scriptPath -Source $fixturePath) -join [Environment]::NewLine
+    if ($joined -notmatch '(?m)MS 340\r?$') { throw 'A missing attack range must be left out, not invented.' }
     Write-Host 'Live game formatter life-state test passed.'
 }
 finally {

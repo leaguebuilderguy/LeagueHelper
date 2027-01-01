@@ -141,6 +141,12 @@ jobs:
               throw ('The packaged app left download marks on WebView2 interop DLLs: ' + ($remaining -join ', '))
             }
           }
+      - name: Drive the real dashboard window
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          & ./.venv-desktop/Scripts/python.exe tests/check_dashboard_window.py (Resolve-Path './dist/LeagueHelper/LeagueHelper.exe').Path
+          if ($LASTEXITCODE -ne 0) { throw 'The dashboard window check failed.' }
       - name: Smoke-test frozen server and AppData paths
         shell: pwsh
         run: |

@@ -296,6 +296,8 @@ Status: Round 2 implementation added: privacy-minimized decision-time snapshots,
 [BACKLOG]
 Expand champion and matchup knowledge.
 
+Progress (2027-01-01): Kindred jungle rewritten around the mark cycle, and every entry fits the 1,800-character prompt. Most of the Neeko jungle pack is still cut at that limit: only the first entry of each section reaches the AI. Kindred entries need the in-client checks listed in its field notes.
+
 Classification:
 Normal initially; potentially HEAVY depending on complexity and research requirements.
 
@@ -499,6 +501,20 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
+## v1.1.0: dashboard in its own window (2027-01-01)
+
+The desktop app shows the dashboard in a LeagueHelper window instead of the browser, with a left sidebar and a start page. See ADR-028. Windows CI drives the real window from source and packaged. Not yet checked in a real game.
+
+The same change tidies the pages (one font, plain words, clear sizes), ends advice whose named time has passed, and opens Review with one pattern across games. Pattern limits are starting values: check them against real recorded games, and check whether the patterns are interesting enough to read.
+
+Known limit: most champion packs hold only matchup warnings, so their champion preparation is short.
+
+Also in this release: sharper installer text (PR 28), no flashing command windows during an update (PR 29) and clear messages when the Gemini key is missing (PR 31).
+
+## v1.0.11: Kindred jungle (2027-01-01)
+
+Kindred jungle knowledge rewritten around the mark cycle, and the player's attack range added to the live snapshot. Needs a real-game check; see `knowledge/research/KINDRED_JUNGLE_FIELD_NOTES.md`.
+
 ## v1.0.10: neutral look, new logo and dark tray menu (2027-01-01)
 
 One palette for overlay, dashboard and tactics page; clock, Dragon and Baron in one strip; new logo; dark grouped tray menu. Approved by the user from a picture. Checked in Chromium with made-up data, and the tray menu on Windows Server 2022 and 2025. Not yet checked in the installed app or over a real game.
@@ -526,6 +542,10 @@ Still to check in a real ranked game:
 Run and record one end-to-end verification on the installed v1.0.4 build. From the tray, choose Start Debugging Run, perform each check, record Pass/Fail/Blocked under Record Test Result, then choose Export Debug Bundle. Inspect the ZIP before sharing. The bundle records OS/app versions and event timestamps; do not mark a behavior complete from CI or event logs alone.
 
 - Launch from Start Menu; confirm dashboard, backend and AutoCoach start as expected.
+- After three recorded games, check that the Review pattern matches what you remember, and that its dots match your deaths.
+- Confirm the dashboard opens in its own window, X leaves the app in the tray and a left click on the tray icon brings it back.
+- Start a match with the window open: it disappears without a stutter, sound alerts continue, and it returns on Review without taking focus.
+- Turn on start with Windows and restart the PC; confirm only the tray icon appears.
 - Confirm tray icon appears (including Windows overflow) and tray actions work.
 - Confirm the native overlay does not create an unwanted taskbar button.
 - Use Ctrl+Shift+F10 to show/hide; use Ctrl+Shift+F11 to enter/exit edit mode.

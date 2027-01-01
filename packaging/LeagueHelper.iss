@@ -30,8 +30,8 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 SetupIconFile=..\build\desktop\LeagueHelper.ico
-WizardImageFile=..\build\desktop\LeagueHelper-Wizard.bmp
-WizardSmallImageFile=..\build\desktop\LeagueHelper-Wizard-Small.bmp
+WizardImageFile=..\build\desktop\Wizard-Large-*.bmp
+WizardSmallImageFile=..\build\desktop\Wizard-Small-*.bmp
 UninstallDisplayIcon={app}\LeagueHelper.exe
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
@@ -58,7 +58,7 @@ Name: "{group}\Uninstall LeagueHelper"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\LeagueHelper"; Filename: "{app}\LeagueHelper.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "LeagueHelper"; ValueData: """{app}\LeagueHelper.exe"""; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "LeagueHelper"; ValueData: """{app}\LeagueHelper.exe"" --startup"; Flags: uninsdeletevalue; Tasks: startup
 
 [Run]
 Filename: "{tmp}\MicrosoftEdgeWebView2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Installing Microsoft Edge WebView2 Runtime..."; Flags: waituntilterminated; Check: not IsWebView2Installed

@@ -134,7 +134,7 @@ Responsibilities:
 - Manage the system tray icon on its own Windows message-loop thread.
 - Register global overlay recovery shortcuts.
 - Manage the overlay window and keep it out of the Windows taskbar.
-- Open the dashboard.
+- Show the dashboard in its own window (tools/dashboard_window.py), or in the browser when WebView2 cannot be used.
 - Restart AutoCoach.
 - Manage process shutdown.
 - Manage overlay click-through and edit mode.
@@ -150,6 +150,18 @@ It does not automatically restart a child process that exits. AutoCoach can be r
 The desktop supervisor is optional.
 
 It must never become a hard dependency for the standalone dashboard or coaching scripts.
+
+### tools/dashboard_window.py
+
+The LeagueHelper window. It shows the same page that the local server gives a browser, in a normal window with a dark Windows title bar and a taskbar button.
+
+- Opens at launch, except with `--startup` (used when Windows starts the app) or `--no-browser`. Reopened by a left click on the tray icon, the tray menu or a second launch.
+- X closes the window and frees its memory. The app and coaching keep running in the tray; only Quit ends them.
+- When a match starts an open window is hidden, its page is told it is not visible and WebView2 is asked to use little memory. The page stays loaded so sound and voice alerts continue. After the match it returns on Review without taking focus. A closed window stays closed.
+- Place, size and maximized state are kept in dashboard_window.json.
+- If WebView2 is missing, fails or does not answer in 30 seconds, the dashboard opens in the browser for the rest of that run.
+
+tests/check_dashboard_window.py drives the real window on Windows in CI, from source and packaged.
 
 ### tools/desktop_diagnostics.py
 
@@ -234,7 +246,7 @@ It produces compact coaching-ready game information, including:
 - Levels and K/D/A.
 - CS, the player's current gold, and item gold values for every player and team.
 - Items.
-- Ability ranks, keystone and combat stats for the player.
+- Ability ranks, keystone and combat stats (including attack range) for the player.
 - Dragon/Elder and Baron timers.
 - Recent game events.
 - Observed player alive/dead state and respawn timer when the Live Client snapshot provides them.
@@ -556,6 +568,8 @@ ui/habits.py
 
 Reads recorded games and answers one yes/no question per habit and game. Missing data gives "unknown", never "clean". Partly recorded games, games joined after 5:00, games outside Classic Summoner's Rift and games under 10 minutes are left out. A habit needs at least 3 judged games and a rate of 50%, and retires after 3 clean games in a row. AutoCoach supplies the data: one `progress_sample` heartbeat per game minute, and gold and the next objective on each death.
 
+The same module finds one pattern across games for the top of the Review page: dying within 30 seconds of a kill you got, deaths that follow each other within 2:30, won fights after which nothing was taken, and the two minutes in which you die in the most games. A pattern needs 3 fully recorded games (5 for the two-minute window) and a minimum number of cases; one that also happened in the newest game goes first. The limits are starting values, not calibrated ones.
+
 GET /api/habits feeds the Review page. GET /api/focus returns the one current goal, which the overlay shows and AutoCoach adds to the AI prompt when it comes from history.
 
 ## 8. User Interfaces
@@ -574,6 +588,8 @@ Primary dashboard for:
 - Setup and provider configuration.
 - Build intent.
 - Historical information.
+
+A slim left sidebar holds Live, Review, Setup, Tactics and the sound controls. Without a game, Live shows one goal, up to two smaller reminders and champion preparation from the champion packs; it deliberately shows no last or recent games. Live shows the action and its reason largest, then the full advice beside both teams, then the game plan. Review shows one pattern across games, then the last game; everything else there is one closed line each. Coaching History is on Review. Advice and labels use plain words, one font and no capitals. The status panel stays closed until it is opened; a red dot on its button marks a problem. Requests that only feed the screen pause while the page is not visible; live coaching, alerts and sound do not.
 
 ### Tactical interface
 
@@ -630,12 +646,12 @@ Startup:
 4. Seed missing user configuration; start or reuse the local server.
 5. Check server health.
 6. Start AutoCoach.
-7. Open the dashboard (unless --no-browser is given).
-8. Initialize the hidden overlay window.
+7. Initialize the hidden overlay window.
+8. Open the dashboard window (unless --no-browser or --startup is given).
 
 Shutdown:
 1. Stop the tray icon.
-2. Save overlay geometry and close the overlay window.
+2. Close the dashboard window, then save overlay geometry and close the overlay window. The GUI loop ends with the last window.
 3. Stop AutoCoach and its child processes.
 4. Close associated Windows Job Objects.
 5. Stop the server only when owned by the supervisor.
@@ -715,6 +731,7 @@ Contains user-specific configuration and runtime information, including:
 - game_epoch.json
 - timeline.db
 - overlay_layout.json
+- dashboard_window.json (place and size of the dashboard window)
 - debug.json (optional debug-mode override)
 - desktop_instance.json (PID of the running desktop instance)
 - webview/ (WebView2 profile data)
@@ -757,6 +774,7 @@ When investigating architecture, inspect these files first:
 - ui/packs.py
 - ui/gemini.py
 - tools/desktop_app.py
+- tools/dashboard_window.py
 - tools/build_matchup_packs.py
 - Get-LiveGame.ps1
 - agent/lol-coach.md

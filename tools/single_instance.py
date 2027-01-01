@@ -136,6 +136,9 @@ class InstanceGuard:
         activate = kernel.CreateEventW(None, 0, 0, self.names[1])
         ack = kernel.CreateEventW(None, 0, 0, self.names[2])
         try:
+            # Windows only lets the program the user just started bring a window
+            # forward. Pass that right to the running instance.
+            ctypes.windll.user32.AllowSetForegroundWindow(ctypes.c_uint32(0xFFFFFFFF))
             kernel.ResetEvent(ack)
             kernel.SetEvent(activate)
             return kernel.WaitForSingleObject(ack, int(timeout * 1000)) == _WAIT_OBJECT_0
