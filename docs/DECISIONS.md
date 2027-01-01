@@ -41,7 +41,7 @@ The goal is not to maximize the number of alerts.
 
 ### Target player (set by the user, 2027-01-01)
 
-- Ranked solo queue carry, up to Masters (raised from Diamond by the user, 2027-01-01). A skilled player with champion and role specialties who can swing a game hard with the right plays.
+- Ranked solo queue carry who can reach Grandmaster with effort (raised from Diamond to Masters, then to Grandmaster, by the user, 2027-01-01). A skilled player with champion and role specialties who can swing a game hard with the right plays.
 - Not for casual players, or for players without a specialty. Do not simplify advice for them.
 - Ranked Summoner's Rift only. Do not add Swiftplay, ARAM or other mode support.
 - An AI API key is expected. AI coaching is the core of the product, not an optional extra.
