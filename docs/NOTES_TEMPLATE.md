@@ -493,13 +493,15 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
-## Unreleased: dashboard in its own window (2027-01-01)
+## v1.1.0: dashboard in its own window (2027-01-01)
 
 The desktop app shows the dashboard in a LeagueHelper window instead of the browser, with a left sidebar and a start page. See ADR-028. Windows CI drives the real window from source and packaged. Not yet checked in a real game.
 
 The same change tidies the pages (one font, plain words, clear sizes), ends advice whose named time has passed, and opens Review with one pattern across games. Pattern limits are starting values: check them against real recorded games, and check whether the patterns are interesting enough to read.
 
 Known limit: most champion packs hold only matchup warnings, so their champion preparation is short.
+
+Also in this release: sharper installer text (PR 28), no flashing command windows during an update (PR 29) and clear messages when the Gemini key is missing (PR 31).
 
 ## v1.0.11: Kindred jungle (2027-01-01)
 

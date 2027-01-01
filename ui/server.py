@@ -574,8 +574,16 @@ def load_pack(champ, role=None):
         return None
 
 
+def opencode_active():
+    """Same rule as AutoCoach: OpenCode runs only without a Gemini key."""
+    return not gemini.has_key() and bool(shutil.which('opencode'))
+
+
 def db_health():
     path = DB_PATH
+    # The cost database belongs to OpenCode. It is not a fault when unused.
+    if not opencode_active():
+        return {'ok': True, 'status': 'not_used', 'path': path}
     try:
         con = _db_connect()
     except sqlite3.Error as ex:
@@ -1571,6 +1579,10 @@ def build_cost():
                 'error': 'Gemini usage is not recorded by the OpenCode session database.',
                 'cost': 0, 'lastTick': 0, 'ticks': 0, 'exact': False, 'estimate': True,
                 'sessionId': ctx.get('session'), 'window': {'start': start, 'end': end}}
+    if not opencode_active():
+        return {'ok': False, 'status': 'no_provider', 'error': 'No AI provider is connected.',
+                'cost': 0, 'lastTick': 0, 'ticks': 0, 'exact': False, 'estimate': True,
+                'sessionId': ctx.get('session'), 'window': {'start': start, 'end': end}}
     try:
         con = _db_connect()
     except sqlite3.Error as ex:
@@ -1896,6 +1908,13 @@ def coach_availability(fresh, worker_status, live, age, stale_reason, error=''):
     return 'expired', 'Last advice expired - waiting for the next one.'
 
 
+def local_only_reason(worker_status):
+    """Why AutoCoach makes no AI requests, or None when it does."""
+    if worker_status != 'local_only':
+        return None
+    return 'quiet' if read_coach_modes()['modes']['quiet'] else 'no_provider'
+
+
 def build_coach(now=None, path=None, text_path=None, current_session=None,
                 live_game_time=None, ttl=None):
     now = time.time() if now is None else now
@@ -1947,6 +1966,7 @@ def build_coach(now=None, path=None, text_path=None, current_session=None,
         'staleReason': stale_reason,
         'availability': availability,
         'notice': notice,
+        'localOnlyReason': local_only_reason(worker_status),
         'worker': {
             'status': worker_status or 'unknown',
             'error': env['error'],
