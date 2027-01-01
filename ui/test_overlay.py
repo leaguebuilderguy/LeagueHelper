@@ -151,7 +151,7 @@ class OverlayMarkupTest(unittest.TestCase):
 
     def test_advice_font_size_is_not_scaled_by_presets(self):
         self.assertNotIn('var(--action-font-size) * var(--action-scale)', self.html)
-        self.assertIn('calc(var(--action-font-size) * var(--advice-scale))', self.html)
+        self.assertIn('calc(var(--action-font-size) * var(--advice-scale) * var(--fit, 1))', self.html)
         self.assertNotIn('clamp(', self.html.split('</style>')[0])
 
 

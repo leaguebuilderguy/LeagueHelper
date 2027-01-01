@@ -4,6 +4,7 @@ param(
     [int]$PollSeconds = 5,
     [int]$TickTimeoutSeconds = 180,
     [int]$DeathTimeoutSeconds = 90,
+    [int]$PlanTimeoutSeconds = 60,
     [int]$MaxInferencesPerGame = 40,
     [int]$MinSecondsBetweenInferences = 15,
     [int]$MaxSourceAgeSeconds = 90,
@@ -20,6 +21,7 @@ if ($IdleSeconds -lt 1) { $IdleSeconds = 20 }
 if ($TickSeconds -lt 1) { $TickSeconds = 60 }
 if ($TickTimeoutSeconds -lt 5) { $TickTimeoutSeconds = 180 }
 if ($DeathTimeoutSeconds -lt 5) { $DeathTimeoutSeconds = 90 }
+if ($PlanTimeoutSeconds -lt 5) { $PlanTimeoutSeconds = 60 }
 if ($MaxInferencesPerGame -lt 1) { $MaxInferencesPerGame = 40 }
 if ($MinSecondsBetweenInferences -lt 0) { $MinSecondsBetweenInferences = 15 }
 if ($MaxSourceAgeSeconds -lt 10) { $MaxSourceAgeSeconds = 90 }
@@ -53,6 +55,9 @@ $script:tickOut = Join-Path $env:TEMP ("lol_autocoach_" + $script:RunId + "_tick
 $script:tickErr = Join-Path $env:TEMP ("lol_autocoach_" + $script:RunId + "_tick.err")
 $script:deathOut = Join-Path $env:TEMP ("lol_autocoach_" + $script:RunId + "_death.txt")
 $script:deathErr = Join-Path $env:TEMP ("lol_autocoach_" + $script:RunId + "_death.err")
+$script:planOut = Join-Path $env:TEMP ("lol_autocoach_" + $script:RunId + "_plan.txt")
+$script:planErr = Join-Path $env:TEMP ("lol_autocoach_" + $script:RunId + "_plan.err")
+$script:planMeta = Join-Path $script:dataDir 'plan_latest.json'
 $script:coachFile = Join-Path $script:dataDir 'coach_latest.txt'
 $script:coachMeta = Join-Path $script:dataDir 'coach_latest.json'
 $script:alertMeta = Join-Path $script:dataDir 'alert_latest.json'
@@ -103,6 +108,17 @@ $script:tickWatch = $null
 $script:tickSnapshot = $null
 $script:deathProc = $null
 $script:deathWatch = $null
+$script:planProc = $null
+$script:planWatch = $null
+$script:planRequestId = ''
+$script:planAttempts = 0
+$script:planText = ''
+$script:planLines = @()
+$script:planGameTime = 0.0
+$script:wasDead = $false
+$script:gameResult = ''
+$script:roster = @{}
+$script:rosterTeam = ''
 $script:tickFails = 0
 $script:nextTickAtSec = 0.0
 $script:coachSessionId = ''
@@ -633,6 +649,15 @@ function Get-PlayerRespawn {
     try { return [math]::Max(0.0, [double]$Player.respawnTimer) } catch { return 0.0 }
 }
 
+function Get-UpObjective {
+    # Most valuable monster that is up right now.
+    param($Schedule, [double]$GameTime)
+    foreach ($kind in @('elder', 'baron', 'dragon', 'herald', 'grubs')) {
+        foreach ($o in $Schedule) { if (($o.Kind -eq $kind) -and ($o.Spawn -le $GameTime)) { return $o } }
+    }
+    return $null
+}
+
 function Get-SituationCandidates {
     # Team-level situations built only from observed death timers, kill events,
     # gold and fixed spawn times. Nothing here knows positions, waves or vision,
@@ -654,11 +679,7 @@ function Get-SituationCandidates {
         if ($ally) { $allyDown += $respawn } else { $enemyDown += $respawn }
     }
     $schedule = Get-ObjectiveSchedule -Data $Data -GameTime $GameTime
-    # Most valuable monster that is up right now.
-    $up = $null
-    foreach ($kind in @('elder', 'baron', 'dragon', 'herald', 'grubs')) {
-        foreach ($o in $schedule) { if (($o.Kind -eq $kind) -and ($o.Spawn -le $GameTime) -and (-not $up)) { $up = $o } }
-    }
+    $up = Get-UpObjective -Schedule $schedule -GameTime $GameTime
     $isAre = 'is'
     if ($up -and ($up.Kind -eq 'grubs')) { $isAre = 'are' }
 
@@ -722,11 +743,66 @@ function Get-SituationCandidates {
     return ,($out.ToArray())
 }
 
+function Get-RespawnCall {
+    # Said once when the player comes back: who is missing and who is dangerous.
+    # It judges numbers only. Positions, waves and cooldowns are not known.
+    param($Data, $Me, [double]$GameTime)
+    if (($GameTime -lt 300) -or -not "$($Me.team)") { return $null }
+    # Someone back within 15 seconds is there before the player has walked to a fight.
+    $walk = 15
+    $mine = 0; $theirs = 0
+    $missingAllies = @(); $missingEnemies = @()
+    $danger = $null; $dangerLead = 0
+    $myLevel = 0
+    try { $myLevel = [int]$Me.level } catch { }
+    foreach ($p in $Data.allPlayers) {
+        $respawn = Get-PlayerRespawn $p
+        $ally = ("$($p.team)" -eq "$($Me.team)")
+        $away = ($respawn -ge $walk)
+        if ($away) {
+            $row = [pscustomobject]@{ Name = "$($p.championName)"; Respawn = $respawn }
+            if ($ally) { $missingAllies += $row } else { $missingEnemies += $row }
+            continue
+        }
+        if ($ally) { $mine++; continue }
+        $theirs++
+        $k = Get-PStat $p 'kills'; $d = Get-PStat $p 'deaths'
+        if (($null -eq $k) -or ($null -eq $d)) { continue }
+        $lead = [int]$k - [int]$d
+        $level = 0
+        try { $level = [int]$p.level } catch { }
+        if (($lead -ge 4) -or ($myLevel -and (($level - $myLevel) -ge 2) -and ($lead -ge 1))) {
+            if ((-not $danger) -or ($lead -gt $dangerLead)) { $danger = ("{0} {1}/{2}" -f $p.championName, $k, $d); $dangerLead = $lead }
+        }
+    }
+    if (($mine + $missingAllies.Count -lt 2) -or ($theirs + $missingEnemies.Count -lt 2)) { return $null }
+    $edge = $mine - $theirs
+    $count = ("{0}v{1}" -f $mine, $theirs)
+    if ($edge -lt 0) {
+        $last = $missingAllies | Sort-Object Respawn -Descending | Select-Object -First 1
+        $text = ("{0}, WAIT: {1} is back at {2}. Clear a wave you can reach safely." -f $count, $last.Name, (Format-GameClock ($GameTime + $last.Respawn)))
+        if ($danger) { $text += (" {0} is alive." -f $danger) }
+    } elseif (($edge -ge 2) -or (($edge -eq 1) -and -not $danger)) {
+        $first = $missingEnemies | Sort-Object Respawn | Select-Object -First 1
+        $text = ("{0}, FIGHT: {1} is dead until {2}. Force something before then." -f $count, $first.Name, (Format-GameClock ($GameTime + $first.Respawn)))
+        $up = Get-UpObjective -Schedule (Get-ObjectiveSchedule -Data $Data -GameTime $GameTime) -GameTime $GameTime
+        if ($up) { $verb = 'is'; if ($up.Kind -eq 'grubs') { $verb = 'are' }; $text += (" {0} {1} up." -f $up.Name, $verb) }
+        if ($danger) { $text += (" Respect {0}." -f $danger) }
+    } elseif ($danger) {
+        $text = ("{0}, CAREFUL: {1} is alive. Move with your team, not alone." -f $count, $danger)
+    } else {
+        # An even map with no clear threat is not worth an alert.
+        return $null
+    }
+    return [pscustomobject]@{ Detector = 'respawn_call'; BasePriority = 120; Category = 'objectives'; Cooldown = 20.0; Text = ('[DERIVED] ' + $text) }
+}
+
 function Remove-ConflictingAlerts {
     # Two alerts must not tell the player opposite things, or the same thing twice.
     param($Candidates, $Me, $NextObjective)
     $names = @($Candidates | ForEach-Object { $_.Detector })
     $drop = @()
+    if ($names -contains 'respawn_call') { $drop += @('numbers_advantage', 'outnumbered', 'teamfight_burst', 'role_opponent_died', 'level_spike') }
     if ($names -contains 'outnumbered') { $drop += @('teamfight_burst', 'dragon_spawn', 'baron_spawn', 'role_opponent_died', 'level_spike', 'objective_prep') }
     if ($names -contains 'numbers_advantage') { $drop += @('teamfight_burst', 'objective_uncontested_smite', 'role_opponent_died', 'objective_prep') }
     if ($names -contains 'objective_uncontested_smite') { $drop += 'role_opponent_died' }
@@ -761,6 +837,7 @@ function Set-CoachWorkerMode {
     if ($script:workerMode -eq $Mode) { return }
     $script:workerMode = $Mode
     if ($Mode -eq 'local') {
+        Stop-PlanWorker
         if ($script:tickProc) {
             Complete-Inference -RequestId $script:tickRequestId -Status 'cancelled' -Data @{ reason = 'AI coaching turned off' }
             $script:tickRequestId = ''
@@ -810,7 +887,8 @@ function Get-DeathContext {
 
 function Publish-LocalDeathReport {
     # Death summary without AI. It states facts and never guesses why the player died.
-    param($Death, $Context)
+    # AiError: the AI report failed. The death stays open so that a retry can replace this report.
+    param($Death, $Context, [string]$AiError = '')
     # Show the champion, not the player's name. Minions and turrets have no champion.
     $died = "$($Death.Clock)"
     if ($Context.killer) { $died = ("{0} to {1}" -f $Death.Clock, $Context.killer) }
@@ -829,12 +907,13 @@ function Publish-LocalDeathReport {
         else { $do += (" Then go toward {0} ({1})." -f $Context.objective, $at) }
     }
     $text = (@("DIED: $died") + @($facts | ForEach-Object { "OBSERVED: $_" }) + @("DO NOW: $do")) -join "`r`n"
-    Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'ok' -Text $text -ErrorText '' -ObservedGameTime $Death.GameTime -Seq $Death.Seq -Extra @{
+    Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'ok' -Text $text -ErrorText $AiError -ObservedGameTime $Death.GameTime -Seq $Death.Seq -Extra @{
         eventId = $Death.Key; clock = $Death.Clock; gameClock = $Death.Clock; killer = $Death.Killer
         killedByChampion = [bool]$Death.KilledByChampion; eventTime = $Death.Time; detectedAt = $Death.DetectedAtUtc
         observedAt = (Get-Date).ToUniversalTime().ToString('o'); died = $died; facts = @($facts); hypotheses = @()
         now = ''; next = $next; doNow = $do; role = $script:myPosition; source = 'local'
     }
+    if ($AiError) { return }
     $script:processedDeathKeys[$Death.Key] = $true
     $script:lastDeathT = [math]::Max([double]$script:lastDeathT, [double]$Death.Time)
     $script:deathState = 'completed'
@@ -846,6 +925,142 @@ function Get-FocusBlock {
     try { $res = Invoke-RestMethod -Uri ($script:apiBase + '/api/focus') -Method Get -TimeoutSec 3 -ErrorAction Stop } catch { return '' }
     if (-not $res -or -not $res.focus -or ($res.focus.source -ne 'history')) { return '' }
     return ([Environment]::NewLine + '=== PLAYER FOCUS (measured from recorded games) ===' + [Environment]::NewLine + "$($res.focus.evidence) Goal this game: $($res.focus.goal)" + [Environment]::NewLine + 'This is supplied history, not inference. Let it break ties between similar calls. Mention it only when it changes the current decision; never lecture.')
+}
+
+function Get-KeyPlayersBlock {
+    # Who is ahead and behind, calculated by the server from the scoreboard.
+    try { $res = Invoke-RestMethod -Uri $script:gameUrl -Method Get -TimeoutSec 3 -ErrorAction Stop } catch { return '' }
+    if (-not $res -or -not $res.summary -or -not $res.summary.keyPlayers) { return '' }
+    $lines = @()
+    foreach ($row in @(@('carry', 'Ally furthest ahead'), @('threat', 'Enemy furthest ahead'), @('punish', 'Enemy furthest behind'))) {
+        $p = $res.summary.keyPlayers.($row[0])
+        if (-not $p) { continue }
+        $who = "$($p.champ)"
+        if ($p.me) { $who += ' (YOU)' }
+        $lead = ''
+        if ($null -ne $p.lead) { $lead = (", {0:+0;-0;0} item gold against the same role" -f [int]$p.lead) }
+        $lines += ("{0}: {1} {2}/{3}{4}" -f $row[1], $who, $p.k, $p.d, $lead)
+    }
+    if (-not $lines.Count) { return '' }
+    return ([Environment]::NewLine + '=== KEY PLAYERS (calculated from the scoreboard) ===' + [Environment]::NewLine + ($lines -join [Environment]::NewLine) + [Environment]::NewLine + 'Use this to choose who to play through, who to deny and who to punish. Item gold leaves out unspent gold. It does not show shutdown value, position or cooldowns.')
+}
+
+function Get-PlanBlock {
+    if (-not $script:planText) { return '' }
+    return ([Environment]::NewLine + ("=== GAME PLAN (made at {0} from champions and roles; a prediction) ===" -f (Format-GameClock $script:planGameTime)) + [Environment]::NewLine + $script:planText + [Environment]::NewLine + 'Keep your calls consistent with this plan while the scoreboard supports it. When the current state contradicts it, follow the current state and name what changed in Reason. Do not repeat the plan to the player.')
+}
+
+function ConvertFrom-GamePlan {
+    # Returns only complete plans. Lines that name a champion of the wrong team are dropped.
+    param([string]$Text, $Data, [string]$MyTeam)
+    $labels = [ordered]@{ win = 'WIN'; carry = 'PLAY THROUGH'; threat = 'SHUT DOWN'; early = 'EARLY'; swing = 'SWING PLAY'; avoid = 'AVOID' }
+    $lines = @()
+    foreach ($key in $labels.Keys) {
+        $pattern = '(?im)^[\s*_-]*' + [regex]::Escape($labels[$key]) + '[\s*_]*:[\s*_]*(.+?)[\s*_]*$'
+        if ($Text -notmatch $pattern) { continue }
+        $value = "$($matches[1])".Trim()
+        if (-not $value) { continue }
+        if ($value.Length -gt 200) { $value = $value.Substring(0, 200).Trim() }
+        if ($key -in @('carry', 'threat')) {
+            $right = $false
+            if (($key -eq 'carry') -and ($value -match '(?i)\b(you|yourself)\b')) { $right = $true }
+            foreach ($p in $Data.allPlayers) {
+                if ((("$($p.team)" -eq $MyTeam) -eq ($key -eq 'carry')) -and "$($p.championName)" -and ($value.IndexOf("$($p.championName)", [System.StringComparison]::OrdinalIgnoreCase) -ge 0)) { $right = $true }
+            }
+            if (-not $right) { continue }
+        }
+        $lines += [pscustomobject]@{ key = $key; label = $labels[$key]; text = $value }
+    }
+    $found = @($lines | ForEach-Object { $_.key })
+    if (($found -notcontains 'win') -or ($found -notcontains 'swing') -or ($lines.Count -lt 4)) { return ,@() }
+    return ,@($lines)
+}
+
+function Publish-GamePlan {
+    param([string]$Status = 'ok')
+    Publish-Record -JsonPath $script:planMeta -Kind 'plan' -Status $Status -Text $script:planText -ErrorText '' -ObservedGameTime $script:planGameTime -Seq $script:seq -Extra @{ lines = @($script:planLines); role = $script:myPosition }
+}
+
+function Restore-GamePlan {
+    # AutoCoach can restart during a game. Do not pay for the same plan twice.
+    try { $saved = Get-Content -LiteralPath $script:planMeta -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { return }
+    if (($saved.status -ne 'ok') -or ("$($saved.sessionId)" -ne $script:sessionId) -or -not "$($saved.text)") { return }
+    $script:planText = "$($saved.text)"
+    $script:planLines = @($saved.lines)
+    try { $script:planGameTime = [double]$saved.observedGameTime } catch { $script:planGameTime = 0.0 }
+}
+
+function Test-GamePlanWanted {
+    # One plan per game, when all ten champions are known and it is still a plan.
+    param($Data, [double]$GameTime)
+    if ($script:planText -or $script:planProc -or ($script:planAttempts -ge 2) -or ($GameTime -gt 900)) { return $false }
+    $named = @($Data.allPlayers | Where-Object { "$($_.championName)" -and "$($_.team)" })
+    return ($named.Count -ge 10)
+}
+
+function Start-PlanWorker {
+    $script:planAttempts++
+    $planPrompt = "GAME PLAN REQUEST. The game is starting. Read all ten champions, roles and the champion pack, and decide how this player wins this game. The player is a skilled ranked solo-queue player who wants to carry: be specific to these champions and skip generic advice. This replaces the normal ===COACH=== output. Output only the line ===PLAN=== and then exactly these six lines, each at most 18 words:`r`nWIN: how this team wins this exact matchup, and when it is strongest`r`nPLAY THROUGH: the ally champion to invest in, or YOU, and why`r`nSHUT DOWN: the enemy champion to deny, and how`r`nEARLY: the player's most valuable plan before 14:00`r`nSWING PLAY: the one play that can swing this game, with its trigger`r`nAVOID: the mistake that loses this matchup`r`nUse champion names exactly as written in the game data. This is a prediction from champion identity, so do not claim positions, vision, cooldowns or camp states."
+    $prep = New-CoachPrompt -BasePrompt $planPrompt -Champ $script:sessionChamp -Role $script:myPosition -Kind 'plan'
+    if (-not $prep.Ok) { Write-Host "[$script:ts] Game plan skipped ($($prep.Error))." -ForegroundColor DarkGray; return }
+    $rid = Request-InferenceSlot -Kind 'plan' -IgnoreCooldown
+    if (-not $rid) { return }
+    $script:planRequestId = $rid
+    $script:planGameTime = $script:lastGameTime
+    $p = $null
+    try { $p = Start-CoachRun -ArgLine $prep.ArgLine -OutFile $script:planOut -ErrFile $script:planErr } catch { $p = $null }
+    if (-not $p) {
+        $script:inferencesThisGame = [math]::Max(0, $script:inferencesThisGame - 1)
+        Complete-Inference -RequestId $rid -Status 'failed' -Data @{ reason = 'could not start inference worker' }
+        $script:planRequestId = ''
+        return
+    }
+    Write-Host "[$script:ts] Making a game plan..." -ForegroundColor Cyan
+    $script:planProc = $p
+    $script:planWatch = [System.Diagnostics.Stopwatch]::StartNew()
+}
+
+function Update-PlanWorker {
+    param($Data, [string]$MyTeam)
+    if (-not $script:planProc) { return }
+    $exited = $true
+    try { $exited = $script:planProc.HasExited } catch { }
+    if (-not $exited) {
+        if ($script:planWatch.Elapsed.TotalSeconds -le $PlanTimeoutSeconds) { return }
+        Stop-PlanWorker -Status 'timeout'
+        return
+    }
+    $code = -1
+    try { $code = [int]$script:planProc.ExitCode } catch { }
+    $script:planProc = $null
+    $script:planWatch = $null
+    $lines = @()
+    if (($code -eq 0) -and ((Read-FileText $script:planOut) -match '(?s)===PLAN===\s*(.*)$')) { $lines = ConvertFrom-GamePlan -Text $matches[1] -Data $Data -MyTeam $MyTeam }
+    $rid = $script:planRequestId
+    $script:planRequestId = ''
+    if (-not $lines.Count) {
+        $reason = 'incomplete plan'
+        if ($code -ne 0) { $reason = "exit code $code" }
+        Complete-Inference -RequestId $rid -Status 'failed' -Data @{ reason = $reason }
+        Write-Host "[$script:ts] Game plan failed ($reason)." -ForegroundColor Red
+        return
+    }
+    Complete-Inference -RequestId $rid -Status 'ok'
+    $script:planLines = $lines
+    $script:planText = (($lines | ForEach-Object { "$($_.label): $($_.text)" }) -join "`r`n")
+    Publish-GamePlan
+    $null = Send-TimelineEvent -Kind 'advice' -AdviceKind 'note' -Text $script:planText -RequestId $rid -GameTime $script:planGameTime -Data @{ type = 'game_plan'; role = $script:myPosition }
+    Write-Host $script:planText -ForegroundColor Green
+}
+
+function Stop-PlanWorker {
+    param([string]$Status = 'cancelled')
+    if (-not $script:planProc) { return }
+    Complete-Inference -RequestId $script:planRequestId -Status $Status -Data @{ reason = $Status }
+    $script:planRequestId = ''
+    Stop-ProcessTree $script:planProc
+    $script:planProc = $null
+    $script:planWatch = $null
 }
 
 function Get-LocalAlertCandidates {
@@ -1046,6 +1261,12 @@ function Get-LocalAlertCandidates {
     }
 
     foreach ($situation in (Get-SituationCandidates -Data $Data -ActivePlayer $ActivePlayer -Me $Me -GameTime $GameTime)) { $candidates.Add($situation) }
+    $deadNow = ($Me -and ($Me.isDead -eq $true))
+    if ($script:wasDead -and $Me -and -not $deadNow) {
+        $call = Get-RespawnCall -Data $Data -Me $Me -GameTime $GameTime
+        if ($call) { $candidates.Add($call) }
+    }
+    $script:wasDead = $deadNow
     $kept = Remove-ConflictingAlerts -Candidates $candidates.ToArray() -Me $Me -NextObjective $NextObjective
     return ,@($kept)
 }
@@ -1053,7 +1274,7 @@ function Get-LocalAlertCandidates {
 function Test-QuietAlert {
     # Quiet mode keeps only calls that can change the next minute.
     param($Candidate)
-    if ($Candidate.Detector -in @('numbers_advantage', 'outnumbered', 'objective_uncontested_smite', 'objective_prep', 'baron_buff', 'baron_spawn', 'dragon_spawn')) { return $true }
+    if ($Candidate.Detector -in @('respawn_call', 'numbers_advantage', 'outnumbered', 'objective_uncontested_smite', 'objective_prep', 'baron_buff', 'baron_spawn', 'dragon_spawn')) { return $true }
     return (($Candidate.Detector -eq 'unspent_gold') -and ("$($Candidate.Text)" -match 'major buy|before you respawn'))
 }
 
@@ -1088,6 +1309,10 @@ function Select-LocalAlert {
     $script:lastAlertAtSec = $now
     $script:lastAlertScore = [double]$winner.PriorityScore
     $script:alertHistory.Add([pscustomobject]@{ Detector = $winner.Detector; FiredAtSec = $now; GameTime = $GameTime })
+    if ($winner.Detector -eq 'respawn_call') {
+        # It already says who is missing, so the plain numbers alerts would repeat it.
+        foreach ($same in @('numbers_advantage', 'outnumbered')) { $script:alertHistory.Add([pscustomobject]@{ Detector = $same; FiredAtSec = $now; GameTime = $GameTime }) }
+    }
     while ($script:alertHistory.Count -gt $script:AlertHistoryLimit) { $script:alertHistory.RemoveAt(0) }
     return $winner
 }
@@ -1183,10 +1408,43 @@ function Get-EventText {
     }
 }
 
+function Update-Roster {
+    # Player name to champion and team, so stored events can say who gained what.
+    param($Data)
+    $script:roster = @{}
+    $script:rosterTeam = ''
+    foreach ($p in $Data.allPlayers) {
+        foreach ($name in @((Get-PlayerLabel $p), "$($p.riotId)", "$($p.riotIdGameName)", "$($p.summonerName)")) {
+            if ($name) { $script:roster[$name.ToLowerInvariant()] = @{ Champ = "$($p.championName)"; Team = "$($p.team)" } }
+        }
+        if (Test-SamePlayer $p $Data.activePlayer) { $script:rosterTeam = "$($p.team)" }
+    }
+}
+
+function Get-EventFacts {
+    # Champion names and the side that gained. Empty values mean unknown.
+    param($Event)
+    $facts = @{ side = ''; actor = ''; target = '' }
+    $actor = $script:roster["$($Event.KillerName)".ToLowerInvariant()]
+    $target = $script:roster["$($Event.VictimName)".ToLowerInvariant()]
+    $winner = ''
+    if ($actor) { $facts.actor = $actor.Champ; $winner = $actor.Team }
+    if ($target) {
+        $facts.target = $target.Champ
+        # A tower or monster can also be the killer, so the victim decides the side.
+        if ($target.Team -eq 'ORDER') { $winner = 'CHAOS' } elseif ($target.Team -eq 'CHAOS') { $winner = 'ORDER' }
+    }
+    $structure = "$($Event.TurretKilled)$($Event.InhibKilled)"
+    if ($structure -match 'TOrder|_T1_') { $winner = 'CHAOS' } elseif ($structure -match 'TChaos|_T2_') { $winner = 'ORDER' }
+    if ($winner -and $script:rosterTeam) { if ($winner -eq $script:rosterTeam) { $facts.side = 'mine' } else { $facts.side = 'enemy' } }
+    return $facts
+}
+
 function Add-GameEvent {
     param($Event)
     if (-not $Event) { return }
     if (-not "$($Event.EventName)") { return }
+    if (("$($Event.EventName)" -eq 'GameEnd') -and ("$($Event.Result)" -in @('Win', 'Lose'))) { $script:gameResult = "$($Event.Result)".ToLowerInvariant() }
     $key = Get-EventKey $Event
     if ($script:eventKeys.ContainsKey($key)) { return }
     $script:eventKeys[$key] = $true
@@ -1194,17 +1452,18 @@ function Add-GameEvent {
     if (-not $text) { return }
     $script:eventHistory.Add([pscustomobject]@{ Key = $key; Time = [double]$Event.EventTime; Text = $text })
     $eventName = "$($Event.EventName)"
+    $facts = Get-EventFacts $Event
     if ($eventName -eq 'ChampionKill') {
         $script:forceTick = $true
-        $null = Send-TimelineEvent -Kind 'kill' -Label $text -Data @{ killer = "$($Event.KillerName)"; victim = "$($Event.VictimName)"; eventTime = [double]$Event.EventTime } -GameTime ([double]$Event.EventTime)
+        $null = Send-TimelineEvent -Kind 'kill' -Label $text -Data @{ killer = "$($Event.KillerName)"; victim = "$($Event.VictimName)"; eventTime = [double]$Event.EventTime; side = $facts.side; actor = $facts.actor; target = $facts.target } -GameTime ([double]$Event.EventTime)
     } elseif ($eventName -in @('DragonKill', 'BaronKill', 'HeraldKill', 'HordeKill')) {
         $script:forceTick = $true
-        $null = Send-TimelineEvent -Kind 'objective_taken' -Label $text -Data @{ eventName = $eventName; killer = "$($Event.KillerName)"; eventTime = [double]$Event.EventTime } -GameTime ([double]$Event.EventTime)
+        $null = Send-TimelineEvent -Kind 'objective_taken' -Label $text -Data @{ eventName = $eventName; killer = "$($Event.KillerName)"; eventTime = [double]$Event.EventTime; side = $facts.side; actor = $facts.actor; dragonType = "$($Event.DragonType)" } -GameTime ([double]$Event.EventTime)
     } elseif ($eventName -in @('TurretKilled', 'InhibKilled')) {
         $script:forceTick = $true
         $structureName = "$($Event.TurretKilled)"
         if ($eventName -eq 'InhibKilled') { $structureName = "$($Event.InhibKilled)" }
-        $null = Send-TimelineEvent -Kind 'structure_taken' -Label $text -Data @{ eventName = $eventName; structure = $structureName; eventTime = [double]$Event.EventTime } -GameTime ([double]$Event.EventTime)
+        $null = Send-TimelineEvent -Kind 'structure_taken' -Label $text -Data @{ eventName = $eventName; structure = $structureName; eventTime = [double]$Event.EventTime; side = $facts.side; actor = $facts.actor; target = $facts.target } -GameTime ([double]$Event.EventTime)
     }
     while ($script:eventHistory.Count -gt $script:EventHistoryLimit) { $script:eventHistory.RemoveAt(0) }
 }
@@ -1212,6 +1471,7 @@ function Add-GameEvent {
 function Add-GameEvents {
     param($Data)
     if (-not $Data.events -or -not $Data.events.Events) { return }
+    Update-Roster -Data $Data
     foreach ($e in $Data.events.Events) { Add-GameEvent -Event $e }
 }
 
@@ -1438,6 +1698,7 @@ function ConvertFrom-DeathReport {
 
 function Stop-Workers {
     param([string]$DeadReason = 'cancelled')
+    Stop-PlanWorker -Status $DeadReason
     if ($script:tickProc) {
         Complete-Inference -RequestId $script:tickRequestId -Status $DeadReason -Data @{ reason = $DeadReason }
         $script:tickRequestId = ''
@@ -1486,6 +1747,14 @@ function Start-Session {
     $script:tickFails = 0
     $script:nextTickAtSec = 0.0
     $script:coachSessionId = ''
+    $script:planAttempts = 0
+    $script:planText = ''
+    $script:planLines = @()
+    $script:planGameTime = 0.0
+    $script:wasDead = $false
+    $script:gameResult = ''
+    Restore-GamePlan
+    Update-Roster -Data $Data
     $script:seq = 0
     $script:snapHistory = New-Object 'System.Collections.Generic.List[object]'
     $script:eventHistory = New-Object 'System.Collections.Generic.List[object]'
@@ -1545,6 +1814,7 @@ function Start-Session {
     Publish-Record -JsonPath $script:coachMeta -TextPath $script:coachFile -Kind 'coach' -Status 'starting' -Text '' -ErrorText '' -ObservedGameTime $g.gameTime -Seq 0
     Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'idle' -Text '' -ErrorText '' -ObservedGameTime $g.gameTime -Seq 0
     Publish-Record -JsonPath $script:alertMeta -Kind 'alert' -Status 'idle' -Text '' -ErrorText '' -ObservedGameTime $g.gameTime -Seq 0
+    if (-not $script:planText) { Publish-GamePlan -Status 'idle' }
     Send-Coverage -Action 'start' -Reason $Reason
     $null = Send-GameStart
 }
@@ -1554,7 +1824,7 @@ function Close-Session {
     $wasActive = $script:sessionActive
     Stop-Workers -DeadReason 'cancelled'
     if ($wasActive) {
-        $null = Send-TimelineEvent -Kind 'game_end' -Label ("game end ({0})" -f $Reason) -Data @{ reason = $Reason; lastGameTime = [double]$script:lastGameTime } -GameTime $script:lastGameTime
+        $null = Send-TimelineEvent -Kind 'game_end' -Label ("game end ({0})" -f $Reason) -Data @{ reason = $Reason; lastGameTime = [double]$script:lastGameTime; result = $script:gameResult } -GameTime $script:lastGameTime
         Send-Coverage -Action 'stop' -Reason $Reason
     }
     $script:activeDeath = $null
@@ -1581,6 +1851,8 @@ function New-DeathRecord {
         KilledByChampion = $KilledByChampion
         Window = (Get-PreDeathWindow -Time $Time)
         Attempts = 0
+        Context = $Context
+        LocalShown = $false
         State = 'detected'
         Session = $script:sessionId
         Seq = $script:seq
@@ -1593,6 +1865,20 @@ function New-DeathRecord {
     $null = Send-TimelineEvent -Kind 'death' -Label ("died {0} to {1}" -f $clock, $Killer) -Data @{ clock = $clock; killer = $Killer; killedByChampion = [bool]$KilledByChampion; sessionSource = $script:sessionIdSource; gold = $Context.gold; objective = $Context.objective; objectiveIn = $Context.objectiveIn } -GameTime $Time
 }
 
+function Publish-DeathFailure {
+    # The player still gets the observed facts when the AI report fails.
+    param($Death, [string]$Reason)
+    if ($Death.LocalShown) { return }
+    $age = (Get-ElapsedSeconds) - [double]$Death.DetectedAtSec
+    if ($Death.Context -and ($Death.Context.Count -gt 0) -and ($age -le $MaxSourceAgeSeconds)) {
+        Publish-LocalDeathReport -Death $Death -Context $Death.Context -AiError $Reason
+        $Death.LocalShown = $true
+        return
+    }
+    $failText = ("DIED: {0} to {1} - report unavailable ({2})" -f $Death.Clock, $Death.Killer, $Reason)
+    Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'failed' -Text $failText -ErrorText $Reason -ObservedGameTime $Death.GameTime -Seq $Death.Seq -SourceAgeSec $age -Extra @{ eventId = $Death.Key; clock = $Death.Clock; killer = $Death.Killer; eventTime = $Death.Time; killedByChampion = [bool]$Death.KilledByChampion; role = $script:myPosition }
+}
+
 function Handle-DeathFailure {
     param([string]$Reason, [switch]$Permanent)
     Complete-Inference -RequestId $script:deathRequestId -Status 'failed' -Data @{ reason = $Reason }
@@ -1603,8 +1889,7 @@ function Handle-DeathFailure {
     $ad = $script:activeDeath
     if (-not $ad) { return }
     $ad.State = 'failed'
-    $failText = ("DIED: {0} to {1} - report unavailable ({2})" -f $ad.Clock, $ad.Killer, $Reason)
-    Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'failed' -Text $failText -ErrorText $Reason -ObservedGameTime $ad.GameTime -Seq $ad.Seq -SourceAgeSec ((Get-ElapsedSeconds) - [double]$ad.DetectedAtSec) -Extra @{ eventId = $ad.Key; clock = $ad.Clock; killer = $ad.Killer; eventTime = $ad.Time; killedByChampion = [bool]$ad.KilledByChampion; role = $script:myPosition }
+    Publish-DeathFailure -Death $ad -Reason $Reason
     Write-Host "[$script:ts] Death report failed ($Reason)." -ForegroundColor Red
     if ($Permanent -or ([int]$ad.Attempts -ge 3)) {
         $script:processedDeathKeys[$ad.Key] = $true
@@ -1625,8 +1910,8 @@ function Start-DeathWorker {
     }
     $windowBlock = "PRE-DEATH WINDOW (observed snapshots and events from your own game data; use these for OBSERVED lines):`r`n" + "$($ad.Window)"
     if (-not ("$($ad.Window)").Trim()) { $windowBlock = 'PRE-DEATH WINDOW: unavailable.' }
-    $deathPrompt = "DEATH REPORT. You just died at $($ad.Clock) to $($ad.Killer). The live game data, pre-death window, and your build intent are included below - answer directly from them. Do not output private chain-of-thought. Output the ===DEATH=== block exactly per your Death reports section: DIED, OBSERVED: lines (facts only, from supplied data), HYPOTHESIS: lines (possible explanations), NOW, NEXT, DO NOW. Say insufficient evidence if the data cannot support a cause. Max 12 lines total."
-    $prep = New-CoachPrompt -BasePrompt $deathPrompt -Champ $script:sessionChamp -Role $script:myPosition
+    $deathPrompt = "DEATH REPORT. You just died at $($ad.Clock) to $($ad.Killer). The live game data, pre-death window, and your build intent are included below - answer directly from them. Do not output private chain-of-thought. This report replaces the normal ===COACH=== output. Output only this block: the line ===DEATH===, then one line each for DIED: (clock and killer), up to three OBSERVED: lines (facts only, from supplied data), up to two HYPOTHESIS: lines (possible explanations), NOW: (what to do while dead), NEXT: (the first play after respawn), DO NOW: (one action). Say insufficient evidence if the data cannot support a cause. Max 12 lines total."
+    $prep = New-CoachPrompt -BasePrompt $deathPrompt -Champ $script:sessionChamp -Role $script:myPosition -Kind 'death'
     if (-not $prep.Ok) {
         if ("$($prep.Error)" -like 'prompt too large*') {
             Handle-DeathFailure -Reason $prep.Error -Permanent
@@ -1640,8 +1925,7 @@ function Start-DeathWorker {
         Write-Host "[$script:ts] Inference budget exhausted - death report for $($ad.Clock) unavailable." -ForegroundColor Yellow
         $script:deathState = 'failed'
         $ad.State = 'failed'
-        $failText = ("DIED: {0} to {1} - report unavailable (inference budget exhausted)" -f $ad.Clock, $ad.Killer)
-        Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'failed' -Text $failText -ErrorText 'budget exhausted' -ObservedGameTime $ad.GameTime -Seq $ad.Seq -SourceAgeSec $age -Extra @{ eventId = $ad.Key; clock = $ad.Clock; killer = $ad.Killer; eventTime = $ad.Time; killedByChampion = [bool]$ad.KilledByChampion; role = $script:myPosition }
+        Publish-DeathFailure -Death $ad -Reason 'inference budget exhausted'
         $script:processedDeathKeys[$ad.Key] = $true
         $script:lastDeathT = [math]::Max([double]$script:lastDeathT, [double]$ad.Time)
         $script:activeDeath = $null
@@ -1654,7 +1938,8 @@ function Start-DeathWorker {
     $script:deathRetryAtSec = 0.0
     $pending = ("PENDING|" + $ad.Clock + "|" + $ad.Killer)
     $pendingUntil = (Get-Date).ToUniversalTime().AddSeconds($DeathTimeoutSeconds).ToString('o')
-    Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'pending' -Text $pending -ErrorText '' -ObservedGameTime $ad.GameTime -Seq $ad.Seq -SourceAgeSec $age -Extra @{ requestId = $rid; eventId = $ad.Key; clock = $ad.Clock; killer = $ad.Killer; eventTime = $ad.Time; killedByChampion = [bool]$ad.KilledByChampion; pendingUntil = $pendingUntil; role = $script:myPosition }
+    # A retry must not replace the facts on screen with "analyzing".
+    if (-not $ad.LocalShown) { Publish-Record -JsonPath $script:deathMeta -TextPath $script:deathFile -Kind 'death' -Status 'pending' -Text $pending -ErrorText '' -ObservedGameTime $ad.GameTime -Seq $ad.Seq -SourceAgeSec $age -Extra @{ requestId = $rid; eventId = $ad.Key; clock = $ad.Clock; killer = $ad.Killer; eventTime = $ad.Time; killedByChampion = [bool]$ad.KilledByChampion; pendingUntil = $pendingUntil; role = $script:myPosition } }
     Write-Host "[$script:ts] Death detected at $($ad.Clock) (to $($ad.Killer)) - generating report... (attempt $($ad.Attempts))" -ForegroundColor Red
     $p = $null
     try { $p = Start-CoachRun -ArgLine $prep.ArgLine -OutFile $script:deathOut -ErrFile $script:deathErr } catch { $p = $null }
@@ -2084,7 +2369,7 @@ function Get-DecisionSnapshot {
 }
 
 function New-CoachPrompt {
-    param([string]$BasePrompt, [string]$Champ, [string]$Role = '')
+    param([string]$BasePrompt, [string]$Champ, [string]$Role = '', [string]$Kind = 'tick')
     $data = Get-LiveText -SourceFile $script:liveTmp
     $decisionContext = Get-DecisionSnapshot -SourceFile $script:liveTmp
     if (-not (Test-LiveDataAvailable -Text $data)) {
@@ -2173,7 +2458,13 @@ function New-CoachPrompt {
     # The documented Live Client Data API reports learned ability metadata, not cooldown remaining or cast events.
     # Never turn an unknown player-ultimate cooldown into an unconditional cast-now recommendation.
     $abilityReadinessBlock = [Environment]::NewLine + '=== PLAYER ABILITY READINESS LIMITATION ===' + [Environment]::NewLine + 'The current collector does not provide your abilities'' cooldown remaining or cast events. Ability rank/name only proves that an ability is learned; it does NOT prove that it is ready. Do not recommend casting your ultimate (R) immediately unless explicit current readiness is present in the supplied live data. Since this pipeline currently supplies no such readiness field, avoid immediate R-cast instructions; choose a useful alternative action or describe a future condition without claiming the ultimate is ready. This is about your own ability only and does not authorize enemy cooldown tracking.'
-    $full = $BasePrompt + $decisionBlock + $playbookBlock + $modeBlock + $macroBlock + $packBlock + $jungleBlock + $midBlock + $tempoBlock + $invadeBlock + $abilityReadinessBlock + (Get-FocusBlock) + "`r`n`r`n=== GAME DATA (live) ===`r`n" + $data + "`r`n=== BUILD INTENT (current champion only) ===`r`n" + $intent + "`r`n=== PREVIOUS READOUT ===`r`n" + $prev
+    $planBlock = ''
+    $keyBlock = ''
+    if ($Kind -ne 'plan') {
+        $planBlock = Get-PlanBlock
+        $keyBlock = Get-KeyPlayersBlock
+    }
+    $full = $BasePrompt + $decisionBlock + $playbookBlock + $modeBlock + $macroBlock + $packBlock + $jungleBlock + $midBlock + $tempoBlock + $invadeBlock + $abilityReadinessBlock + (Get-FocusBlock) + $planBlock + $keyBlock + "`r`n`r`n=== GAME DATA (live) ===`r`n" + $data + "`r`n=== BUILD INTENT (current champion only) ===`r`n" + $intent + "`r`n=== PREVIOUS READOUT ===`r`n" + $prev
     $geminiKeyFile = Join-Path $script:dataDir 'gemini_api_key.dpapi'
     if (Test-Path -LiteralPath $geminiKeyFile) {
         $workerExe = $env:LEAGUEHELPER_GEMINI_WORKER_EXE
@@ -2187,7 +2478,9 @@ function New-CoachPrompt {
             (-not $workerExe -and (-not $pythonCmd -or -not (Test-Path -LiteralPath $worker)))) {
             return [pscustomobject]@{ Ok = $false; Error = 'Gemini key is saved, but the bundled Gemini worker or Python is unavailable.'; Prompt = ''; ArgLine = '' }
         }
-        $promptFile = Join-Path $env:TEMP ('leaguehelper_gemini_' + $script:RunId + '_prompt.txt')
+        # One file per request kind: two workers can start in the same poll, and a
+        # shared file gave the death worker the live-tick prompt.
+        $promptFile = Join-Path $env:TEMP ('leaguehelper_gemini_' + $script:RunId + '_' + $Kind + '_prompt.txt')
         [System.IO.File]::WriteAllText($promptFile, $full, (New-Object System.Text.UTF8Encoding($false)))
         if ($workerExe -and (Test-Path -LiteralPath $workerExe)) {
             $script:coachExe = $workerExe
@@ -2293,6 +2586,10 @@ try {
                     $null = Send-TimelineEvent -Kind 'status' -Label ("disconnected after {0} failed polls" -f $script:apiFails) -Data @{ reason = 'live_client_unavailable'; lastGameTime = [double]$script:lastGameTime } -GameTime $script:lastGameTime
                     Publish-Record -JsonPath $script:coachMeta -TextPath $script:coachFile -Kind 'coach' -Status 'disconnected' -Text (Read-FileText $script:coachFile) -ErrorText 'live client unavailable' -ObservedGameTime $script:lastGameTime -Seq $script:seq -Extra @{ role = $script:myPosition }
                     Write-Host "[$script:ts] Live API unavailable - session kept, waiting for it to return." -ForegroundColor DarkGray
+                } elseif ($script:gameResult -and (((Get-ElapsedSeconds) - $script:apiDownSinceSec) -ge 15)) {
+                    # The client reported the result, so this is the end and not a dropped connection.
+                    Write-Host "[$script:ts] Game over - closing session." -ForegroundColor DarkGray
+                    Close-Session -Reason 'game_over'
                 } elseif (((Get-ElapsedSeconds) - $script:apiDownSinceSec) -ge $NoGameEndSeconds) {
                     Write-Host "[$script:ts] No live game for $([int]$NoGameEndSeconds)s - closing session (no_game_timeout)." -ForegroundColor DarkGray
                     Close-Session -Reason 'no_game_timeout'
@@ -2371,6 +2668,7 @@ try {
                     $script:gameStartAttempts = 0
                     $script:gameStartNextTrySec = 0.0
                     Write-Host "[$script:ts] Adopted server session id." -ForegroundColor DarkGray
+                    if ($script:planText) { Publish-GamePlan }
                 }
             }
             $null = Send-GameStart
@@ -2419,6 +2717,8 @@ try {
 
         # Local Beacon-style detectors are free: they never request an inference slot
         # and do not touch the existing forceTick / Gemini worker scheduling.
+        # A new life needs new advice, not the call from before the death.
+        if ($script:wasDead -and $me -and ($me.isDead -ne $true)) { $script:forceTick = $true }
         $localCandidates = Get-LocalAlertCandidates -Data $d -ActivePlayer $ap -Me $me -GameTime $gt -NextObjective $nextObj
         $localAlert = Select-LocalAlert -Candidates $localCandidates -GameTime $gt -Quiet:$settings.Quiet
         if ($localAlert) {
@@ -2433,6 +2733,9 @@ try {
         }
 
         Update-Workers
+        $myTeam = ''
+        if ($me) { $myTeam = "$($me.team)" }
+        Update-PlanWorker -Data $d -MyTeam $myTeam
 
         $bestKey = ''
         $bestT = -1.0
@@ -2471,7 +2774,9 @@ try {
             }
         }
 
-        if ($useAi -and -not $script:tickProc -and (((Get-ElapsedSeconds) -ge $script:nextTickAtSec) -or ($script:forceTick -and (Test-ForcedTickAllowed -GameTime $gt)))) {
+        # The plan goes first, so that the first advice already follows it.
+        if ($useAi -and $myTeam -and (Test-GamePlanWanted -Data $d -GameTime $gt)) { Start-PlanWorker }
+        if ($useAi -and -not $script:planProc -and -not $script:tickProc -and (((Get-ElapsedSeconds) -ge $script:nextTickAtSec) -or ($script:forceTick -and (Test-ForcedTickAllowed -GameTime $gt)))) {
             $script:forceTick = $false
             Start-TickWorker
         }
@@ -2481,7 +2786,7 @@ try {
 } finally {
     try { Close-Session -Reason 'collector_stopped' } catch { }
     Stop-Workers -DeadReason 'cancelled'
-    foreach ($f in @($script:liveTmp, $script:scriptOut, ($script:scriptOut + '.err'), $script:tickOut, $script:tickErr, $script:deathOut, $script:deathErr)) {
+    foreach ($f in @($script:liveTmp, $script:scriptOut, ($script:scriptOut + '.err'), $script:tickOut, $script:tickErr, $script:deathOut, $script:deathErr, $script:planOut, $script:planErr)) {
         Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
     }
     if ($script:InstanceMutex -and $ownsMutex) {

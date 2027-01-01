@@ -51,7 +51,7 @@ Make better game decisions through useful, contextual and timely recommendations
 
 The application should identify situations that actually affect the outcome of games.
 
-The target is a skilled ranked solo-queue player with specialties, climbing up to Diamond. Ranked Summoner's Rift only, and an AI key is expected. See ADR-001 in docs/DECISIONS.md.
+The target is a skilled ranked solo-queue player with specialties who wants to carry, climbing up to Masters. Ranked Summoner's Rift only, and an AI key is expected. See ADR-001 in docs/DECISIONS.md.
 
 Prioritize:
 - Game-state understanding.
@@ -73,6 +73,10 @@ Avoid:
 - Repeating obvious information.
 - Cosmetic development disguised as major product progress.
 - Adding complex features without a clear benefit.
+
+One excellent recommendation beats ten mediocre ones. Each should be specific, short, possible right now and backed by observed evidence. Say what is uncertain. Advising against a play is as valuable as finding one. Never recommend a fight or an objective without checking numbers and obvious danger first. The product is not a general chatbot.
+
+Neeko jungle is a test case. Do not hardcode champion logic for it.
 
 Do not optimize for the number of alerts.
 

@@ -19,6 +19,7 @@ DEFAULT_BUDGET = int(os.environ.get('LEAGUEHELPER_INFERENCE_BUDGET', '40'))
 MAX_TEXT = 4000
 MAX_JSON = 8000
 SCHEMA_VERSION = 3
+SAMPLE_LABEL = 'progress_sample'
 
 _lock = threading.Lock()
 
@@ -366,13 +367,15 @@ def record_coverage(action, session_id=None, at=None, source='producer', payload
                         at=at, source=source)
 
 
-def record_advice(kind, text, t_game=None, session_id=None, meta=None):
+def record_advice(kind, text, t_game=None, session_id=None, meta=None, game_id=None):
     kind = _clean(kind, 32) or 'coach'
     if kind not in ADVICE_KINDS:
         kind = 'note'
     session_id = _clean(session_id, 128)
     with _writer() as con:
-        game_id = _game_id_for(con, session_id)
+        # A restarted AutoCoach can split one session into two rows, so a review names its game.
+        if game_id is None:
+            game_id = _game_id_for(con, session_id)
         if session_id and game_id is None:
             _quarantine(con, session_id, 'advice:' + kind, payload=meta, text=text)
             return {'ok': True, 'kind': kind, 'gameId': None,

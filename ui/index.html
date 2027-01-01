@@ -718,7 +718,7 @@
 
   /* ─── REVIEW ──────────────────────────────────────────────── */
   .review {
-    flex: 0 1 auto; min-height: 0;
+    flex: 0 0 auto;
     border: 1px solid var(--line-m);
     border-radius: var(--r-lg);
     background: var(--card);
@@ -772,6 +772,8 @@
   .habit .marks i.hit { color: #F43F5E; }
   .habit.focus { border-left: 2px solid var(--teal); padding-left: 10px; }
   .habit .goal { flex-basis: 100%; color: var(--teal); }
+  #gamePlanList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); column-gap: 24px; }
+  #gamePlanList .habit b { flex-basis: 130px; }
   .trendstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 11px; color: var(--dim); min-height: 15px; }
   .trendstrip .trlabel {
     display: inline-flex; align-items: center; gap: 5px;
@@ -1111,6 +1113,13 @@
       </section>
     </div>
 
+    <!-- ── AI game plan and who matters now ───────────────── -->
+    <section class="habits" id="gamePlanPanel" aria-labelledby="gamePlanTitle" hidden>
+      <h2 id="gamePlanTitle">GAME PLAN</h2>
+      <p class="trnote" id="gamePlanNote"></p>
+      <div id="gamePlanList"></div>
+    </section>
+
     <!-- ── Objective prep warning ─────────────────────────── -->
     <div class="objprep" id="objectivePrep" hidden></div>
 
@@ -1226,6 +1235,14 @@
   <!-- REVIEW VIEW                                             -->
   <!-- ════════════════════════════════════════════════════════ -->
   <main id="reviewView" class="view" role="tabpanel" aria-labelledby="modeReview" hidden>
+
+    <!-- The play that swung the last game -->
+    <section class="habits" id="swingPanel" aria-labelledby="swingTitle" hidden>
+      <h2 id="swingTitle">THE PLAY THAT SWUNG THE GAME</h2>
+      <p class="trnote" id="swingNote" role="status" aria-live="polite"></p>
+      <div id="swingList"></div>
+      <button class="mbtn" id="swingAsk" type="button" hidden>Ask the AI to review this game</button>
+    </section>
 
     <!-- Post-game review card -->
     <div class="review" id="reviewPanel" style="display:none">
@@ -3144,6 +3161,7 @@ async function pollGame(){
     if (seq !== gameSeq) return;
     if (r.badJson || r.json == null) { gameTrouble('UI server sent malformed data', 'malformed', 'unreadable JSON'); return; }
     handleGame(r.json);
+    renderGamePlan(r.json);
   } catch (e) {
     if (seq === gameSeq) {
       serverReachable = false;
@@ -3826,6 +3844,81 @@ async function pollHabits(){
     renderHabits(r.status === 404 ? null : r.json);
   } catch (e) { /* keep the last view */ }
 }
+
+function planRowHtml(label, text){
+  return `<div class="habit"><b>${esc(label)}</b><span>${esc(text)}</span></div>`;
+}
+
+let lastGamePlan = null;
+function renderGamePlan(game){
+  const panel = document.getElementById('gamePlanPanel');
+  if (!panel) return;
+  const live = isObj(game) && game.inGame === true;
+  const plan = live && isObj(lastGamePlan) && lastGamePlan.sessionId === game.sessionId && isObj(lastGamePlan.plan) ? lastGamePlan.plan : null;
+  const people = live && isObj(game.summary) && isObj(game.summary.keyPlayers) ? game.summary.keyPlayers : {};
+  let html = plan && Array.isArray(plan.lines) ? plan.lines.filter(isObj).map(l => planRowHtml(String(l.label), String(l.text))).join('') : '';
+  [['carry', 'Ahead on your team'], ['threat', 'Ahead on theirs'], ['punish', 'Behind on theirs']].forEach(([key, label]) => {
+    const p = isObj(people[key]) ? people[key] : null;
+    if (!p) return;
+    const lead = num(p.lead);
+    html += planRowHtml(label, `${p.me ? 'You' : p.champ} ${p.k}/${p.d}` +
+      (lead == null ? '' : `, ${lead > 0 ? '+' : ''}${lead} item gold against the same role`));
+  });
+  panel.hidden = !html;
+  document.getElementById('gamePlanNote').textContent = plan
+    ? 'Made by the AI at the start from champions and roles. It is a prediction.' : '';
+  document.getElementById('gamePlanList').innerHTML = html;
+}
+
+async function pollGamePlan(){
+  try {
+    const r = await fetchJson('/api/game-plan', 8000);
+    lastGamePlan = r.ok ? r.json : null;
+  } catch (e) { /* keep the last plan */ }
+}
+
+let swingGameId = null;
+function renderSwing(j){
+  const panel = document.getElementById('swingPanel');
+  if (!panel) return;
+  if (!isObj(j) || !j.ok || j.status === 'no_game') { panel.hidden = true; return; }
+  panel.hidden = false;
+  swingGameId = num(j.gameId);
+  const result = j.result === 'win' ? ', win' : (j.result === 'lose' ? ', loss' : '');
+  const notes = {
+    working: 'The AI is reviewing this game.',
+    ready: 'Moments and times come from the recording. The explanation is the AI\'s reading of them.',
+    basic: 'This is the largest recorded swing. ' + (j.canAsk ? '' : 'Connect Gemini in Setup for an explanation.'),
+    not_enough_data: 'Too little of this game was recorded to find a deciding play.'
+  };
+  document.getElementById('swingNote').textContent = `${j.champ || 'Last game'}${result}. ${notes[j.status] || ''}`;
+  const v = isObj(j.review) ? j.review : {};
+  const row = (label, m) => isObj(m) ? `<div class="habit"><b>${esc(label)} (${esc(String(m.clock))})</b><span>` +
+    `${m.why ? esc(String(m.why)) + '<br>' : ''}<small>${esc(String(m.what))}${m.note ? '. ' + esc(String(m.note)) : ''}</small></span></div>` : '';
+  document.getElementById('swingList').innerHTML = row('Deciding play', v.swing) + row('Best chance missed', v.missed) +
+    (v.next ? `<div class="habit focus"><b>Next game</b><span class="goal">${esc(String(v.next))}</span></div>` : '');
+  document.getElementById('swingAsk').hidden = !(j.status === 'basic' && j.canAsk);
+}
+
+async function pollSwing(){
+  try {
+    const r = await fetchJson('/api/game-review', 8000);
+    renderSwing(r.ok ? r.json : null);
+  } catch (e) { /* keep the last review */ }
+}
+
+document.getElementById('swingAsk').addEventListener('click', async () => {
+  const note = document.getElementById('swingNote'), button = document.getElementById('swingAsk');
+  if (swingGameId == null) return;
+  button.disabled = true;
+  note.textContent = 'The AI is reviewing this game.';
+  try {
+    const r = await postJson('/api/game-review', { gameId: swingGameId }, 100000);
+    if (r.ok) renderSwing(r.json);
+    else note.textContent = (r.json && r.json.message) || 'The review failed. Try again.';
+  } catch (e) { note.textContent = 'The review did not finish. Try again.'; }
+  button.disabled = false;
+});
 
 let planEditorAvailable = null;
 
@@ -4574,6 +4667,8 @@ if (reviewCloseEl) reviewCloseEl.addEventListener('click', () => {
 });
 scheduleLoop(pollTrends, 15000);
 scheduleLoop(pollHabits, 30000);
+scheduleLoop(pollGamePlan, 5000);
+scheduleLoop(pollSwing, 15000);
 const trToggleEl = document.getElementById('trToggle');
 if (trToggleEl) trToggleEl.addEventListener('click', () => {
   trendsOpen = !trendsOpen;

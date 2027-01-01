@@ -74,6 +74,7 @@ $arguments = @(
     '--hidden-import', 'ui.gemini',
     '--hidden-import', 'ui.debugmode',
     '--hidden-import', 'ui.habits',
+    '--hidden-import', 'ui.swing',
     '--hidden-import', 'tools.single_instance',
     '--hidden-import', 'tools.installer_updater',
     '--hidden-import', 'tools.generate_icon',

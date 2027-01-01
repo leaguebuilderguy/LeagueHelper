@@ -41,7 +41,7 @@ The goal is not to maximize the number of alerts.
 
 ### Target player (set by the user, 2027-01-01)
 
-- Ranked solo queue carry, up to Diamond. A skilled player with champion and role specialties who can swing a game hard with the right plays.
+- Ranked solo queue carry, up to Masters (raised from Diamond by the user, 2027-01-01). A skilled player with champion and role specialties who can swing a game hard with the right plays.
 - Not for casual players, or for players without a specialty. Do not simplify advice for them.
 - Ranked Summoner's Rift only. Do not add Swiftplay, ARAM or other mode support.
 - An AI API key is expected. AI coaching is the core of the product, not an optional extra.
@@ -308,6 +308,8 @@ It must preserve:
 Do not make the dashboard and overlay independently decide which recommendation wins.
 
 The common server-side selection contract remains the source of truth.
+
+One rule on top of the priorities (2027-01-01): a newer call that makes an older one wrong wins. The respawn call ends the death report, and AI advice made after an objective reminder replaces that reminder. See docs/CONTRACTS.md.
 
 The dashboard and overlay currently keep limited fallback logic for when no server action is available (see docs/ARCHITECTURE.md). It must not be expanded into a competing selector.
 
@@ -583,3 +585,15 @@ Decision:
 - A habit is reported only from fully recorded games, with its sample size, after at least 3 judged games. Missing data is unknown, not clean. Habits describe what happened and never claim a cause or a player's state of mind.
 - Only one goal is active at a time. A starter goal must be labelled as not based on history.
 - Objective timers are the ranked Summoner's Rift timers, from one rule set per language (common.ps1 and ui/server.py).
+
+## ADR-027: One AI Plan Before and One AI Review After Each Game
+
+Status: Accepted (approved by the user, 2027-01-01)
+
+Decision:
+
+- AutoCoach asks the AI for one game plan per game, from champions and roles. It is a labelled prediction. Later advice follows it only while the scoreboard supports it. It counts against the 40 requests per game.
+- After a real game ending the server asks the AI once which play swung the game. Code finds the moments and measures them. The AI chooses among those and explains them, and an answer that names any other moment is rejected. This is the one automatic exception to ADR-023, which still covers questions about single recommendations.
+- Neither runs without an AI key or in Quiet Climb Mode. Without an AI answer the Review page shows the measured moment with no explanation.
+- The respawn call and the key players use alive state, respawn timers, K/D and item gold only. Cooldowns, positions and waves stay unknown (ADR-007, ADR-024).
+- Their thresholds are starting values, not calibrated ones. Change them from real recorded games.

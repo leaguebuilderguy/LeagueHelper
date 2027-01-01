@@ -100,7 +100,8 @@
     overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent;
     white-space: normal; overflow-wrap: anywhere;
   }
-  .line .text, #death .dtext { font-size: calc(var(--action-font-size) * var(--advice-scale)); line-height: 1.35; }
+  /* --fit is lowered by fitCard() when the text is taller than the card. */
+  .line .text, #death .dtext { font-size: calc(var(--action-font-size) * var(--advice-scale) * var(--fit, 1)); line-height: 1.35; }
   .line .glyph, #death .dtag {
     flex: 0 0 auto; align-self: flex-start; padding: 5px 8px; border-radius: 7px;
     font: 700 12px/1 var(--mono); letter-spacing: .1em;
@@ -115,7 +116,7 @@
   #donow[data-kind="alert"] { --accent: #FB923C; --accent-bg: rgba(251,146,60,.16); }
   #donow[data-kind="objective"] { --accent: #38BDF8; --accent-bg: rgba(56,189,248,.16); }
   #donow[data-kind="death"] { --accent: var(--rose); --accent-bg: rgba(244,63,94,.18); }
-  #donow .why { margin-top: 7px; font-size: max(13px, .74em); font-weight: 500; line-height: 1.4; color: #B4BECC; }
+  #donow .why { -webkit-box-orient: vertical; overflow: hidden; margin-top: 7px; font-size: max(12px, .74em); font-weight: 500; line-height: 1.4; color: #B4BECC; }
   #nextrec { border-left: 2px solid var(--indigo); }
   #nextrec .glyph { color: #A5A8FF; background: rgba(99,102,241,.18); }
   #nextrec .text { color: #C3CBD8; }
@@ -124,13 +125,13 @@
   #death .dtag { background: rgba(244,63,94,.18); color: var(--rose); }
   #death .dtext { color: var(--rose); font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
   #death .ddetail { display: flex; flex-direction: column; gap: 4px; }
-  #death .drow { display: flex; flex: 0 0 auto; gap: 10px; font-size: max(12px, calc(var(--action-font-size) * var(--advice-scale) * .72)); line-height: 1.35; }
+  #death .drow { display: flex; flex: 0 0 auto; gap: 10px; font-size: max(11px, calc(var(--action-font-size) * var(--advice-scale) * .72 * var(--fit, 1))); line-height: 1.35; }
   #death .drow .k { flex: 0 0 auto; min-width: 3.4em; font-weight: 700; font-size: .82em; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
   #death .drow .v { min-width: 0; overflow-wrap: anywhere; }
   #death .drow.do .k { color: var(--rose); }
   #death.do-now-shown .drow.do { display: none; } /* already shown in the DO NOW card */
   /* Game summary: one slim strip that unfolds into a small scoreboard. */
-  #infoCard { flex-direction: column; gap: 0; padding: 7px 12px; font-size: 13px; }
+  #infoCard { flex-direction: column; gap: 0; padding: 7px 12px; font-size: calc(13px * var(--fit, 1)); }
   #infoCard .islim { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
   #infoCard .islim span, #infoCard .irow b { white-space: nowrap; font-variant-numeric: tabular-nums; }
   #infoCard .islim span { color: var(--dim); }
@@ -143,6 +144,11 @@
   #infoCard .irow { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
   #infoCard .irow span { min-width: 0; color: var(--dim); overflow-wrap: anywhere; }
   #infoCard .irow b { font-family: var(--mono); color: #FFFFFF; }
+  #infoCard .iplan { padding: 3px 0; line-height: 1.35; color: #FFFFFF; overflow-wrap: anywhere; }
+  #infoCard .iplan i { margin-right: 6px; font: 700 .8em/1 var(--mono); letter-spacing: .06em; color: var(--dim); }
+  #infoCard .iplan.carry i, #infoCard .iplan.punish i { color: var(--emerald); }
+  #infoCard .iplan.threat i { color: var(--rose); }
+  #infoCard .iplan.swing i { color: var(--teal); }
   #infoCard .igoal { padding-top: 5px; margin-top: 5px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
   #infoCard .igoal:empty { display: none; }
   #infoCard .igoal small { display: block; font-size: 12px; font-weight: 500; color: var(--dim); }
@@ -346,7 +352,7 @@ var gameSession = null;
 var anchor = { t: 0, at: 0 };
 var lastGoodAt = 0;
 var dragonNext = null, baronNext = null, elderNext = false;
-var summaryState = null, focusState = null, infoOverride = null, infoAutoOpen = false, renderedInfoKey = '';
+var summaryState = null, focusState = null, gamePlan = null, infoOverride = null, infoAutoOpen = false, renderedInfoKey = '';
 
 var coachState = null;
 var deathState = null;
@@ -527,9 +533,13 @@ function renderTimers(t){
 
 /* Game summary. Auto opens it while dead and at the start, when reading is safe. */
 var INFO_START_SEC = 90;
+/* The AI needs up to a minute for the plan, so leave time to read it. */
+function planIsNew(t){
+  return !!(gamePlan && gamePlan.sessionId === gameSession && t != null && t < Math.min(240, gamePlan.gameTime + 90));
+}
 function infoOpen(t){
   var auto = overlayPrefs.infoMode === 'open' || (overlayPrefs.infoMode === 'auto' &&
-    ((summaryState && summaryState.meDead === true) || (t != null && t < INFO_START_SEC)));
+    ((summaryState && summaryState.meDead === true) || (t != null && (t < INFO_START_SEC || planIsNew(t)))));
   // A manual choice lasts until the automatic state changes again.
   if (auto !== infoAutoOpen) { infoAutoOpen = auto; infoOverride = null; }
   return infoOverride == null ? auto : infoOverride;
@@ -559,6 +569,24 @@ function infoRows(s){
   }
   return rows;
 }
+function planRow(key, label, text){
+  return '<div class="iplan ' + esc(key) + '"><i>' + esc(label) + '</i>' + esc(privacyText(text, privacyStrict)) + '</div>';
+}
+/* At the start: the whole plan. Later: who matters now, and the play to look for. */
+function planRows(s, t){
+  var lines = gamePlan && gamePlan.sessionId === gameSession ? gamePlan.lines : [];
+  if (lines.length && t != null && (t < INFO_START_SEC || planIsNew(t)))
+    return lines.map(function(l){ return planRow(l.key, l.label, l.text); }).join('');
+  var out = '', people = isObj(s) && isObj(s.keyPlayers) ? s.keyPlayers : {};
+  [['carry', 'PLAY THROUGH'], ['threat', 'SHUT DOWN'], ['punish', 'PUNISH']].forEach(function(r){
+    var p = isObj(people[r[0]]) ? people[r[0]] : null;
+    if (!p || !p.champ) return;
+    var lead = signed(p.lead, true);
+    out += planRow(r[0], r[1], (p.me ? 'You' : p.champ) + ' ' + p.k + '/' + p.d + (lead && lead.cls ? ', ' + lead.text + ' items' : ''));
+  });
+  lines.forEach(function(l){ if (l.key === 'swing') out += planRow(l.key, l.label, l.text); });
+  return out;
+}
 var SAMPLE_SUMMARY = { kills: { mine: 12, enemy: 9 }, itemGoldDiff: 2100, down: { mine: 0, enemy: 1 },
   opponent: { champ: 'Opponent', csDiff: -8, levelDiff: 1, itemGoldDiff: -350 } };
 var SAMPLE_FOCUS = { goal: 'SAMPLE \u2014 your goal for this game.', progress: 'On track', state: 'good', evidence: '' };
@@ -570,16 +598,19 @@ function renderInfo(t){
   var focus = sample ? SAMPLE_FOCUS : (focusState && focusState.sessionId === gameSession ? focusState : null);
   var rows = isObj(s) ? infoRows(s) : [];
   var open = infoOpen(t) || layoutEditMode;
-  var show = layoutEditMode || (inGame && overlayPrefs.infoMode !== 'off' && (rows.length > 0 || !!focus));
+  var show = layoutEditMode || (inGame && overlayPrefs.infoMode !== 'off' && (rows.length > 0 || !!focus || !!gamePlan));
   card.style.display = show ? 'flex' : 'none';
   card.classList.toggle('open', open);
   if (!show) return;
-  var slim = '', body = '', goal = '';
+  var slim = '', body = '', goal = '', people = sample ? '' : planRows(s, t);
+  // Nobody needs an empty scoreboard while reading the plan at the start.
+  var planOnly = !!people && t != null && !(s && s.meDead) && (t < INFO_START_SEC || planIsNew(t));
   rows.forEach(function(r){
     var value = '<b class="' + r.cls + '">' + esc(r.text) + '</b>';
     if (r.slim) slim += '<span>' + r.slim + ' ' + value + '</span>';
-    body += '<div class="irow"><span>' + esc(r.label) + '</span>' + value + '</div>';
+    if (!planOnly) body += '<div class="irow"><span>' + esc(r.label) + '</span>' + value + '</div>';
   });
+  body += people;
   if (focus) goal = esc(privacyText(focus.goal, privacyStrict)) +
     '<small class="' + (focus.state === 'watch' || focus.state === 'missed' ? focus.state : '') + '">' + esc(focus.progress || '') + '</small>' +
     (focus.evidence ? '<small class="ievidence">' + esc(focus.evidence) + '</small>' : '');
@@ -595,6 +626,39 @@ function applyFocus(j){
   focusState = f && typeof f.goal === 'string' ? { goal: f.goal, progress: String(f.progress || ''),
     state: String(f.state || ''), evidence: String(f.evidence || ''), sessionId: gameSession } : null;
   renderInfo(clockNow());
+}
+function applyPlan(j){
+  var p = isObj(j) && j.ok !== false && isObj(j.plan) && Array.isArray(j.plan.lines) ? j.plan : null;
+  gamePlan = p && inGame && String(j.sessionId) === String(gameSession) ? { sessionId: gameSession, gameTime: num(p.gameTime) || 0,
+    lines: p.lines.filter(isObj).map(function(l){ return { key: String(l.key || ''), label: String(l.label || ''), text: String(l.text || '') }; }) } : null;
+  renderInfo(clockNow());
+}
+/* The overlay is click-through in a game, so text that needs scrolling is simply
+   cut off. Shrink it first, then shorten the last reasons. The instruction stays. */
+var FIT_STEPS = [1, 0.92, 0.84, 0.76, 0.68];
+function fitCard(id, boxId){
+  var el = document.getElementById(id), box = document.getElementById(boxId);
+  if (!el || !box || !el.style.setProperty || el.style.display === 'none') return;
+  var over = function(){ return box.scrollHeight > box.clientHeight + 1 || el.scrollHeight > el.clientHeight + 1; };
+  var why = box.querySelectorAll ? box.querySelectorAll('.why') : [];
+  var i;
+  for (i = 0; i < why.length; i++) { why[i].style.display = ''; why[i].style.webkitLineClamp = ''; }
+  for (i = 0; i < FIT_STEPS.length; i++) {
+    el.style.setProperty('--fit', String(FIT_STEPS[i]));
+    if (!over()) return;
+  }
+  for (i = why.length - 1; i >= 0 && over(); i--) {
+    // End the reason with "..." where the card ends; leave it out only without room for one line.
+    why[i].style.display = '-webkit-box';
+    for (var lines = 12; lines >= 1 && over(); lines--) why[i].style.webkitLineClamp = String(lines);
+    if (over()) why[i].style.display = 'none';
+  }
+}
+function fitCards(){
+  fitCard('donow', 'donowText');
+  fitCard('nextrec', 'nextText');
+  fitCard('death', 'deathDetail');
+  fitCard('infoCard', 'infoBody');
 }
 window.__leagueHelperToggleInfo = function(){
   if (overlayPrefs.infoMode === 'off') return;
@@ -614,6 +678,7 @@ function tick(){
   renderInfo(t);
   paintConn();
   refreshAction();
+  fitCards();
   renderDeath();
 }
 
@@ -1025,6 +1090,7 @@ function applyGame(j){
     elderNext = false;
     summaryState = null;
     focusState = null;
+    gamePlan = null;
     infoOverride = null;
     if (wasLive) {
       clearTransient();
@@ -1114,6 +1180,14 @@ async function pollFocus(){
     var r = await getJson('/api/focus', 6000);
     applyFocus(r.ok ? r.json : null);
   } catch (e) { applyFocus(null); }
+}
+
+async function pollGamePlan(){
+  if (!inGame) return;
+  try {
+    var r = await getJson('/api/game-plan', 6000);
+    if (r.ok) applyPlan(r.json);
+  } catch (e) {}
 }
 
 async function pollDebug(){
@@ -1446,6 +1520,7 @@ function init(){
   scheduleLoop(pollActionGuarded, pollParam);
   scheduleLoop(pollTimelineGuarded, Math.max(pollParam, 5000));
   scheduleLoop(pollFocus, Math.max(pollParam, 5000));
+  scheduleLoop(pollGamePlan, Math.max(pollParam, 5000));
   scheduleLoop(pollDebug, 30000);
   setInterval(tick, 250);
 }
@@ -1465,6 +1540,7 @@ var testApi = {
   parsePreset: parsePreset,
   defaultRects: defaultRects, fitRect: fitRect, moveRect: moveRect, resizeRect: resizeRect,
   currentRect: currentRect, elementIds: ELEMENT_IDS, minSize: MIN_SIZE,
+  applyPlan: applyPlan,
   setDebug: function(value){ debugMode = !!value; renderDiagnostics(); },
   privacyText: privacyText,
   sessionMatches: sessionMatches,

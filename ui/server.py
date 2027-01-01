@@ -29,13 +29,14 @@ try:
 except ImportError:
     msvcrt = None
 if __package__:  # package context: keep one module identity (ui.*)
-    from . import debugmode, habits, packs, purchase, review, timeline, trends, updater, gemini
+    from . import debugmode, habits, packs, purchase, review, swing, timeline, trends, updater, gemini
 else:  # direct script (python3 ui/server.py)
     import debugmode
     import habits
     import packs
     import purchase
     import review
+    import swing
     import timeline
     import trends
     import updater
@@ -105,6 +106,7 @@ COACH_FILE = os.path.join(DATA_DIR, 'coach_latest.txt')
 COACH_META_FILE = os.path.join(DATA_DIR, 'coach_latest.json')
 DEATH_FILE = os.path.join(DATA_DIR, 'death_latest.txt')
 DEATH_META_FILE = os.path.join(DATA_DIR, 'death_latest.json')
+PLAN_META_FILE = os.path.join(DATA_DIR, 'plan_latest.json')
 ALERT_META_FILE = os.path.join(DATA_DIR, 'alert_latest.json')
 EPOCH_FILE = os.path.join(DATA_DIR, 'game_epoch.json')
 TOKEN_FILE = os.path.join(DATA_DIR, 'dashboard_token.txt')
@@ -903,6 +905,44 @@ def objective_timers(dragon_kills, baron_kills):
             'baronNext': baron + 360 if baron is not None else 1200}
 
 
+# One finished component more than the opponent is a lead worth naming. Not calibrated.
+KEY_PLAYER_GOLD = 1000
+
+
+def key_players(my_team, enemy_team):
+    """Who to play through, deny and punish, from scoreboard values only.
+
+    Each player is compared with the enemy in the same role. Supports are left
+    out because their item gold says little about how dangerous they are.
+    """
+    def role(p):
+        return str(p.get('pos') or '').upper()
+
+    def rated(team, others):
+        rows = []
+        for p in team:
+            if not role(p) or role(p) == 'UTILITY' or p.get('k') is None or p.get('d') is None:
+                continue
+            same = [o for o in others if role(o) == role(p)]
+            lead = None
+            if len(same) == 1 and p.get('value') is not None and same[0].get('value') is not None:
+                lead = p['value'] - same[0]['value']
+            rows.append({'champ': p.get('champ'), 'me': bool(p.get('me')), 'k': p['k'], 'd': p['d'], 'lead': lead})
+        return rows
+
+    def strength(row):
+        return (row['lead'] or 0) + 300 * (row['k'] - row['d'])
+
+    def ahead(rows):
+        rows = [r for r in rows if r['k'] >= r['d'] and ((r['lead'] or 0) >= KEY_PLAYER_GOLD or r['k'] - r['d'] >= 4)]
+        return max(rows, key=strength) if rows else None
+
+    enemies = rated(enemy_team, my_team)
+    weak = [r for r in enemies if r['lead'] is not None and r['lead'] <= -KEY_PLAYER_GOLD and r['d'] >= 3 and r['d'] > r['k']]
+    return {'carry': ahead(rated(my_team, enemy_team)), 'threat': ahead(enemies),
+            'punish': min(weak, key=strength) if weak else None}
+
+
 def game_summary(me, my_team, enemy_team, now):
     """One-glance comparison built only from scoreboard values."""
     def total(team, key):
@@ -926,6 +966,7 @@ def game_summary(me, my_team, enemy_team, now):
         'down': {'mine': len(down(my_team)), 'enemy': len(enemy_down)},
         'enemyBackAt': round(now + min(timed), 1) if timed and now is not None else None,
         'meDead': me.get('dead') if me else None,
+        'keyPlayers': key_players(my_team, enemy_team),
         'opponent': {
             'champ': opponent['champ'],
             'csDiff': diff(me.get('cs'), opponent.get('cs')),
@@ -1686,6 +1727,7 @@ def read_death_structured(now=None, path=None):
         'gameClock': _death_text(obj.get('gameClock'), 32),
         'killer': _death_text(obj.get('killer'), 120),
         'killedByChampion': obj.get('killedByChampion') is True,
+        'eventTime': _num(obj.get('eventTime')),
         'died': _death_text(obj.get('died'), 200),
         'facts': facts,
         'hypotheses': hypotheses,
@@ -2074,7 +2116,8 @@ def _death_action(now, session_id):
         observed = now - (report.get('age') or 0)
     return {'kind': 'death', 'text': text, 'observedAt': observed,
             'sessionId': report.get('sessionId') or session_id,
-            'source': 'death', 'pending': pending}
+            'source': 'death', 'pending': pending,
+            'gameTime': (structured or {}).get('eventTime')}
 
 
 
@@ -2104,7 +2147,7 @@ def _alert_action(now, session_id):
     return {
         'kind': 'alert', 'text': _action_text(alert.get('text')),
         'observedAt': observed, 'sessionId': alert.get('sessionId'),
-        'source': 'alert', 'detector': alert.get('detector'),
+        'source': 'alert', 'detector': alert.get('detector'), 'gameTime': observed_game_time,
         'phase': alert.get('phase'), 'detectorPriorityScore': score,
     }
 
@@ -2185,6 +2228,26 @@ def _objective_action(now, session_id):
     return None
 
 
+def _outdated(item, candidates):
+    """True when a newer call makes this one wrong to show, whatever its priority.
+
+    A death report is for the time spent dead, so the respawn call ends it. An
+    objective reminder only repeats the spawn time, so AI advice made after it,
+    which already knew that time, is the better answer.
+    """
+    def after(other):
+        mine, theirs = _num(item.get('gameTime')), _num(other.get('gameTime'))
+        if mine is not None and theirs is not None:
+            return theirs > mine
+        return (_num(other.get('observedAt')) or 0) > (_num(item.get('observedAt')) or 0)
+
+    if item.get('kind') == 'death':
+        return any(c.get('detector') == 'respawn_call' and after(c) for c in candidates)
+    if item.get('kind') == 'objective':
+        return any(c.get('kind') == 'coach' and after(c) for c in candidates)
+    return False
+
+
 def select_action(candidates, now=None, excluded_ids=None, after_ms=None):
     now = time.time() if now is None else now
     excluded_ids = set(str(value) for value in (excluded_ids or []) if value)
@@ -2193,6 +2256,7 @@ def select_action(candidates, now=None, excluded_ids=None, after_ms=None):
     except (TypeError, ValueError):
         after_ms = None
     eligible = []
+    sources = []
     expired = False
     for item in candidates or []:
         if not isinstance(item, dict):
@@ -2211,6 +2275,7 @@ def select_action(candidates, now=None, excluded_ids=None, after_ms=None):
         if expires_at <= now:
             expired = True
             continue
+        sources.append(item)
         eligible.append({
             'id': action_id,
             'kind': kind,
@@ -2227,6 +2292,7 @@ def select_action(candidates, now=None, excluded_ids=None, after_ms=None):
                 eligible[-1][extra_key] = item[extra_key]
     if not eligible:
         return None, expired
+    eligible = [action for action, item in zip(eligible, sources) if not _outdated(item, sources)]
     eligible.sort(key=lambda action: (-action['priority'], action['ageSec'], action['kind']))
     return eligible[0], expired
 
@@ -2257,6 +2323,43 @@ def build_action(now=None, session_id=_UNSET, excluded_ids=None, after_ms=None):
         'ttl': dict(ACTION_TTL),
         'priorities': dict(ACTION_PRIORITY),
     }
+
+
+def build_game_plan():
+    """The AI plan for the game that is being played now, or plan: null."""
+    session = _current_session()
+    empty = {'ok': True, 'plan': None, 'sessionId': session}
+    try:
+        with open(PLAN_META_FILE, 'r', encoding='utf-8-sig') as handle:
+            obj = json.load(handle)
+    except (OSError, ValueError):
+        return empty
+    if not isinstance(obj, dict) or obj.get('schema') != 'leaguehelper.v1' or obj.get('kind') != 'plan':
+        return empty
+    if obj.get('status') != 'ok' or not session or obj.get('sessionId') != session:
+        return empty
+    rows = obj.get('lines')
+    lines = [{'key': str(row.get('key') or ''), 'label': str(row.get('label') or ''), 'text': str(row['text'])[:200]}
+             for row in (rows if isinstance(rows, list) else []) if isinstance(row, dict) and row.get('text')][:6]
+    return dict(empty, plan={'lines': lines, 'gameTime': _num(obj.get('observedGameTime'))} if lines else None)
+
+
+def _add_team_state(data):
+    """Put the team comparison next to the minute sample, for the game review."""
+    try:
+        summary = build_state().get('summary') or {}
+        data['itemGoldDiff'] = summary.get('itemGoldDiff')
+        data['teamKills'] = summary.get('kills')
+    except Exception:
+        pass
+
+
+def _start_game_review(result, data):
+    # Only real endings. Restarting AutoCoach also closes a game, but it is still being played.
+    if data.get('reason') not in ('game_over', 'no_game_timeout') or not result.get('gameId'):
+        return
+    if gemini.has_key() and not read_coach_modes()['modes']['quiet']:
+        swing.review_in_background(result['gameId'])
 
 
 def ingest_event(payload):
@@ -2298,10 +2401,16 @@ def ingest_event(payload):
             payload=data or None)
     if not kind:
         raise ValueError('kind required')
-    return timeline.record_event(kind, label=payload.get('label'), payload=payload.get('data'),
-                                 t_game=t_game, session_id=session_id,
-                                 champ=payload.get('champ'), mode=payload.get('mode'),
-                                 map_number=payload.get('map'))
+    if kind == 'heartbeat' and payload.get('label') == timeline.SAMPLE_LABEL:
+        _add_team_state(data)
+        payload['data'] = data
+    result = timeline.record_event(kind, label=payload.get('label'), payload=payload.get('data'),
+                                   t_game=t_game, session_id=session_id,
+                                   champ=payload.get('champ'), mode=payload.get('mode'),
+                                   map_number=payload.get('map'))
+    if kind == 'game_end':
+        _start_game_review(result, data)
+    return result
 
 
 def explain_advice(advice_id, question):
@@ -2654,6 +2763,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(report, code=200 if report.get('ok') else 503)
         elif path == '/api/focus':
             self._send(build_focus())
+        elif path == '/api/game-plan':
+            self._send(build_game_plan())
+        elif path == '/api/game-review':
+            query = urllib.parse.parse_qs(self.path.split('?', 1)[1]) if '?' in self.path else {}
+            raw = (query.get('gameId') or [''])[0]
+            if raw and not raw.isdigit():
+                self._send({'ok': False, 'error': 'bad_request', 'message': 'invalid gameId'}, code=400)
+                return
+            self._send(swing.get_review(int(raw) if raw else None))
         elif path == '/api/purchase':
             self._send(build_purchase())
         elif path == '/api/timeline':
@@ -2754,7 +2872,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0].rstrip('/')
         if path not in ('/api/plan/edit', '/api/events', '/api/coach-modes', '/api/update/check',
                         '/api/update/download', '/api/update/apply', '/api/gemini/key', '/api/gemini/test',
-                        '/api/advice/explain'):
+                        '/api/advice/explain', '/api/game-review'):
             self._send({'ok': False, 'error': 'not_found'}, code=404)
             return
         denial = check_write_request(self.headers)
@@ -2778,6 +2896,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Exception as ex:
                 self._send({'ok': False, 'error': 'explanation_failed',
                             'message': str(ex).replace('\\n', ' ')[:500]}, code=503)
+            return
+        if path == '/api/game-review':
+            try:
+                game_id = self._read_json_body(4096).get('gameId')
+                if isinstance(game_id, bool) or not isinstance(game_id, int):
+                    self._send({'ok': False, 'error': 'bad_request', 'message': 'gameId must be a number'}, code=400)
+                    return
+                result = swing.run_review(game_id)
+                self._send(result, code=200 if result.get('ok') else 404 if result.get('error') == 'game_not_found' else 409)
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'review_failed', 'message': str(ex)[:300]}, code=503)
             return
         if path.startswith('/api/update/'):
             self._post_update(path)
