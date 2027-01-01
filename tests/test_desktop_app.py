@@ -91,7 +91,8 @@ class OverlayNativeStyleTests(unittest.TestCase):
         app.window = mock.Mock()
         app.supervisor = mock.Mock()
 
-        self.assertTrue(app._on_overlay_closing())
+        # pywebview cancels the close only when a handler returns False.
+        self.assertIs(app._on_overlay_closing(), False)
         app.window.hide.assert_called_once_with()
         self.assertFalse(app._overlay_visible)
 
@@ -103,7 +104,7 @@ class OverlayNativeStyleTests(unittest.TestCase):
         app.window = mock.Mock()
         app.supervisor = mock.Mock()
 
-        self.assertFalse(app._on_overlay_closing())
+        self.assertIs(app._on_overlay_closing(), True)
         app.window.hide.assert_not_called()
         self.assertTrue(app._overlay_visible)
 
@@ -115,7 +116,7 @@ class OverlayNativeStyleTests(unittest.TestCase):
         app.window.hide.side_effect = RuntimeError("hide failed")
         app.supervisor = mock.Mock()
 
-        self.assertFalse(app._on_overlay_closing())
+        self.assertIs(app._on_overlay_closing(), True)
         app.supervisor.logger.exception.assert_called_once()
 
     def test_overlay_is_tool_window_not_taskbar_app_window(self):
@@ -144,15 +145,38 @@ class OverlayNativeStyleTests(unittest.TestCase):
         self.assertIn('target=self.icon.run, name="LeagueHelperTray"', source)
         self.assertNotIn("self.icon.run_detached()", source)
 
-    def test_verification_menu_action_uses_pystray_two_argument_signature(self):
-        calls = []
-        action = desktop_app.verification_menu_action(
-            lambda check_id, label: calls.append((check_id, label)),
-            "overlay", "Toggle the overlay"
-        )
+    def test_tray_actions_use_pystray_signature_and_never_block_the_tray(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        release, finished = threading.Event(), threading.Event()
+        action = app._in_background(lambda: (release.wait(5), finished.set()))
         self.assertEqual(action.__code__.co_argcount, 2)
-        action(object(), object())
-        self.assertEqual(calls, [("overlay", "Toggle the overlay")])
+        action(object(), object())  # returns while the callback is still waiting
+        self.assertFalse(finished.is_set())
+        release.set()
+        self.assertTrue(finished.wait(5))
+
+    def test_tray_is_complete_before_the_backend_starts(self):
+        source = (Path(__file__).resolve().parents[1] / "tools" / "desktop_app.py").read_text(encoding="utf-8")
+        run = source[source.index("    def run(self):"):]
+        self.assertLess(run.index("self.icon = self._make_tray()"), run.index("self.supervisor.start()"))
+        self.assertLess(run.index("self._tray_thread.start()"), run.index("self.supervisor.start()"))
+        menu = source[source.index("    def _make_tray(self):"):source.index("    def _open_logs_folder")]
+        for slow in ("urlopen", "probe_health", "fetch_latest_release", "subprocess"):
+            self.assertNotIn(slow, menu)
+
+    def test_bridge_exposes_no_object_graph_to_pywebview(self):
+        bridge = desktop_app.OverlayBridge(mock.Mock())
+        self.assertEqual([name for name in vars(bridge) if not name.startswith("_")], [])
+
+    def test_dashboard_request_waits_for_the_server(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app.supervisor, app._backend_ready, app._dashboard_requested = mock.Mock(), False, False
+        app._request_dashboard()
+        app.supervisor.open_dashboard.assert_not_called()
+        self.assertTrue(app._dashboard_requested)
+        app._backend_ready = True
+        app._request_dashboard()
+        app.supervisor.open_dashboard.assert_called_once_with()
 
     def test_ui_actions_are_queued_until_the_native_window_exists(self):
         app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
@@ -291,25 +315,34 @@ class OverlayNativeStyleTests(unittest.TestCase):
 
 
 class OverlayLayoutTests(unittest.TestCase):
-    def test_default_overlay_geometry_is_top_right(self):
+    def test_default_overlay_covers_the_primary_display(self):
         with tempfile.TemporaryDirectory() as temp:
-            bounds = desktop_app.load_overlay_geometry(temp, screen_width=1600)
-        self.assertEqual(bounds, {"x": 1076, "y": 32, "width": 500, "height": 310})
+            bounds = desktop_app.load_overlay_geometry(temp, (0, 0, 2560, 1440))
+        self.assertEqual(bounds, {"x": 0, "y": 0, "width": 2560, "height": 1440})
 
-    def test_overlay_geometry_round_trips_and_clamps_size(self):
+    def test_overlay_geometry_round_trips_beyond_the_old_cap(self):
         with tempfile.TemporaryDirectory() as temp:
-            desktop_app.save_overlay_geometry(temp, {
-                "x": 145, "y": 70, "width": 5000, "height": 20
-            })
+            desktop_app.save_overlay_geometry(temp, {"x": 2560, "y": 0, "width": 3840, "height": 2159})
+            self.assertEqual(desktop_app.load_overlay_geometry(temp),
+                             {"x": 2560, "y": 0, "width": 3840, "height": 2159})
+            desktop_app.save_overlay_geometry(temp, {"x": 0, "y": 0, "width": 99999, "height": 20})
             bounds = desktop_app.load_overlay_geometry(temp)
-        self.assertEqual(bounds, {"x": 145, "y": 70, "width": 1400, "height": 180})
+        self.assertEqual((bounds["width"], bounds["height"]), (16384, 180))
 
     def test_invalid_overlay_geometry_uses_safe_default(self):
         with tempfile.TemporaryDirectory() as temp:
             (Path(temp) / "overlay_layout.json").write_text("{broken", encoding="utf-8")
-            bounds = desktop_app.load_overlay_geometry(temp, screen_width=1280)
-        self.assertEqual(bounds["x"], 756)
-        self.assertEqual(bounds["width"], desktop_app.OVERLAY_WIDTH)
+            bounds = desktop_app.load_overlay_geometry(temp, (0, 0, 1280, 720))
+        self.assertEqual(bounds["width"], 1280)
+
+    def test_overlay_follows_the_display_that_held_the_old_window(self):
+        monitors = [(0, 0, 2560, 1440), (2560, 0, 1920, 1080)]
+        old_window = {"x": 2115, "y": 561, "width": 452, "height": 193}
+        self.assertEqual(desktop_app.monitor_index(old_window, monitors), 0)
+        self.assertEqual(desktop_app.monitor_index(dict(old_window, x=3000), monitors), 1)
+        self.assertEqual(desktop_app.monitor_index(dict(old_window, x=-9000), monitors), 0)
+        self.assertEqual(desktop_app.overlay_window_bounds(monitors[0]),
+                         {"x": 0, "y": 0, "width": 2560, "height": 1439})
 
 
 class OverlayEditorMarkupTests(unittest.TestCase):
@@ -319,9 +352,8 @@ class OverlayEditorMarkupTests(unittest.TestCase):
         )
         self.assertIn("window.__leagueHelperSetEditMode", html)
         self.assertIn("window.__leagueHelperResetLayout", html)
-        self.assertIn("CARD_LAYOUT_KEY", html)
-        self.assertIn("begin_overlay_drag", html)
-        self.assertIn("resize_overlay", html)
+        self.assertIn("LAYOUT_KEY", html)
+        self.assertIn("next_overlay_display", html)
 
 
 class HealthAndLifecycleTests(unittest.TestCase):
@@ -395,6 +427,16 @@ class HealthAndLifecycleTests(unittest.TestCase):
                 factory.call_args.args[0]
             )
 
+    def test_children_write_to_files_so_a_hung_desktop_cannot_freeze_them(self):
+        with tempfile.TemporaryDirectory() as temp:
+            factory = mock.Mock(return_value=FakeProcess())
+            supervisor = desktop_app.DesktopSupervisor(
+                resources=temp, data_dir=Path(temp) / "data", process_factory=factory, logger=mock.Mock()
+            )
+            supervisor._spawn(["child"], "autocoach")
+            self.assertNotEqual(factory.call_args.kwargs["stdout"], desktop_app.subprocess.PIPE)
+            self.assertTrue((Path(temp) / "data" / "logs" / "autocoach.log").is_file())
+
     def test_shutdown_does_not_stop_a_reused_external_server(self):
         with tempfile.TemporaryDirectory() as temp:
             supervisor = desktop_app.DesktopSupervisor(
@@ -419,6 +461,182 @@ class HealthAndLifecycleTests(unittest.TestCase):
         command = run.call_args.args[0]
         self.assertEqual(command[:4], ["taskkill.exe", "/PID", "1234", "/T"])
         self.assertIn("/F", command)
+
+    def test_shutdown_terminates_owned_server_tree_and_closes_jobs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            supervisor = desktop_app.DesktopSupervisor(
+                resources=temp, data_dir=Path(temp) / "data", logger=mock.Mock()
+            )
+            coach = FakeProcess()
+            server = FakeProcess()
+            coach_job = mock.Mock()
+            server_job = mock.Mock()
+            supervisor.coach_process = coach
+            supervisor.coach_job = coach_job
+            supervisor.server_process = server
+            supervisor.server_owned = True
+            supervisor.server_job = server_job
+
+            with mock.patch(
+                "tools.desktop_app.terminate_process_tree", return_value=True
+            ) as stop:
+                supervisor.shutdown()
+
+            self.assertEqual(
+                [call.args[0] for call in stop.call_args_list], [coach, server]
+            )
+            coach_job.close.assert_called_once_with()
+            server_job.close.assert_called_once_with()
+            self.assertIsNone(supervisor.coach_process)
+            self.assertIsNone(supervisor.server_process)
+            self.assertFalse(supervisor.server_owned)
+
+    def test_terminate_child_processes_kills_matching_webview_and_worker_trees(self):
+        runner = mock.Mock()
+        with mock.patch("tools.desktop_app.os.name", "nt"), mock.patch(
+            "tools.desktop_app.list_child_pids", return_value=[4242, 5151]
+        ):
+            killed = desktop_app.terminate_child_processes(runner=runner)
+
+        self.assertEqual(killed, [4242, 5151])
+        self.assertEqual(
+            [call.args[0][:5] for call in runner.call_args_list],
+            [
+                ["taskkill.exe", "/PID", "4242", "/T", "/F"],
+                ["taskkill.exe", "/PID", "5151", "/T", "/F"],
+            ]
+        )
+
+    def test_quit_cleans_process_tree_before_releasing_instance_guard(self):
+        order = []
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._quit_event = threading.Event()
+        app._quit_done = threading.Event()
+        app._overlay_destroyed = threading.Event()
+        app._hotkey_thread_id = 0
+        app.window = mock.Mock()
+        app.icon = mock.Mock(stop=lambda: order.append("icon_stop"))
+        app._record_debug_event = mock.Mock()
+        app.instance_guard = mock.Mock(close=lambda: order.append("guard_close"))
+        app.supervisor = types.SimpleNamespace(
+            logger=mock.Mock(),
+            shutdown=lambda: order.append("supervisor_shutdown")
+        )
+
+        def dispatch(callback, *args):
+            order.append("overlay_destroy")
+            callback(*args)
+            return True
+
+        app._dispatch_ui = dispatch
+        with mock.patch(
+            "tools.desktop_app.terminate_child_processes",
+            side_effect=lambda **kwargs: order.append("child_cleanup")
+        ):
+            app._on_quit()
+
+        self.assertEqual(
+            order,
+            ["icon_stop", "supervisor_shutdown", "overlay_destroy", "child_cleanup", "guard_close"]
+        )
+        self.assertTrue(app._overlay_destroyed.is_set())
+        self.assertTrue(app._quit_done.is_set())
+
+    def test_main_enforces_single_instance_guard_on_all_platforms(self):
+        guard = mock.Mock()
+        data_dir = Path("C:/tmp/lh-test")
+        with mock.patch("tools.desktop_app.resolve_data_dir", return_value=data_dir), \
+             mock.patch("tools.desktop_app.resource_root", return_value=data_dir), \
+             mock.patch("tools.desktop_app.configure_logging", return_value=mock.Mock()), \
+             mock.patch("tools.desktop_app.single_instance.InstanceGuard", return_value=guard), \
+             mock.patch("tools.desktop_app.claim_single_instance", return_value=False) as claim, \
+             mock.patch("tools.desktop_app.DesktopSupervisor") as sup, \
+             mock.patch("tools.desktop_app.os.name", "posix"):
+            sup.return_value.logger = mock.Mock()
+            self.assertEqual(desktop_app.main([]), 0)
+        claim.assert_called_once_with(guard, sup.return_value.logger)
+
+    def test_probe_game_active_distinguishes_live_idle_and_unknown(self):
+        def response_for(payload, status=200):
+            class Response:
+                def __enter__(self): return self
+                def __exit__(self, *args): return False
+                def read(self): return json.dumps(payload).encode("utf-8")
+            resp = Response()
+            resp.status = status
+            return resp
+
+        self.assertIs(desktop_app.probe_game_active(
+            7777, opener=lambda *a, **k: response_for({"inGame": True, "status": "live"})
+        ), True)
+        self.assertIs(desktop_app.probe_game_active(
+            7777, opener=lambda *a, **k: response_for({"inGame": False, "status": "no_game"})
+        ), False)
+        self.assertIsNone(desktop_app.probe_game_active(
+            7777, opener=lambda *a, **k: response_for({"inGame": False, "status": "api_error"})
+        ))
+        self.assertIsNone(desktop_app.probe_game_active(
+            7777, opener=mock.Mock(side_effect=OSError("offline"))
+        ))
+
+    def test_overlay_returns_for_each_match_until_the_user_hides_it(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._window_lock = threading.RLock()
+        app._overlay_visible = app._overlay_edit_mode = app._overlay_game_active = False
+        app._overlay_wanted = False
+        app.disable_clickthrough = True
+        app.window, app.supervisor, app._record_debug_event = mock.Mock(), mock.Mock(), mock.Mock()
+        app._dispatch_ui = lambda callback, *args: callback(*args)
+        app._show_overlay_ui = lambda: setattr(app, "_overlay_visible", True)
+
+        app._sync_overlay_visibility_for_game(True)
+        self.assertFalse(app._overlay_visible, "never forced on")
+        app._sync_overlay_visibility_for_game(False)
+        app._toggle_overlay_ui()  # pressed before the match
+        self.assertFalse(app._overlay_visible)
+        for _ in range(2):
+            app._sync_overlay_visibility_for_game(True)
+            self.assertTrue(app._overlay_visible)
+            app._sync_overlay_visibility_for_game(None)
+            self.assertTrue(app._overlay_visible, "a failed probe does not hide it")
+            app._sync_overlay_visibility_for_game(False)
+            self.assertFalse(app._overlay_visible)
+        app._sync_overlay_visibility_for_game(True)
+        app._toggle_overlay_ui()  # hidden by the user during the match
+        app._sync_overlay_visibility_for_game(True)
+        self.assertFalse(app._overlay_visible)
+
+    def test_overlay_stays_hidden_outside_active_match_unless_editing(self):
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app._window_lock = threading.RLock()
+        app._overlay_visible = False
+        app._overlay_edit_mode = False
+        app._overlay_game_active = False
+        app.disable_clickthrough = True
+        app.window = mock.Mock()
+        app.supervisor = mock.Mock()
+        app._record_debug_event = mock.Mock()
+        app._dispatch_ui = lambda callback, *args: callback(*args)
+
+        # Showing outside a match is blocked when not editing.
+        app._toggle_overlay_ui()
+        app.window.show.assert_not_called()
+        self.assertFalse(app._overlay_visible)
+
+        # Match ends while overlay is visible -> auto-hides.
+        app._overlay_visible = True
+        app._sync_overlay_visibility_for_game(False)
+        app.window.hide.assert_called_once_with()
+        self.assertFalse(app._overlay_visible)
+
+        # Entering Edit Mode outside a match still shows the overlay; exiting hides it.
+        app.window.hide.reset_mock()
+        with mock.patch("tools.desktop_app.threading.Timer"):
+            self.assertTrue(app._set_overlay_edit_mode_ui(True))
+            self.assertTrue(app._overlay_visible)
+            self.assertTrue(app._set_overlay_edit_mode_ui(False))
+        self.assertFalse(app._overlay_visible)
+        app.window.hide.assert_called_once_with()
 
 
 
