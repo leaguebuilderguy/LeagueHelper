@@ -493,6 +493,10 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
+## v1.0.11: Kindred jungle (2027-01-01)
+
+Kindred jungle knowledge rewritten around the mark cycle, and the player's attack range added to the live snapshot. Needs a real-game check; see `knowledge/research/KINDRED_JUNGLE_FIELD_NOTES.md`.
+
 ## v1.0.10: neutral look, new logo and dark tray menu (2027-01-01)
 
 One palette for overlay, dashboard and tactics page; clock, Dragon and Baron in one strip; new logo; dark grouped tray menu. Approved by the user from a picture. Checked in Chromium with made-up data, and the tray menu on Windows Server 2022 and 2025. Not yet checked in the installed app or over a real game.
