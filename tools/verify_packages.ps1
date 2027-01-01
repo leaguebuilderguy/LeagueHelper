@@ -9,13 +9,14 @@
     account's LeagueHelper installation, so it only runs on a CI machine.
 #>
 [CmdletBinding()]
-param([switch]$TestInstall)
+param([switch]$TestInstall, [string]$Version)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $repoRoot 'dist'
-$version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw).Trim()
+# A beta build passes its own version, for example 1.0.7-beta.42.
+if (-not $Version) { $Version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw).Trim() }
 $system32 = Join-Path $env:SystemRoot 'System32'
 $work = Join-Path ([IO.Path]::GetTempPath()) 'LeagueHelper package check'
 if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
@@ -33,7 +34,7 @@ function Assert-True([bool]$Condition, [string]$Message) {
 function Test-App([string]$AppDir, [string]$Label, [string]$Port) {
     $exe = Join-Path $AppDir 'LeagueHelper.exe'
     foreach ($file in @('LeagueHelper.exe', '_internal\VERSION', '_internal\AutoCoach.ps1',
-            '_internal\Get-LiveGame.ps1', '_internal\ui\overlay.html', '_internal\knowledge\packs\neeko_jungle.json',
+            '_internal\Get-LiveGame.ps1', '_internal\ui\overlay.html', '_internal\ui\habits.py', '_internal\knowledge\packs\neeko_jungle.json',
             '_internal\tools\apply_installer_update.ps1', 'workers\gemini_worker\gemini_worker.exe',
             'workers\leaguehelper_packs\leaguehelper_packs.exe', 'Start-Ui.cmd', 'Start-AutoCoach.cmd')) {
         Assert-True (Test-Path -LiteralPath (Join-Path $AppDir $file)) "$Label contains $file"
