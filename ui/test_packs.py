@@ -221,6 +221,24 @@ class SelectPackTests(unittest.TestCase):
             self.assertEqual(section['entries'], section['entries_total'], section['id'])
         self.assertIn('575+ suggests 4+ marks', text)
 
+    def test_mid_template_packs_reach_the_prompt_in_full(self):
+        for champion in ('Orianna', 'Azir', 'Akali', 'Katarina', 'Kayle'):
+            with self.subTest(champion=champion):
+                pack = packs.select_pack(champion, 'middle', require_role=True)
+                self.assertEqual(pack['champion'], champion)
+                self.assertEqual(pack['_violations'], [])
+                text, manifest = packs.pack_prompt(pack, with_manifest=True)
+                self.assertFalse(manifest['truncated'])
+                for section in manifest['sections']:
+                    self.assertEqual(section['entries'], section['entries_total'], section['id'])
+                self.assertIn('Win plan: ', text)
+                self.assertIn('Items: ', text)
+                self.assertEqual(len(pack['counters']), 3)
+                self.assertTrue(all(rule['preconditions'] for rule in pack['decisionRules']))
+                # Win-rate sites are not accepted as evidence for what to do.
+                for site in ('lolalytics', 'u.gg', 'op.gg', 'metabot', 'leagueofgraphs'):
+                    self.assertFalse(any(site in url for url in pack['sources']), site)
+
 
 class PackPromptTests(unittest.TestCase):
     def setUp(self):

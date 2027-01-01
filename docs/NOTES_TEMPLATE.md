@@ -298,6 +298,8 @@ Expand champion and matchup knowledge.
 
 Progress (2027-01-01): Kindred jungle rewritten around the mark cycle, and every entry fits the 1,800-character prompt. Most of the Neeko jungle pack is still cut at that limit: only the first entry of each section reaches the AI. Kindred entries need the in-client checks listed in its field notes.
 
+Progress (2027-01-01): mid template and workflow added (`knowledge/research/MID_CHAMPION_TEMPLATE.md`), with first packs for Orianna, Azir, Akali, Katarina and Kayle mid. Every entry fits the prompt. None has been tried in a real game.
+
 Classification:
 Normal initially; potentially HEAVY depending on complexity and research requirements.
 
