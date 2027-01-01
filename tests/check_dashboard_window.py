@@ -105,8 +105,16 @@ def check_source():
             check(js("document.title") == "LeagueHelper", "the page is the dashboard")
             wait_for(lambda: js("!!(window.pywebview && pywebview.api && pywebview.api.edit_overlay)"), "bridge")
             check(js("document.hidden") is False, "the page is visible")
-            note("info sound before any click: %s (this test machine may have no sound device)"
-                 % js("document.getElementById('audioState').textContent"))
+            # A silent WAV with sound on: the browser rule against sound before a click rejects it.
+            js("var w='RIFF$\\x00\\x00\\x00WAVEfmt \\x10\\x00\\x00\\x00\\x01\\x00\\x01\\x00\\x40\\x1f\\x00\\x00\\x40\\x1f"
+               "\\x00\\x00\\x01\\x00\\x08\\x00data\\x00\\x00\\x00\\x00';window.soundTest='waiting';"
+               "new Audio('data:audio/wav;base64,'+btoa(w)).play().then(function(){soundTest='allowed'},"
+               "function(e){soundTest=e.name});0")
+            time.sleep(1)
+            sound = js("soundTest")
+            note("info sound before any click: %s; the page shows: %s"
+                 % (sound, js("document.getElementById('audioState').textContent")))
+            check(sound != "NotAllowedError", "sound is not blocked before the first click")
             style = user32.GetWindowLongPtrW(hwnd, -20)
             check(not style & 0x80 and not user32.GetWindow(hwnd, 4), "it has its own taskbar button")
             check(not style & 0x8, "it is not always on top")
@@ -121,7 +129,8 @@ def check_source():
 
             game[0] = True
             wait_for(lambda: not dashboards(me), "a match hides it")
-            check(js("document.hidden") is True, "the page sleeps during a match")
+            wait_for(lambda: js("document.hidden"), "the page sleeps during a match", 10)
+            note("ok  the page sleeps during a match")
             time.sleep(4)
             asleep = webviews(os.getpid())
             game[0] = False

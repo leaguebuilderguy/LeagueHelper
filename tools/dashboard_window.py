@@ -259,8 +259,9 @@ class DashboardWindow:
         if self.window is None or not self.window.native.Visible:
             return
         self._return_after_game = True
-        self.window.native.Hide()
+        # Sleep first: WinForms does not pass on a visibility change below a hidden form.
         self._set_asleep_ui(True)
+        self.window.native.Hide()
         self.logger.info("Dashboard window hidden: match active")
         self.record("dashboard_window_hidden_for_match")
 
