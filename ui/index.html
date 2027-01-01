@@ -960,9 +960,10 @@
     .teams { height: auto; }
     .tlist { overflow-y: visible; }
     .review-body { grid-template-columns: 1fr; }
-    .view { min-height: 0; }
-    #liveView.is-pregame .home { grid-template-columns: 1fr; grid-template-rows: auto; }
-    #liveView { min-height: 70vh; }
+    .view { flex: none; }
+    #liveView.is-pregame .home { grid-template-columns: 1fr; grid-template-rows: auto; flex: none; }
+    .homegoal, .homeprep { overflow: visible; }
+    #liveView:not(.is-pregame) { min-height: 70vh; }
     .eventsline { white-space: normal; flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; }
     .hero-strip { flex-direction: column; }
     .hero-strip .purchasepanel { width: 100%; }
@@ -2675,7 +2676,6 @@ function playerCard(p, opp){
   if (!isObj(p)) return '';
   const pos = POS[p.pos] ?? p.pos;
   const goldN = num(p.gold);
-  const gold = goldN != null ? ` · <span class="gold" title="available gold">${Math.round(goldN)}g</span>` : '';
   let bar = '', deltaTxt = '', tip = '';
   if (isObj(opp)) {
     const pv = num(p.value), ov = num(opp.value);
@@ -2694,7 +2694,7 @@ function playerCard(p, opp){
   let extra = '';
   if (p.me) {
     const a = isObj(p.abil) ? p.abil : {};
-    extra = `<div class="mextra">Q${numTxt(a.Q)} W${numTxt(a.W)} E${numTxt(a.E)} R${numTxt(a.R)}${p.keystone ? ' · ' + esc(p.keystone) : ''}</div>`;
+    extra = `<div class="mextra">${goldN != null ? '<span class="gold" title="available gold">' + Math.round(goldN) + 'g</span> · ' : ''}Q${numTxt(a.Q)} W${numTxt(a.W)} E${numTxt(a.E)} R${numTxt(a.R)}${p.keystone ? ' · ' + esc(p.keystone) : ''}</div>`;
   }
   const key = safeChampKey(p.key || p.champ);
   const valueLabel = deltaTxt && isObj(opp) ? (', item value ' + (num(p.value) - num(opp.value) >= 0 ? 'ahead of ' : 'behind ') + String(opp.champ || 'opponent') + ' by ' + Math.abs(Math.round(num(p.value) - num(opp.value)))) : '';
@@ -2703,11 +2703,11 @@ function playerCard(p, opp){
   return `<div class="prow${p.me ? ' me' : ''}"${tip}>${bar}
     <img class="champ" src="${cdnUrl('/img/champion/' + key + '.png')}" data-fallback="${cdnUrl('/img/champion/Unknown.png')}" title="${esc(p.champ)}" alt="${esc(p.champ)}">
     <div>
-      <div class="pline"><span class="pname">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span>${p.me ? '<span class="you">YOU</span>' : ''}<span class="pos">${esc(pos)}</span></div>
+      <div class="pline"><span class="pname">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span>${p.me ? '<span class="you">YOU</span>' : `<span class="pos">${esc(pos)}</span>`}</div>
       ${itemImgs(p.items, p.spells)}
       ${extra}
     </div>
-    <div class="kda" role="group" aria-label="${esc(kdaLabel)}"><span class="k">${numTxt(p.k, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="d">${numTxt(p.d, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="a">${numTxt(p.a, '–')}</span><span class="cs">${numTxt(p.cs, '–')} CS${gold}${deltaTxt}</span></div>
+    <div class="kda" role="group" aria-label="${esc(kdaLabel)}"><span class="k">${numTxt(p.k, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="d">${numTxt(p.d, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="a">${numTxt(p.a, '–')}</span><span class="cs">${numTxt(p.cs, '–')} CS${deltaTxt}</span></div>
   </div>`;
 }
 function explicitSoul(s){
@@ -4101,7 +4101,7 @@ async function loadPlanRaw(silent){
     const ta = document.getElementById('planText');
     if (ta && !(planDirty && document.activeElement === ta)) ta.value = j.text;
     setPlanNames(j.text);
-    setPlanGate('plan loaded \u00b7 revision ' + (planRevision != null ? String(planRevision) : 'n/a'), '');
+    setPlanGate('plan loaded', '');
     return true;
   } catch (e) {
     planLoadError = 'UI server offline \u2014 could not load the plan';

@@ -744,7 +744,7 @@ GET /api/game-review?gameId=<id> (default: last finished game) never calls the A
 
 POST /api/game-review with `{"gameId": 1}` asks the AI once and returns the same structure; a saved review is returned without a new request. Errors: 404 game_not_found, 409 no_key, not_enough_data or review_failed.
 
-GET /api/habits returns games, skipped, minGames, learning, focus (a habit key or null) and habits (key, title, goal, games, hits, cleanStreak, recurring, enough, evidence, recent).
+GET /api/habits returns games, skipped, minGames, learning, focus (a habit key or null), watch (up to two other recurring habit keys), goal (the goal to show, as in /api/focus but without live state, or null; available without a game) and habits (key, title, goal, games, hits, cleanStreak, recurring, enough, evidence, recent).
 
 GET /api/focus returns learning, quiet and focus. focus is null or has key, title, goal, evidence, source (history or starter), state (good, watch or missed) and progress.
 
@@ -971,6 +971,14 @@ Do not commit:
 .gitignore does not currently list gemini_api_key.dpapi, timeline.db (outside ui/data/) or overlay_layout.json, so check before committing if user data is ever pointed inside the repository.
 
 Existing user configuration must survive application updates.
+
+### dashboard_window.json
+
+Optional file in user storage: `{"x", "y", "width", "height", "maximized"}` in physical pixels. A missing, invalid or off-screen value falls back to a centred default. Written by the desktop app only.
+
+### Desktop command line
+
+`--startup` starts in the tray without opening the dashboard (the Windows startup entry uses it). `--no-browser` never opens the dashboard by itself.
 
 ### debug.json
 

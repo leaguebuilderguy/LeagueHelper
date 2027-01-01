@@ -105,6 +105,8 @@ def check_source():
             check(js("document.title") == "LeagueHelper", "the page is the dashboard")
             wait_for(lambda: js("!!(window.pywebview && pywebview.api && pywebview.api.edit_overlay)"), "bridge")
             check(js("document.hidden") is False, "the page is visible")
+            note("info sound before any click: %s (this test machine may have no sound device)"
+                 % js("document.getElementById('audioState').textContent"))
             style = user32.GetWindowLongPtrW(hwnd, -20)
             check(not style & 0x80 and not user32.GetWindow(hwnd, 4), "it has its own taskbar button")
             check(not style & 0x8, "it is not always on top")

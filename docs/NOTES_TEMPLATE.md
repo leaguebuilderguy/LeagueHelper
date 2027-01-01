@@ -493,6 +493,12 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
+## Unreleased: dashboard in its own window (2027-01-01)
+
+The desktop app shows the dashboard in a LeagueHelper window instead of the browser, with a left sidebar and a start page. See ADR-028. Windows CI drives the real window from source and packaged. Not yet checked in a real game.
+
+Known limit: most champion packs hold only matchup warnings, so their champion preparation is short.
+
 ## v1.0.11: Kindred jungle (2027-01-01)
 
 Kindred jungle knowledge rewritten around the mark cycle, and the player's attack range added to the live snapshot. Needs a real-game check; see `knowledge/research/KINDRED_JUNGLE_FIELD_NOTES.md`.
@@ -524,6 +530,9 @@ Still to check in a real ranked game:
 Run and record one end-to-end verification on the installed v1.0.4 build. From the tray, choose Start Debugging Run, perform each check, record Pass/Fail/Blocked under Record Test Result, then choose Export Debug Bundle. Inspect the ZIP before sharing. The bundle records OS/app versions and event timestamps; do not mark a behavior complete from CI or event logs alone.
 
 - Launch from Start Menu; confirm dashboard, backend and AutoCoach start as expected.
+- Confirm the dashboard opens in its own window, X leaves the app in the tray and a left click on the tray icon brings it back.
+- Start a match with the window open: it disappears without a stutter, sound alerts continue, and it returns on Review without taking focus.
+- Turn on start with Windows and restart the PC; confirm only the tray icon appears.
 - Confirm tray icon appears (including Windows overflow) and tray actions work.
 - Confirm the native overlay does not create an unwanted taskbar button.
 - Use Ctrl+Shift+F10 to show/hide; use Ctrl+Shift+F11 to enter/exit edit mode.

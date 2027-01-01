@@ -934,7 +934,7 @@ class DesktopApplication:
             dashboard_url(supervisor.port), supervisor.data_dir, self._dispatch_ui,
             supervisor.open_dashboard, supervisor.logger,
             bridge=dashboard_window.DashboardBridge(lambda: self._set_overlay_edit_mode(True)),
-            icon=supervisor.resources / "assets" / "LeagueHelper.ico",
+            icon=supervisor.resources / "LeagueHelper.ico",
             record=self._record_debug_event
         )
         self._watchdog_lock = threading.Lock()
@@ -1843,6 +1843,11 @@ class DesktopApplication:
                     name="LeagueHelperWebViewReady", daemon=True
                 )
                 self._ui_ready_thread.start()
+                # Alert sounds must work before the first click in the dashboard window.
+                arguments = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
+                os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
+                    arguments + " --autoplay-policy=no-user-gesture-required"
+                ).strip()
                 webview.start(
                     gui="edgechromium", debug=self.console, private_mode=False,
                     storage_path=str(self.supervisor.data_dir / "webview")

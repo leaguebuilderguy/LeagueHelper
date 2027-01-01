@@ -87,7 +87,7 @@ $arguments = @(
     '--collect-all', 'PIL'
 )
 $addData = @(
-    ($iconPath + ';assets'),
+    ($iconPath + ';.'),  # not assets: 1.0.11 and older have a folder named LeagueHelper.ico there, which blocks upgrades
     ((Join-Path $repoRoot 'ui') + ';ui'),
     ((Join-Path $repoRoot 'knowledge') + ';knowledge'),
     ((Join-Path $repoRoot 'agent') + ';agent'),
