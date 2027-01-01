@@ -659,6 +659,11 @@ class StagedExtractionTests(unittest.TestCase):
         self.assertIn(payload, args)
         self.assertIn('-Restart', args)
         self.assertIn('-WaitPid', args)
+        self.assertIn('-CleanupHelperDir', args)
+        helper_path = args[args.index('-File') + 1]
+        cleanup_dir = args[args.index('-CleanupHelperDir') + 1]
+        self.assertEqual(os.path.dirname(helper_path), cleanup_dir)
+        self.assertTrue(os.path.basename(cleanup_dir).startswith('leaguehelper-apply-'))
         self.assertFalse(updater.state()['staged']['ready'],
                          'consumed staged state must be cleared after apply')
 

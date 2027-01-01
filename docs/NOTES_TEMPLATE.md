@@ -807,3 +807,20 @@ Release status:
 - This PR bumps the source version to 1.0.6 so the existing Windows release workflow can publish the new installer and portable ZIP from the merged main branch.
 - CI and package acceptance on the merged main commit must pass before the release is considered ready.
 - Physical Windows/WebView2 and in-game acceptance remain required after installation.
+
+
+## 2027-01-01 - Updater temporary helper lifecycle and installer path
+
+[BUG]
+The source/portable updater creates a uniquely named `%TEMP%\leaguehelper-apply-*` directory for each detached PowerShell update helper. The helper is copied there and launched detached, but no completion cleanup was scheduled. Repeated update attempts therefore leave helper directories behind. This is temporary-file accumulation, not evidence of multiple app instances.
+
+[FIX]
+Pass the exact helper directory to the detached PowerShell process. On normal completion (success, validation failure or handled apply failure), validate that the target is a direct child of the system temp directory with the expected prefix, then start a hidden one-shot PowerShell cleanup process. It runs from the temp root and removes only that exact directory. Add regression coverage for argument wiring and safe path validation.
+
+[BUG]
+The unused legacy alternate Inno Setup definition at `packaging/inno/leaguehelper.iss` targeted `%LOCALAPPDATA%\LeagueHelper`, which is reserved for writable user data by the architecture. The current release build uses `packaging/LeagueHelper.iss`, whose correct target is `%LOCALAPPDATA%\Programs\LeagueHelper`.
+
+[FIX]
+Keep the legacy definition clearly marked as non-current and align its install destination with the official `Programs\LeagueHelper` location. The current build entry point remains unchanged.
+
+Status: implementation pending CI and Windows verification. Do not mark [DONE] until the detached helper cleanup has been verified on Windows.

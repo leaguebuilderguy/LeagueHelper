@@ -886,6 +886,7 @@ def _apply(staged_path):
         '-Version', version,
         '-LogDir', LOG_DIR,
         '-WaitPid', str(os.getpid()),
+        '-CleanupHelperDir', helper_dir,
         '-Restart',
     ]
     creationflags = (getattr(subprocess, 'DETACHED_PROCESS', 0x00000008)
