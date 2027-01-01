@@ -877,24 +877,30 @@ def _apply(staged_path):
                          % (version or 'unknown', app_version())}
     os.makedirs(LOG_DIR, exist_ok=True)
     helper_dir = tempfile.mkdtemp(prefix='leaguehelper-apply-')
-    helper = os.path.join(helper_dir, os.path.basename(HELPER_FILE))
-    shutil.copy2(HELPER_FILE, helper)
-    args = [
-        'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', helper,
-        '-Staged', payload_dir,
-        '-InstallDir', ROOT,
-        '-Version', version,
-        '-LogDir', LOG_DIR,
-        '-WaitPid', str(os.getpid()),
-        '-CleanupHelperDir', helper_dir,
-        '-Restart',
-    ]
-    creationflags = (getattr(subprocess, 'DETACHED_PROCESS', 0x00000008)
-                     | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0x00000200))
-    subprocess.Popen(
-        args, creationflags=creationflags, cwd=helper_dir,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL, close_fds=True)
+    try:
+        helper = os.path.join(helper_dir, os.path.basename(HELPER_FILE))
+        shutil.copy2(HELPER_FILE, helper)
+        args = [
+            'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', helper,
+            '-Staged', payload_dir,
+            '-InstallDir', ROOT,
+            '-Version', version,
+            '-LogDir', LOG_DIR,
+            '-WaitPid', str(os.getpid()),
+            '-CleanupHelperDir', helper_dir,
+            '-Restart',
+        ]
+        creationflags = (getattr(subprocess, 'DETACHED_PROCESS', 0x00000008)
+                         | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0x00000200))
+        subprocess.Popen(
+            args, creationflags=creationflags, cwd=helper_dir,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, close_fds=True)
+    except Exception:
+        # If copying or launching the detached helper fails, no process owns
+        # this directory, so remove it immediately instead of leaking it.
+        shutil.rmtree(helper_dir, ignore_errors=True)
+        raise
     stored.pop('staged', None)
     try:
         _write_state(stored)

@@ -667,6 +667,25 @@ class StagedExtractionTests(unittest.TestCase):
         self.assertFalse(updater.state()['staged']['ready'],
                          'consumed staged state must be cleared after apply')
 
+    def test_apply_removes_helper_directory_when_process_launch_fails(self):
+        payload = os.path.join(self.tmp.name, 'payload-fail')
+        os.makedirs(os.path.join(payload, 'ui'))
+        with open(os.path.join(payload, 'VERSION'), 'w', encoding='utf-8') as f:
+            f.write('9.9.9')
+        with open(os.path.join(payload, 'ui', 'server.py'), 'w', encoding='utf-8') as f:
+            f.write('x')
+        with open(updater.HELPER_FILE, 'w', encoding='utf-8') as f:
+            f.write('# fake helper')
+        helper_dir = os.path.join(self.tmp.name, 'leaguehelper-apply-launch-failure')
+        os.mkdir(helper_dir)
+        with mock.patch.object(updater, 'app_version', return_value='1.0.0'), \\
+                mock.patch.object(updater.tempfile, 'mkdtemp', return_value=helper_dir), \\
+                mock.patch.object(updater.subprocess, 'Popen', side_effect=OSError('launch failed')):
+            with self.assertRaises(OSError):
+                updater._apply(payload)
+        self.assertFalse(os.path.exists(helper_dir),
+                         'a helper directory must be removed when its process never starts')
+
     def test_log_tail_reads_helper_dated_logs(self):
         os.makedirs(updater.LOG_DIR, exist_ok=True)
         with open(os.path.join(updater.LOG_DIR, 'update.log'), 'w', encoding='utf-8') as f:
