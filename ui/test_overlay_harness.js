@@ -137,7 +137,7 @@ if (T) {
   assert(/^\d{1,2}:\d{2}$/.test(els.clock.textContent), 'game clock rendered');
   assert(/^\d{1,2}:\d{2}$/.test(els.dragonVal.textContent), 'dragon timer rendered');
   assert(/^\d{1,2}:\d{2}$/.test(els.baronVal.textContent), 'baron timer rendered');
-  assert(els.conn.textContent === 'live', 'connection shows live');
+  assert(els.conn.textContent === 'Live', 'connection shows live');
 
   T.applyCoach({ text: 'THREAT: care\nDO NOW: <b>collapse mid</b>', age: 1, status: 'ok' });
   assert(els.donow.style.display === 'flex', 'DO NOW shown');
@@ -166,7 +166,7 @@ if (T) {
   assert(els.death.style.display === 'none', 'expired death hidden');
 
   T.applyGame({ status: 'no_game', inGame: false });
-  assert(els.conn.textContent === 'no game', 'connection shows no game');
+  assert(els.conn.textContent === 'No game', 'connection shows no game');
   assert(els.clock.textContent === '--:--', 'clock blank with no game');
 
   T.applyGame({ status: 'live', inGame: true, time: 'not-a-number', dragonKills: 'bad', baronKills: [{ t: 'nope' }] });
@@ -314,18 +314,18 @@ const XT = stale.T;
 const XE = stale.els;
 XT.applyGame({ status: 'live', inGame: true, time: 250, dragonKills: [{ t: 0, type: 'Fire' }], baronKills: [{ t: 0 }] });
 assert(XE.objDragon.classList.contains('soon'), 'dragon soon class while clock fresh');
-assert(XE.dragonState.textContent === 'SOON', 'dragon soon text state present');
+assert(XE.dragonState.textContent === 'Soon', 'dragon soon text state present');
 stale.advance(7000);
 XT.tick();
 assert(XE.clock.classList.contains('stale'), 'clock marked stale after fresh window');
 assert(!XE.objDragon.classList.contains('soon') && !XE.objDragon.classList.contains('up'), 'no up/soon color while clock stale');
 assert(XE.objDragon.classList.contains('stale'), 'dragon timer marked stale');
-assert(XE.dragonState.textContent === 'STALE', 'dragon timer text state stale');
-assert(XT.connInfo().text === 'stale', 'connection reports stale');
+assert(XE.dragonState.textContent === 'Old', 'dragon timer text state stale');
+assert(XT.connInfo().text === 'Old data', 'connection reports stale');
 XT.applyGame({ status: 'live', inGame: true, time: 251, dragonKills: [{ t: 0, type: 'Fire' }], baronKills: [{ t: 0 }] });
-assert(!XE.objDragon.classList.contains('stale') && XE.dragonState.textContent === 'SOON', 'fresh game data restores timer state');
+assert(!XE.objDragon.classList.contains('stale') && XE.dragonState.textContent === 'Soon', 'fresh game data restores timer state');
 XT.applyGame({ status: 'live', inGame: true, time: 320, dragonKills: [{ t: 0, type: 'Fire' }], baronKills: [{ t: 0 }] });
-assert(XE.dragonVal.textContent === 'UP' && XE.dragonState.textContent === '', 'dragon up shown as text once, not UP UP');
+assert(XE.dragonVal.textContent === 'Up' && XE.dragonState.textContent === '', 'dragon up shown as text once, not UP UP');
 assert(XE.objDragon.classList.contains('up') && !XE.objDragon.classList.contains('soon'), 'dragon up class only when up');
 
 
@@ -347,15 +347,18 @@ const READOUT = '**FARM TO SIX**\nContext: Lee Sin is DEAD(22s).\nReason: Your c
   r.T.applyAction({ ok: true, action: { kind: 'coach', text: READOUT, priority: 1, ageSec: 1, sessionId: 's1' } });
   const body = r.els.donowText.innerHTML;
   assert(body.indexOf('<div>Take raptors.</div>') === 0, 'the DO NOW line comes first even with Markdown labels');
-  assert(r.els.donowCall.textContent === 'FARM TO SIX', 'the call is shown as the headline');
-  assert(body.indexOf('Lee Sin is DEAD(22s).') > 0 && body.indexOf('Your camps are up and theirs are unknown.') > 0 && body.indexOf('WIN PATH=scale') > 0, 'context, wrapped reason and triage are kept');
-  assert(body.indexOf('ALT: Gank &lt;b&gt;mid') > 0, 'ALT stays in the card while its own card is hidden');
+  assert(r.els.donowCall.textContent === 'Farm to six', 'the call is shown as the headline, without capitals');
+  assert(body.indexOf('Lee Sin is DEAD(22s).') > 0 && body.indexOf('Your camps are up and theirs are unknown.') > 0 && body.indexOf('Priorities: Win by: scale') > 0, 'context, wrapped reason and triage are kept');
+  assert(body.indexOf('Otherwise: Gank &lt;b&gt;mid') > 0, 'ALT stays in the card while its own card is hidden');
   r.T.applyCoach({ text: READOUT, age: 1, status: 'ok', sessionId: 's1', worker: { status: 'ok' } });
-  assert(r.altShown() && r.els.donowText.innerHTML.indexOf('ALT:') < 0, 'ALT is not shown twice');
+  assert(r.altShown() && r.els.donowText.innerHTML.indexOf('Otherwise:') < 0, 'ALT is not shown twice');
   r.T.applyAction({ ok: true, action: { kind: 'coach', text: 'HOLD\nABSTAIN: Smite stage unknown', priority: 1, ageSec: 1, sessionId: 's1' } });
-  assert(r.els.donowText.innerHTML.indexOf('<div>HOLD</div>') === 0 && r.els.donowText.innerHTML.indexOf('Unknown: Smite stage unknown') > 0, 'an abstaining readout still shows its call and the missing field');
+  assert(r.els.donowText.innerHTML.indexOf('<div>Hold</div>') === 0 && r.els.donowText.innerHTML.indexOf('Not known: Smite stage unknown') > 0, 'an abstaining readout still shows its call and the missing field');
   r.T.applyAction({ ok: true, action: { kind: 'alert', text: '[DERIVED] Baron spawns at 20:00.', priority: 2, ageSec: 1, sessionId: 's1' } });
-  assert(r.els.donowText.innerHTML === '<div>Baron spawns at 20:00.</div>' && r.els.donowKind.textContent === 'ALERT' && r.els.donow.dataset.kind === 'alert', 'alerts are labelled and lose the internal tag');
+  assert(r.els.donowText.innerHTML === '<div>Baron spawns at 20:00.</div>' && r.els.donowKind.textContent === 'Alert' && r.els.donow.dataset.kind === 'alert', 'alerts are labelled and lose the internal tag');
+  r.T.applyGame({ status: 'live', inGame: true, time: 169, sessionId: 's1', enemyTeam: [{ champ: "Kai'Sa" }, { champ: 'Lee Sin' }] });
+  r.T.applyAction({ ok: true, action: { kind: 'coach', text: "SAVE R FOR KAI'SA, NOT LEE SIN\nDO NOW: Wait.", priority: 1, ageSec: 1, sessionId: 's1' } });
+  assert(r.els.donowCall.textContent === "Save R for Kai'Sa, not Lee Sin", 'a headline in capitals becomes a sentence with champion names and ability keys intact');
   r.T.applyDeath({ text: 'PENDING|16:48|Foe', age: 1, status: 'ok' });
   r.T.applyAction({ ok: true, action: { kind: 'death', text: 'Death at 16:48 to Foe - analyzing', priority: 3, ageSec: 1, sessionId: 's1' } });
   assert(r.els.donow.style.display === 'none' && r.els.death.style.display === 'flex', 'a pending death is not repeated as an instruction');
@@ -491,13 +494,13 @@ const live = { status: 'live', inGame: true, time: 168, sessionId: 's1' };
 sep.T.applyGame(live);
 sep.T.applyCoach({ text: 'OUT OF GAME', age: 900, status: 'ok', sessionId: null, availability: 'not_reporting',
   notice: 'Game is live, but the coach has not reported yet. Check AutoCoach.', worker: { status: 'no_game' } });
-assert(sep.T.connInfo().text === 'live' && sep.els.clock.textContent === '2:48', 'a silent coach does not make a 2:48 game look idle');
+assert(sep.T.connInfo().text === 'Live' && sep.els.clock.textContent === '2:48', 'a silent coach does not make a 2:48 game look idle');
 assert(/has not reported/.test(sep.els.coachNotice.textContent) && sep.els.diagCard.style.display === 'flex', 'a silent coach is reported during the game');
 sep.T.applyCoach({ text: 'DO NOW: hold', age: 1, status: 'ok', sessionId: 's1', availability: 'fresh', notice: '', worker: { status: 'ok' } });
 assert(sep.els.diagCard.style.display === 'none' && sep.els.donow.style.display === 'flex', 'fresh advice shows without a notice');
 sep.T.applyGame({ status: 'api_error', inGame: false, error: 'timeout' });
 assert(sep.T.inGame && sep.els.donow.style.display === 'flex', 'one failed live poll keeps the game and its advice');
-assert(sep.T.connInfo().text === 'live client error', 'the failed poll itself is still visible');
+assert(sep.T.connInfo().text === 'Game not answering', 'the failed poll itself is still visible');
 sep.advance(61000);
 sep.T.applyGame({ status: 'api_error', inGame: false, error: 'timeout' });
 assert(!sep.T.inGame, 'a long live-client failure ends the grace period');
@@ -560,7 +563,7 @@ pl.T.applyGame(planGame(140));
 assert(pl.els.infoCard.classList.contains('open'), 'a late plan stays open long enough to read');
 pl.T.applyGame(planGame(700, { meDead: true, keyPlayers: { carry: { champ: 'Neeko', me: true, k: 6, d: 1, lead: 1800 }, threat: null,
   punish: { champ: 'Zed', me: false, k: 0, d: 4, lead: -1500 } } }));
-assert(/You 6\/1, \+1\.8k items/.test(planBody()) && /PUNISH<\/i>Zed 0\/4/.test(planBody()) && /Flank mid/.test(planBody()) && !/Fight at level 6/.test(planBody()), 'while dead the card shows who matters and the swing play');
+assert(/You 6\/1, \+1\.8k items/.test(planBody()) && /Behind on theirs<\/i>Zed 0\/4/.test(planBody()) && /<i>Swing play<\/i>Flank mid/.test(planBody()) && !/Fight at level 6/.test(planBody()), 'while dead the card shows who matters and the swing play');
 pl.T.applyPlan(Object.assign({}, thePlan, { sessionId: 'other' }));
 assert(!/Flank mid/.test(planBody()), 'a plan from another game is not shown');
 
@@ -569,7 +572,7 @@ const edit = loadOverlay('', { 'leaguehelper.overlay.preferences.v1': JSON.strin
 edit.T.applyGame({ status: 'no_game', inGame: false });
 assert(edit.els.donow.style.display === 'none' && edit.body.classList.contains('hide-no-game'), 'idle overlay hidden with no sample');
 edit.window.__leagueHelperSetEditMode(true);
-assert(edit.els.donowText.innerHTML.indexOf('SAMPLE') >= 0 && edit.els.donow.style.display === 'flex', 'edit mode shows a labelled sample card');
+assert(edit.els.donowText.innerHTML.indexOf('Sample') >= 0 && edit.els.donow.style.display === 'flex', 'edit mode shows a labelled sample card');
 assert(!edit.body.classList.contains('hide-no-game'), 'edit mode overrides hide-when-idle');
 edit.T.applyGame({ status: 'live', inGame: true, time: 30, sessionId: 's1' });
 assert(edit.els.donow.style.display === 'none', 'sample never shown during a live game');
