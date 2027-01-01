@@ -1307,6 +1307,7 @@ class DesktopApplication:
             pystray.MenuItem("Record Test Result", pystray.Menu(*verification_items)),
             pystray.MenuItem("Export Debug Bundle", self._in_background(self._export_debug_bundle)),
             pystray.MenuItem("Toggle Borderless Overlay", self._toggle_overlay),
+            pystray.MenuItem("Fold/Unfold Game Summary", self._toggle_overlay_info),
             pystray.MenuItem("Edit Overlay Layout", self._toggle_overlay_edit_mode),
             pystray.MenuItem("Reset Overlay Layout", self._reset_overlay_layout),
             pystray.MenuItem("Restart AutoCoach", self._in_background(self._restart_from_tray)),
@@ -1362,6 +1363,21 @@ class DesktopApplication:
                                     "enabled" if self._overlay_edit_mode else "disabled")
         self._record_debug_event("overlay_edit_mode", enabled=self._overlay_edit_mode)
         return True
+
+    def _toggle_overlay_info(self, *_):
+        """Fold or unfold the game summary card on the overlay."""
+        window = self.window
+        if window is None:
+            return
+
+        def run():
+            try:
+                window.evaluate_js("window.__leagueHelperToggleInfo && window.__leagueHelperToggleInfo()")
+            except Exception:
+                self.supervisor.logger.exception("Could not toggle the game summary")
+
+        # evaluate_js waits for the GUI thread, so it must not block the hotkey or tray thread.
+        threading.Thread(target=run, name="LeagueHelperOverlayInfo", daemon=True).start()
 
     def _reset_overlay_layout(self, *_):
         """Request a layout reset on the WebView2 UI thread."""
@@ -1597,7 +1613,10 @@ class DesktopApplication:
             self.supervisor.logger.exception("AutoCoach restart failed")
 
     def _hotkey_loop(self):
-        """Global recovery shortcuts: Ctrl+Shift+F10 show/hide, F11 edit/lock."""
+        """Global recovery shortcuts: Ctrl+Shift+F10 show/hide, F11 edit/lock.
+
+        Ctrl+Shift+F9 folds or unfolds the game summary.
+        """
         if os.name != "nt":
             return
 
@@ -1638,6 +1657,7 @@ class DesktopApplication:
             for hotkey_id, virtual_key, description in (
                 (1, 0x79, "Ctrl+Shift+F10 show/hide overlay"),
                 (2, 0x7A, "Ctrl+Shift+F11 edit/lock overlay"),
+                (3, 0x78, "Ctrl+Shift+F9 fold/unfold game summary"),
             ):
                 if user32.RegisterHotKey(None, hotkey_id, modifiers, virtual_key):
                     registered.append(hotkey_id)
@@ -1648,7 +1668,8 @@ class DesktopApplication:
             if not registered:
                 return
             self.supervisor.logger.info(
-                "Overlay shortcuts active: Ctrl+Shift+F10 show/hide; Ctrl+Shift+F11 edit/lock"
+                "Overlay shortcuts active: Ctrl+Shift+F9 summary; "
+                "Ctrl+Shift+F10 show/hide; Ctrl+Shift+F11 edit/lock"
             )
             self._record_debug_event("overlay_hotkeys_registered", hotkey_ids=registered)
             while not self._quit_event.is_set():
@@ -1662,6 +1683,9 @@ class DesktopApplication:
                     elif message.wParam == 2:
                         self._record_debug_event("overlay_hotkey_pressed", hotkey="Ctrl+Shift+F11")
                         self._toggle_overlay_edit_mode()
+                    elif message.wParam == 3:
+                        self._record_debug_event("overlay_hotkey_pressed", hotkey="Ctrl+Shift+F9")
+                        self._toggle_overlay_info()
         except Exception:
             self.supervisor.logger.exception("Global overlay hotkey loop failed")
         finally:

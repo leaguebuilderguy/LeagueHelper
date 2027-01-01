@@ -762,6 +762,16 @@
   .review-prio .revid   { font-size: 11px; color: var(--dim); }
 
   /* ─── TRENDS STRIP ────────────────────────────────────────── */
+  .habits { flex: 0 0 auto; padding: 10px 12px; border: 1px solid var(--line-m); border-radius: 10px; font-size: 12px; }
+  .habits h2 { margin: 0 0 4px; font-size: 12px; letter-spacing: .12em; color: var(--teal); }
+  .habit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--line-m); }
+  .habit b { flex: 0 0 190px; color: var(--text); }
+  .habit span { flex: 1 1 280px; min-width: 0; color: var(--dim); }
+  .habit .marks { flex: 0 0 auto; letter-spacing: 3px; }
+  .habit .marks i { font-style: normal; color: #10B981; }
+  .habit .marks i.hit { color: #F43F5E; }
+  .habit.focus { border-left: 2px solid var(--teal); padding-left: 10px; }
+  .habit .goal { flex-basis: 100%; color: var(--teal); }
   .trendstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 11px; color: var(--dim); min-height: 15px; }
   .trendstrip .trlabel {
     display: inline-flex; align-items: center; gap: 5px;
@@ -1248,6 +1258,13 @@
       <div class="tllist" id="tlList"></div>
     </div>
 
+    <!-- Habits: one yes/no check per recorded game, across games -->
+    <section class="habits" id="habitPanel" aria-labelledby="habitTitle" hidden>
+      <h2 id="habitTitle">HABITS</h2>
+      <p class="trnote" id="habitNote"></p>
+      <div id="habitList"></div>
+    </section>
+
     <!-- Trends strip -->
     <div class="trendstrip" id="trendStrip" style="display:none">
       <button class="trlabel" id="trToggle" aria-expanded="false" aria-controls="trBody" title="toggle trends">
@@ -1326,7 +1343,7 @@
           <div class="hrow"><b>pack</b><span id="setupPack" class="statusline">none</span></div>
           <div class="hrow"><b>overlay</b><a class="ovlbtn" id="overlayBtnSetup" href="/overlay" target="_blank" rel="noopener">open overlay preview</a></div>
         </div>
-        <p class="note">Browser preview is read-only. Desktop overlay shortcuts: Ctrl+Shift+F10 show/hide, Ctrl+Shift+F11 edit/lock. In edit mode, move the whole overlay, move/scale cards, set opacity and choose a layout. Coaching prompts go to your selected model provider; the cost estimate covers OpenCode sessions only, not direct Gemini usage.</p>
+        <p class="note">Browser preview is read-only. Desktop overlay shortcuts: Ctrl+Shift+F9 fold/unfold the game summary, Ctrl+Shift+F10 show/hide, Ctrl+Shift+F11 edit/lock. In edit mode, move the whole overlay, move/scale cards, set opacity and choose a layout. Coaching prompts go to your selected model provider; the cost estimate covers OpenCode sessions only, not direct Gemini usage.</p>
       </section>
 
       <!-- Updates card -->
@@ -2672,8 +2689,8 @@ function dragonTiming(s){
     else if (counts.CHAOS >= 4) owner = 'CHAOS';
   }
   const last = kills.length ? kills[kills.length - 1] : null;
-  const elderNext = !!(last && (last.type === 'Elder' || (soulKnown && owner)));
-  const next = last ? last.t + (elderNext ? 360 : 300) : 300;
+  let elderNext = !!(last && (last.type === 'Elder' || (soulKnown && owner)));
+  let next = last ? last.t + (elderNext ? 360 : 300) : 300;
   let soulText, countsText = '';
   if (elementals.length) countsText = `drakes O${counts.ORDER} C${counts.CHAOS}` + (counts.unknown ? ` U${counts.unknown}` : '');
   if (!soulKnown) soulText = 'soul: unknown';
@@ -2683,6 +2700,8 @@ function dragonTiming(s){
     const mySide = me ? normalizeTeam(me.team) : null;
     soulText = 'soul: ' + (mySide ? (owner === mySide ? 'your team' : 'enemy team') : owner);
   }
+  // The server applies the timers of the current game mode; the lines above are for older servers.
+  if (isObj(s.objectives)) { next = num(s.objectives.dragonNext); elderNext = s.objectives.elderNext === true; }
   return { next, total: kills.length, soulText, countsText, elderNext };
 }
 
@@ -2693,7 +2712,7 @@ function renderTopbar(s, now, stale){
   if (dEl) dEl.title = dt.soulText + (dt.elderNext ? ' · elder next' : '') + (dt.countsText ? ' · ' + dt.countsText : '') + (stale ? ' — STALE, frozen at ' + (t == null ? '?' : fmt(t)) : '');
   const val = (id, at) => {
     const el = document.getElementById(id);
-    if (t == null) { el.classList.remove('up', 'soon', 'stale'); return '--:--'; }
+    if (t == null || at == null) { el.classList.remove('up', 'soon', 'stale'); return '--:--'; }
     const left = at - t;
     el.classList.remove('up', 'soon');
     el.classList.toggle('stale', !!stale);
@@ -2706,7 +2725,7 @@ function renderTopbar(s, now, stale){
   document.getElementById('dragonVal').textContent = val('objDragon', dt.next) + (dt.total ? ' (' + dt.total + ')' : '');
   const bkr = (Array.isArray(s.baronKills) ? s.baronKills : [])
     .map(k => num(isObj(k) ? k.t : k)).filter(v => v != null).sort((a, b) => a - b);
-  const bNext = bkr.length ? bkr[bkr.length - 1] + 360 : 1200;
+  const bNext = isObj(s.objectives) ? num(s.objectives.baronNext) : (bkr.length ? bkr[bkr.length - 1] + 360 : 1200);
   document.getElementById('baronVal').textContent = val('objBaron', bNext);
   const phaseEl = document.getElementById('objPhase');
   if (phaseEl) phaseEl.classList.toggle('stale', !!stale && t != null);
@@ -2714,8 +2733,8 @@ function renderTopbar(s, now, stale){
   const prep = document.getElementById('objectivePrep');
   if (prep) {
     if (!stale && t != null) {
-      const dLeft = dt.next - t;
-      const bLeft = bNext - t;
+      const dLeft = dt.next == null ? -1 : dt.next - t;
+      const bLeft = bNext == null ? -1 : bNext - t;
       const soon = dLeft > 0 && dLeft <= 90 ? { name: 'dragon', left: dLeft }
         : (bLeft > 0 && bLeft <= 120 ? { name: 'Baron', left: bLeft } : null);
       if (soon) {
@@ -3153,6 +3172,7 @@ function renderCoach(j){
   const changed = !!text && text !== 'OUT OF GAME' && text !== lastCoachText;
   if (changed) chime('tick');
   if (text) lastCoachText = text;
+  if (!text && isObj(j.worker) && j.worker.status === 'local_only') { el.innerHTML = '<div class="coach-wait">AI coaching is off. Local alerts are still active. Connect Gemini in Setup, or turn off Quiet Climb Mode in Tactics, to get AI advice.</div>'; return; }
   if (!text) { el.innerHTML = '<div class="coach-wait">Waiting for the first coach tick…</div>'; return; }
   if (text === 'OUT OF GAME') { el.innerHTML = '<div class="coach-wait">' + esc(coachIdleMessage(false)) + '</div>'; return; }
   let html = '', threatHtml = '', threatCount = 0, hadAction = false;
@@ -3776,6 +3796,35 @@ async function pollTrends(){
     lastTrends = j;
     renderTrends();
   } catch (e) { /* keep the last trends view */ }
+}
+
+function renderHabits(j){
+  const panel = document.getElementById('habitPanel');
+  if (!panel) return;
+  if (!isObj(j) || !j.ok || !Array.isArray(j.habits)) { panel.hidden = true; return; }
+  panel.hidden = false;
+  const games = num(j.games) || 0, min = num(j.minGames) || 3, skipped = num(j.skipped) || 0;
+  document.getElementById('habitNote').textContent =
+    `Checked on your last ${games} recorded Summoner's Rift games. ` +
+    (games < min ? `At least ${min} are needed before anything counts as a habit. ` : '') +
+    (skipped ? `${skipped} partly recorded games were left out. ` : '') +
+    'These are counts of what happened, not causes.';
+  document.getElementById('habitList').innerHTML = j.habits.filter(h => isObj(h) && h.games > 0).map(h => {
+    const focus = h.key === j.focus && j.learning !== 'off';
+    const marks = (Array.isArray(h.recent) ? h.recent : []).slice().reverse()
+      .map(r => `<i class="${r.hit ? 'hit' : ''}" title="${esc(String(r.champ || ''))}: ${r.hit ? 'happened' : 'clean'}">${r.hit ? '\u2715' : '\u2713'}</i>`).join('');
+    return `<div class="habit${focus ? ' focus' : ''}"><b>${esc(String(h.title))}</b><span>${esc(String(h.evidence))}` +
+      (h.cleanStreak >= 2 && h.hits ? ` Clean for ${h.cleanStreak} games.` : '') +
+      `</span><span class="marks" role="img" aria-label="${h.hits} of ${h.games} games">${marks}</span>` +
+      (focus ? `<span class="goal">Current goal: ${esc(String(h.goal))}</span>` : '') + '</div>';
+  }).join('');
+}
+
+async function pollHabits(){
+  try {
+    const r = await fetchJson('/api/habits', 8000);
+    renderHabits(r.status === 404 ? null : r.json);
+  } catch (e) { /* keep the last view */ }
 }
 
 let planEditorAvailable = null;
@@ -4524,6 +4573,7 @@ if (reviewCloseEl) reviewCloseEl.addEventListener('click', () => {
   renderReview();
 });
 scheduleLoop(pollTrends, 15000);
+scheduleLoop(pollHabits, 30000);
 const trToggleEl = document.getElementById('trToggle');
 if (trToggleEl) trToggleEl.addEventListener('click', () => {
   trendsOpen = !trendsOpen;
