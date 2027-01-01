@@ -15,8 +15,8 @@ Waves are never visible to you. Write "if your wave is pushed in", never "your w
 
 ## MID
 - Push mid before every objective. It makes the enemy send someone.
-- Mages stay near mid and the objective. Assassins take a side wave and look for the player who answers.
-- Do not take a far side wave in the 45 seconds before an objective.
+- Mages stay near mid and the objective. Assassins take a side wave and look for the player who answers. Go deep alone only if that matchup is easy and the enemies who could collapse were just seen elsewhere.
+- About a minute before Dragon: recall, spend and heal, then group. No far side wave after that.
 
 ## LATE
 - Waveclear mages: hold mid, block the entrance, keep the big spell for the first diver.

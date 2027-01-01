@@ -328,7 +328,7 @@ Shorter AI prompt (requested by the user, 2027-01-01). HEAVY: it changes every A
 - Now about 11,000 characters, about 44% general. Rules that repeated each other are merged, and only the current phase and the enemy champions in the game are sent.
 - Every unverified pack line carried a 36-character tag. It is now [U], which frees about a third of a full pack.
 - Player names are replaced by champions in AI prompts.
-- Sources for the jungle and mid rules: a Season 16 guide by a self-stated multi-season Challenger jungler (mobafire 652416, updated 2026-11-23); an uncredited Season 16 jungle summary (vortexgaming.io 732923) and a mid guide without a named author (dodge.gg), both used only for plain, checkable habits. All of it is heuristic.
+- Sources for the jungle and mid rules: a Season 16 guide by a self-stated multi-season Challenger jungler (mobafire 652416, updated 2026-11-23); an uncredited Season 16 jungle summary (vortexgaming.io 732923) and a mid guide without a named author (dodge.gg), both used only for plain, checkable habits. The mid rules on recalling before Dragon and on side lanes come from ShokLoL's guide (mobafire 635673, self-stated Rank 1 Challenger mid, updated 2026-12-24). All of it is heuristic.
 - Not done: comparing old and new answers from the real AI. That needs a Gemini key and real game states.
 
 [FEATURE]
