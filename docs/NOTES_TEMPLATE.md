@@ -296,6 +296,8 @@ Status: Round 2 implementation added: privacy-minimized decision-time snapshots,
 [BACKLOG]
 Expand champion and matchup knowledge.
 
+Progress (2027-01-01): Kindred jungle rewritten around the mark cycle, and every entry fits the 1,800-character prompt. Most of the Neeko jungle pack is still cut at that limit: only the first entry of each section reaches the AI. Kindred entries need the in-client checks listed in its field notes.
+
 Classification:
 Normal initially; potentially HEAVY depending on complexity and research requirements.
 
@@ -490,6 +492,10 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
+
+## v1.0.11: Kindred jungle (2027-01-01)
+
+Kindred jungle knowledge rewritten around the mark cycle, and the player's attack range added to the live snapshot. Needs a real-game check; see `knowledge/research/KINDRED_JUNGLE_FIELD_NOTES.md`.
 
 ## v1.0.10: neutral look, new logo and dark tray menu (2027-01-01)
 

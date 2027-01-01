@@ -191,7 +191,10 @@ if ($me) {
     if ($null -ne $ap.currentGold) { $myGold = [math]::Round([double]$ap.currentGold) }
     Write-Output ("ME {0} {1} L{2} {3}/{4}/{5} CS{6} {7}g | {8} | Q{9}W{10}E{11}R{12} | {13}" -f $me.championName, (Pos-Short "$($me.position)"), $me.level, (Get-PStat $me 'kills'), (Get-PStat $me 'deaths'), (Get-PStat $me 'assists'), (Get-PStat $me 'creepScore'), $myGold, (Format-ItemList $me.items), $q, $w, $e2, $r, $ks)
     if ($cs) {
-        Write-Output ("STATS HP {0:0}/{1:0} AD {2:0} AP {3:0} Armor {4:0} MR {5:0} MS {6:0}" -f [double]$cs.currentHealth, [double]$cs.maxHealth, [double]$cs.attackDamage, [double]$cs.abilityPower, [double]$cs.armor, [double]$cs.magicResist, [double]$cs.moveSpeed)
+        # Own attack range, when reported. Some champions gain it permanently (Kindred marks).
+        $rangeText = ''
+        if ($null -ne $cs.attackRange -and [double]$cs.attackRange -gt 0) { $rangeText = ' Range {0:0}' -f [double]$cs.attackRange }
+        Write-Output (("STATS HP {0:0}/{1:0} AD {2:0} AP {3:0} Armor {4:0} MR {5:0} MS {6:0}" -f [double]$cs.currentHealth, [double]$cs.maxHealth, [double]$cs.attackDamage, [double]$cs.abilityPower, [double]$cs.armor, [double]$cs.magicResist, [double]$cs.moveSpeed) + $rangeText)
     }
 }
 
