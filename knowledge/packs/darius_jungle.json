@@ -1,0 +1,220 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "darius_jungle",
+  "champion": "Darius",
+  "roles": [
+    "jungle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Darius",
+    "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+    "https://www.skill-capped.com/lol/guides/builds/darius/jungle"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Kindred, kiting junglers",
+      "note": "**AVOID** open chases — fight only inside your pull.",
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    },
+    {
+      "name": "Kha'Zix, Lee Sin",
+      "note": "**REFUSE** duels when they lead — farm until even.",
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    },
+    {
+      "name": "Fiddlesticks, Nocturne",
+      "note": "**FIGHT** them early — before their ultimates take over.",
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "Passive",
+      "value": "5 stacks, 5s each. Early fights are weak until it is full.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Darius",
+      "verified": false
+    },
+    {
+      "name": "Q edge",
+      "value": "heals 17-51% of missing health, also off large monsters.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Darius",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "Passive",
+      "value": "5 stacks, 5s each. Early fights are weak until it is full.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Darius",
+      "verified": false
+    },
+    {
+      "name": "Q edge",
+      "value": "heals 17-51% of missing health, also off large monsters.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Darius",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Gank: walk in, E to pull, Q edge, W. Do not throw E from too far.",
+      "preconditions": [
+        "player confirms E up"
+      ],
+      "triggers": [
+        "gank",
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    },
+    {
+      "rule": "Low in a camp fight: pull them onto the camp and Q both for a double heal.",
+      "preconditions": [
+        "large monster alive"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/darius/jungle",
+      "verified": false
+    },
+    {
+      "rule": "Stack 5 on whoever is close, then R the lowest. A kill resets R.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    },
+    {
+      "rule": "Cannot reach anyone: do not chase, turn to the objective.",
+      "preconditions": [
+        "enemies kiting"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/darius/jungle",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Gank: walk in, E to pull, Q edge, W. Do not throw E from too far.",
+      "preconditions": [
+        "player confirms E up"
+      ],
+      "triggers": [
+        "gank",
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    },
+    {
+      "rule": "Low in a camp fight: pull them onto the camp and Q both for a double heal.",
+      "preconditions": [
+        "large monster alive"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/darius/jungle",
+      "verified": false
+    },
+    {
+      "rule": "Stack 5 on whoever is close, then R the lowest. A kill resets R.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    },
+    {
+      "rule": "Cannot reach anyone: do not chase, turn to the objective.",
+      "preconditions": [
+        "enemies kiting"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/darius/jungle",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "win short fights at Scuttle, Grubs and Dragon with speed, then snowball.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/darius/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Youmuu's, Swiftness, Dead Man's; Sterak's 4th-5th. Force of Nature vs AP, Executioner's vs Red Kayn.",
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "win short fights at Scuttle, Grubs and Dragon with speed, then snowball.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/darius/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Youmuu's, Swiftness, Dead Man's; Sterak's 4th-5th. Force of Nature vs AP, Executioner's vs Red Kayn.",
+      "source": "https://www.mobafire.com/league-of-legends/build/25-24-basic-darius-jungle-guide-567801",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Darius change 26.24). Main guide labelled 25.24, Master claim; build page 26.24."
+    }
+  ]
+}

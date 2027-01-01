@@ -1,0 +1,223 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "kayle_mid",
+  "champion": "Kayle",
+  "roles": [
+    "middle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://docs.google.com/spreadsheets/d/1xxu7pVNnshjdwiSmwZrs9K4rEwfhIQL3",
+    "https://wiki.leagueoflegends.com/en-us/Kayle",
+    "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+    "https://www.skill-capped.com/lol/guides/builds/kayle/mid"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Mid template v1: three calls, two facts, three matchups, win plan, items. From self-described high-elo guides; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Azir, LeBlanc, Hwei",
+      "note": "**CONCEDE** early CS — reaching 6 alive is the win.",
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "name": "Yasuo, Yone",
+      "note": "**REFUSE** trades before 6 — range changes the lane.",
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "name": "Syndra, Viktor, Orianna",
+      "note": "**DODGE** first — Boots of Swiftness before damage.",
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "Range",
+      "value": "525 from level 6, 625 from 16. Waves from 11 at full stacks.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayle",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "2.5s invulnerable, but you cannot attack while casting.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayle",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "Range",
+      "value": "525 from level 6, 625 from 16. Waves from 11 at full stacks.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayle",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "2.5s invulnerable, but you cannot attack while casting.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayle",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Before 6: give up minions rather than drop below 75% HP.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "rule": "From 6: Q, auto, E, then W out. Aim Q past the wave.",
+      "preconditions": [
+        "level 6-10"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "rule": "At 11 with Nashor's: leave mid, take a side tower, farm camps on the way back.",
+      "preconditions": [
+        "level 11+",
+        "Nashor's owned",
+        "TP up"
+      ],
+      "triggers": [
+        "level",
+        "item"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "rule": "R before the CC lands, not after.",
+      "preconditions": [
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Before 6: give up minions rather than drop below 75% HP.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "rule": "From 6: Q, auto, E, then W out. Aim Q past the wave.",
+      "preconditions": [
+        "level 6-10"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "rule": "At 11 with Nashor's: leave mid, take a side tower, farm camps on the way back.",
+      "preconditions": [
+        "level 11+",
+        "Nashor's owned",
+        "TP up"
+      ],
+      "triggers": [
+        "level",
+        "item"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "rule": "R before the CC lands, not after.",
+      "preconditions": [
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "no deaths before 11. Level 16 is strong, not a free win: stay near allies.",
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Nashor's, then Deathcap. R often replaces a defensive item.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/kayle/mid",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "no deaths before 11. Level 16 is strong, not a free win: stay near allies.",
+      "source": "https://www.mobafire.com/league-of-legends/build/rank-1-overall-eune-top-5-kr-top-8-euw-i-season-16-kayle-guide-by-desperatenasus-multi-season-challenger-634705",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Nashor's, then Deathcap. R often replaces a defensive item.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/kayle/mid",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Kayle change 26.22: Q and R cooldowns down). Main guide updated 2026-08-02, before that change. Its author plays Kayle top below Masters."
+    }
+  ]
+}

@@ -298,6 +298,8 @@ Expand champion and matchup knowledge.
 
 Progress (2027-01-01): Kindred jungle rewritten around the mark cycle, and every entry fits the 1,800-character prompt. Most of the Neeko jungle pack is still cut at that limit: only the first entry of each section reaches the AI. Kindred entries need the in-client checks listed in its field notes.
 
+Progress (2027-01-01): one template and repeatable loop for mid and jungle (`knowledge/research/CHAMPION_TEMPLATE.md`), sheets for 13 mids and 15 junglers in which every entry fits the prompt, and `tools/champion_queue.py`, which ranks what needs work next. Weak evidence: Mundo, Olaf, Zyra, Taliyah (both roles), Qiyana jungle, Volibear mid, Renekton mid. Neeko (both roles) is still cut off. No sheet has been tried in a real game.
+
 Classification:
 Normal initially; potentially HEAVY depending on complexity and research requirements.
 

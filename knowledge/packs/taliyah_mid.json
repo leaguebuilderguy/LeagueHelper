@@ -1,0 +1,222 @@
+{
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "taliyah_mid",
+  "champion": "Taliyah",
+  "aliases": [],
+  "roles": [
+    "middle"
+  ],
+  "patch": "NOT_PATCH_VERIFIED",
+  "retrieved": "2027-01-01",
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Taliyah",
+    "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+    "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754"
+  ],
+  "Mechanics": [
+    {
+      "name": "Boulder",
+      "value": "Q on Worked Ground: 10 mana and short cooldown, slows.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "locked for 3s after champion or tower damage: cast it before the fight.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Thin the wave and scale. Ranged enemy: stay back, poke with E. Dasher: keep the wave near you.",
+      "preconditions": [
+        "levels 1-5"
+      ],
+      "triggers": [
+        "lane"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "rule": "Shove, then R or walk walls to a side lane.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up",
+        "wave pushed"
+      ],
+      "triggers": [
+        "roam"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "rule": "Go home now, spend gold, arrive full.",
+      "preconditions": [
+        "Dragon in 60-90s"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "rule": "Fight in a choke behind your tank. Keep E for their dive; W follows ally CC.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "fight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "neutralize lane, out-farm them, then win fights in tight spaces.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Tear; Seraph's, Sorcerer's, Liandry's, Rabadon's. Mercury's vs Syndra, LeBlanc. Exhaust vs Talon, Zed.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "Derived_Maths": [],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01. Main guide labelled 26.24, by a player who states several Rank 1 finishes."
+    }
+  ],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "counters": [
+    {
+      "name": "Irelia, Fizz, Qiyana",
+      "note": "**HOLD** E and stay back early — their all-in kills you.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "name": "Orianna, Viktor",
+      "note": "**CALL** your jungler — give up the push early, both are gankable.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "name": "Kassadin",
+      "note": "**PUNISH** before level 6 — later he jumps on you.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    }
+  ],
+  "itemNotes": [],
+  "mechanics": [
+    {
+      "name": "Boulder",
+      "value": "Q on Worked Ground: 10 mana and short cooldown, slows.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "locked for 3s after champion or tower damage: cast it before the fight.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Thin the wave and scale. Ranged enemy: stay back, poke with E. Dasher: keep the wave near you.",
+      "preconditions": [
+        "levels 1-5"
+      ],
+      "triggers": [
+        "lane"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "rule": "Shove, then R or walk walls to a side lane.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up",
+        "wave pushed"
+      ],
+      "triggers": [
+        "roam"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "rule": "Go home now, spend gold, arrive full.",
+      "preconditions": [
+        "Dragon in 60-90s"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "rule": "Fight in a choke behind your tank. Keep E for their dive; W follows ally CC.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "fight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "neutralize lane, out-farm them, then win fights in tight spaces.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Tear; Seraph's, Sorcerer's, Liandry's, Rabadon's. Mercury's vs Syndra, LeBlanc. Exhaust vs Talon, Zed.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    }
+  ],
+  "statistics": [],
+  "derived": [],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ]
+}

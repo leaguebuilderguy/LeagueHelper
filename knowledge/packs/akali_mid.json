@@ -1,0 +1,196 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "akali_mid",
+  "champion": "Akali",
+  "roles": [
+    "middle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Akali",
+    "https://www.mobafire.com/league-of-legends/build/13-23-challenger-mid-top-akali-guide-by-daito-in-depth-627712",
+    "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Mid template v1: three calls, two facts, three matchups, win plan, items. From self-described high-elo guides; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Azir, Viktor, Anivia",
+      "note": "**GIVE** CS before 6 — greed there loses the lane.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    },
+    {
+      "name": "Galio, Malzahar",
+      "note": "**SKIP** solo kills — break Malzahar's shield before any all-in.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    },
+    {
+      "name": "Vladimir",
+      "note": "**PRESS** him early — late fights favor him.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "R2",
+      "value": "ready 2.5s after R1, expires at 10s; up to triple damage on low HP targets.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Akali",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "restores 100 energy; attacks and casts reveal you briefly.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Akali",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "R2",
+      "value": "ready 2.5s after R1, expires at 10s; up to triple damage on low HP targets.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Akali",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "restores 100 energy; attacks and casts reveal you briefly.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Akali",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Before 6: last-hit with Q, save energy, trade short. Reaching 6 healthy is the win.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    },
+    {
+      "rule": "All-in R1-E-E-Q and hold R2 until they are low.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    },
+    {
+      "rule": "Never enter first. Come from the side after their main CC is used.",
+      "preconditions": [
+        "player saw CC used"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Before 6: last-hit with Q, save energy, trade short. Reaching 6 healthy is the win.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    },
+    {
+      "rule": "All-in R1-E-E-Q and hold R2 until they are low.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    },
+    {
+      "rule": "Never enter first. Come from the side after their main CC is used.",
+      "preconditions": [
+        "player saw CC used"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "from 6, push mid, then look at side lanes while R is up. R down: farm.",
+      "source": "https://www.mobafire.com/league-of-legends/build/13-23-challenger-mid-top-akali-guide-by-daito-in-depth-627712",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Rocketbelt vs long range, otherwise Gunblade. Banshee's vs 2+ AP, Liandry's vs tanks.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "from 6, push mid, then look at side lanes while R is up. R down: farm.",
+      "source": "https://www.mobafire.com/league-of-legends/build/13-23-challenger-mid-top-akali-guide-by-daito-in-depth-627712",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Rocketbelt vs long range, otherwise Gunblade. Banshee's vs 2+ AP, Liandry's vs tanks.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-10-akali-mid-guide-former-pro-amp-challenger-in-depth-guide-651586",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (no 2026 number changes found). Main guide is from 26.10, second guide from 14.15: recheck items."
+    }
+  ]
+}

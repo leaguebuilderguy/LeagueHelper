@@ -8,86 +8,218 @@
     "middle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/sylas/guide/mid?s_role=MID",
-    "https://wiki.leagueoflegends.com/en-us/Sylas"
+    "https://wiki.leagueoflegends.com/en-us/Sylas",
+    "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+    "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+    "https://www.skill-capped.com/lol/guides/builds/sylas/mid/dy5xp9g1jxqt"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "Passive",
+      "value": "each ability stores one empowered attack, max 3, 4s. Auto after every ability.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "holds a stolen ultimate 90s; same target again only after twice its cooldown.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Short trade: E, Q, autos, W last. Long trade: W as soon as you are hurt.",
+      "preconditions": [
+        "levels 3+"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/mid/dy5xp9g1jxqt",
+      "verified": false
+    },
+    {
+      "rule": "All-in when they are low and you are not.",
+      "preconditions": [
+        "health lead",
+        "E up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "rule": "Steal for the coming fight: engage or CC beats damage.",
+      "preconditions": [
+        "level 6+",
+        "fight or objective within 90s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "rule": "Late: group. Do not split push.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "stay healthy in lane, then win fights with their best ultimate.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Lich Bane, Lucidity, Rocketbelt, Zhonya's. Only AP vs squishies: Stormsurge, Shadowflame.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/mid/dy5xp9g1jxqt",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Sylas change 26.20). Specialist guide updated 2026-08-31 but still names removed items, so items come from a 26.24 build page. Third source is an opponent's view (Ekko main)."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Melee mid laners",
-      "note": "**HOLD E2** for their committed trade — chain crowd control punishes entry.",
-      "source": "https://mobalytics.gg/lol/champions/sylas/guide/mid?s_role=MID",
+      "name": "Viktor, Hwei, Aurora",
+      "note": "**GIVE** minions to avoid poke — low health removes your all-in.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
       "verified": false
     },
     {
-      "name": "Side lanes after level six",
-      "note": "**SHOVE** before rotating — turn stolen ultimate access into numbers advantage.",
-      "source": "https://mobalytics.gg/lol/champions/sylas/guide/mid?s_role=MID",
+      "name": "LeBlanc, Vex",
+      "note": "**SURVIVE** early — from 6 their ultimate is yours.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
       "verified": false
     },
     {
-      "name": "Objective team fights",
-      "note": "**SELECT** high-impact stolen ultimates — exploit their composition at objectives.",
-      "source": "https://mobalytics.gg/lol/champions/sylas/guide/mid?s_role=MID",
+      "name": "Ekko, Malphite, Amumu",
+      "note": "**STEAL** first — with their ultimate you win the fight.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "Passive",
+      "value": "each ability stores one empowered attack, max 3, 4s. Auto after every ability.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "holds a stolen ultimate 90s; same target again only after twice its cooldown.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Short trade: E, Q, autos, W last. Long trade: W as soon as you are hurt.",
+      "preconditions": [
+        "levels 3+"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/mid/dy5xp9g1jxqt",
+      "verified": false
+    },
+    {
+      "rule": "All-in when they are low and you are not.",
+      "preconditions": [
+        "health lead",
+        "E up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "rule": "Steal for the coming fight: engage or CC beats damage.",
+      "preconditions": [
+        "level 6+",
+        "fight or objective within 90s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "rule": "Late: group. Do not split push.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "stay healthy in lane, then win fights with their best ultimate.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Lich Bane, Lucidity, Rocketbelt, Zhonya's. Only AP vs squishies: Stormsurge, Shadowflame.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/mid/dy5xp9g1jxqt",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

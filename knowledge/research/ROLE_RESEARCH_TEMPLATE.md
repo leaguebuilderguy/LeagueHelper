@@ -2,6 +2,8 @@
 
 Use this workflow for every off-meta or high-expression champion-role module. Research is manual and source-led; this repository does not scrape sites, ingest raw match datasets, or pretend that a public anecdote is a verified mechanic.
 
+For mid and jungle champions use the shorter `CHAMPION_TEMPLATE.md` on top of these rules.
+
 ## 1. Research identity
 
 - Champion / role:
@@ -21,7 +23,7 @@ Prefer several independent source types, not several copies of the same guide.
 1. **Mechanics authority:** current League of Legends Wiki plus official Riot patch notes. Record the patch and exact interaction. Older patch notes explain history, not current truth.
 2. **High-elo specialist evidence:** Onetricks.gg rankings, player profiles, OTP-only build paths, recent games and VODs. Confirm the player actually plays the target role; do not infer role from a username or champion mastery alone.
 3. **First-person gameplay guides:** recent long-form guides and clear videos by specialist junglers. Prefer full VODs with visible game clock, route, items and decisions over edited highlight clips.
-4. **Aggregate performance:** MetaBot, DPM.lol, OP.GG, Mobalytics and similar sites. Record patch, queue, rank filter and sample size. A common route is not automatically optimal and correlation is not causation.
+4. **Aggregate performance (context only):** Lolalytics, U.GG, MetaBot, OP.GG and similar win-rate sites never decide a champion call, matchup or item (product owner, 2027-01-01). They may help find players or an unusual idea, which then needs specialist evidence. Record patch, queue, rank filter and sample size.
 5. **Community discovery:** Reddit, Discord and social posts are hypothesis generators. Preserve the post date, author handle, patch context and whether the claim was tested. Never promote a one-off trick to verified mechanics.
 
 ## 3. Research sequence

@@ -221,6 +221,29 @@ class SelectPackTests(unittest.TestCase):
             self.assertEqual(section['entries'], section['entries_total'], section['id'])
         self.assertIn('575+ suggests 4+ marks', text)
 
+    def test_template_packs_reach_the_prompt_in_full(self):
+        mids = ('Orianna', 'Azir', 'Akali', 'Katarina', 'Kayle', 'Ahri', 'Taliyah', 'Ekko',
+                'Sylas', 'Ezreal', 'Volibear', 'Renekton', 'Qiyana')
+        junglers = ('Rengar', 'Shaco', 'Dr. Mundo', 'Darius', 'Olaf', 'Volibear', 'Graves',
+                    'Kayn', 'Sylas', 'Zyra', 'Taliyah', 'Shyvana', 'Talon', 'Qiyana')
+        sheets = [(name, 'middle') for name in mids] + [(name, 'jungle') for name in junglers]
+        for champion, role in sheets:
+            with self.subTest(champion=champion, role=role):
+                pack = packs.select_pack(champion, role, require_role=True)
+                self.assertEqual(pack['champion'], champion)
+                self.assertEqual(pack['_violations'], [])
+                text, manifest = packs.pack_prompt(pack, with_manifest=True)
+                self.assertFalse(manifest['truncated'])
+                for section in manifest['sections']:
+                    self.assertEqual(section['entries'], section['entries_total'], section['id'])
+                self.assertIn('Win plan: ', text)
+                self.assertIn('Items: ', text)
+                self.assertEqual(len(pack['counters']), 3)
+                self.assertTrue(all(rule['preconditions'] for rule in pack['decisionRules']))
+                # Win-rate sites are not accepted as evidence for what to do.
+                for site in ('lolalytics', 'u.gg', 'op.gg', 'metabot', 'leagueofgraphs'):
+                    self.assertFalse(any(site in url for url in pack['sources']), site)
+
 
 class PackPromptTests(unittest.TestCase):
     def setUp(self):

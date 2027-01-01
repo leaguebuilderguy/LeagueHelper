@@ -16,7 +16,7 @@ class CuratedRoleExploitTests(unittest.TestCase):
             cls.source = json.load(handle)
 
     def test_all_bullets_follow_exact_format_and_word_budget(self):
-        self.assertEqual(len(self.source["packs"]), 15)
+        self.assertEqual(len(self.source["packs"]), 33)
         self.assertEqual(build_matchup_packs.validate_source(self.source), [])
         for pack_id, record in self.source["packs"].items():
             self.assertEqual(len(record["entries"]), 3, pack_id)

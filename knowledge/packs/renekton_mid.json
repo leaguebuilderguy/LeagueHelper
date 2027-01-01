@@ -1,0 +1,220 @@
+{
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "renekton_mid",
+  "champion": "Renekton",
+  "aliases": [],
+  "roles": [
+    "middle"
+  ],
+  "patch": "NOT_PATCH_VERIFIED",
+  "retrieved": "2027-01-01",
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "sources": [
+    "https://mobalytics.gg/lol/champions/renekton/guide/mid",
+    "https://wiki.leagueoflegends.com/en-us/Renekton",
+    "https://www.mobafire.com/league-of-legends/build/s16-26-16-challenger-qiyana-mid-guide-yt-guides-at-end-622886",
+    "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+    "https://www.skill-capped.com/lol/guides/builds/renekton"
+  ],
+  "Mechanics": [
+    {
+      "name": "Fury",
+      "value": "50 empowers the next ability. Below half health you gain 50% more.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Renekton",
+      "verified": false
+    },
+    {
+      "name": "Fury W",
+      "value": "stuns 1.5s (0.75s without) and destroys damage shields.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Renekton",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Q the wave for Fury and health; trade with Fury W, leave with second E.",
+      "preconditions": [
+        "levels 1-5"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    },
+    {
+      "rule": "All-in with R and 50 Fury ready. This is the main window.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    },
+    {
+      "rule": "Keep the wave near your side. Pushed and without E you are the gank.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/renekton/guide/mid",
+      "verified": false
+    },
+    {
+      "rule": "Late: fight only with R, from the side; then protect carries.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/renekton/guide/mid",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "win lane, move with your jungler, finish early. He falls off without a lead.",
+      "source": "https://mobalytics.gg/lol/champions/renekton/guide/mid",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Black Cleaver or Stridebreaker, Sterak's, Death's Dance. Mercury's vs AP and CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "Derived_Maths": [],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Renekton change 26.22, a bug fix). WEAK EVIDENCE: no mid specialist found. Low Diamond one-trick guide (top, March 2026), a 26.24 top build page and a generic mid page."
+    }
+  ],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "counters": [
+    {
+      "name": "Qiyana, melee assassins",
+      "note": "**REACH** level 2 first — they fear that all-in.",
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    },
+    {
+      "name": "Ranged mages",
+      "note": "**DODGE** with first E — trade after they miss.",
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    },
+    {
+      "name": "Shield champions",
+      "note": "**BREAK** the shield with fury W — then burst.",
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    }
+  ],
+  "itemNotes": [],
+  "mechanics": [
+    {
+      "name": "Fury",
+      "value": "50 empowers the next ability. Below half health you gain 50% more.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Renekton",
+      "verified": false
+    },
+    {
+      "name": "Fury W",
+      "value": "stuns 1.5s (0.75s without) and destroys damage shields.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Renekton",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Q the wave for Fury and health; trade with Fury W, leave with second E.",
+      "preconditions": [
+        "levels 1-5"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    },
+    {
+      "rule": "All-in with R and 50 Fury ready. This is the main window.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    },
+    {
+      "rule": "Keep the wave near your side. Pushed and without E you are the gank.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/renekton/guide/mid",
+      "verified": false
+    },
+    {
+      "rule": "Late: fight only with R, from the side; then protect carries.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/renekton/guide/mid",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "win lane, move with your jungler, finish early. He falls off without a lead.",
+      "source": "https://mobalytics.gg/lol/champions/renekton/guide/mid",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Black Cleaver or Stridebreaker, Sterak's, Death's Dance. Mercury's vs AP and CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/the-ultimate-guide-to-renekton-612666",
+      "verified": false
+    }
+  ],
+  "statistics": [],
+  "derived": [],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ]
+}
