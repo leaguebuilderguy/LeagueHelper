@@ -16,7 +16,9 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+# In the packaged worker this file is the entry script, so its data is one level
+# higher than in the source tree. PyInstaller records the data folder in _MEIPASS.
+ROOT = getattr(sys, '_MEIPASS', None) or os.path.dirname(HERE)
 PACKS_DIR = os.path.join(ROOT, 'knowledge', 'packs')
 SCHEMA_V1 = 'leaguehelper.pack.v1'
 SCHEMA_V2 = 'leaguehelper.pack.v2'

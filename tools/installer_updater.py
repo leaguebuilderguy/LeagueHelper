@@ -22,6 +22,12 @@ def version_key(value):
     return tuple(int(part) for part in match.groups()) if match else None
 
 
+def is_portable_copy(app_dir) -> bool:
+    """True for an extracted portable ZIP, which the installer cannot update in place."""
+    app_dir = Path(app_dir)
+    return (app_dir / "PORTABLE.txt").is_file() and not (app_dir / "unins000.exe").exists()
+
+
 def fetch_latest_release(current_version, opener=None, timeout=12):
     """Return latest release metadata, requiring a strictly newer stable tag."""
     open_url = urllib.request.urlopen if opener is None else opener
