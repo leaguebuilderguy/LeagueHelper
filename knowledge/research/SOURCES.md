@@ -21,9 +21,16 @@ assume it may not be copied.
 |---|---|
 | campnotes.lol | Good jungle guides by a Master player (240 LP). Nine champions; Shyvana is the only one in our pool. |
 | jungler.gg | Current clear routes, no named author, basic tips. |
+| matchupcoach.gg | Names no author. Its method page says its win rates come from Lolalytics, Emerald and above, patch 26.15, with none for jungle. Written matchup phases: ideas only. |
+| QueryLoL (MIT code on GitHub) | Level-by-level plan per matchup. Its page names OP.GG as a data source and does not explain the power values. Check what they are made of before using any. |
 | mobatrainer.com | Matchup notes credited to unnamed Challenger one-tricks. |
 | lolmatchups.gg | Promises Master+ tips, but the sheets we opened were empty. |
 | Google Docs index of one-trick matchup sheets | Mostly 2021. Lane interactions may hold, items do not. |
+
+## Not readable by our tools
+
+- Champion-main subreddits (r/TaliyahMains, r/Kindredmains and others): wanted by the owner, blocked for our page
+  reader. Use pasted threads or an outside deep-research run, then the gates in RESEARCH_METHOD.md.
 
 ## Do not use
 
