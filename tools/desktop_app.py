@@ -365,7 +365,8 @@ def terminate_process_tree(process, logger=None, timeout: float = 12.0) -> bool:
         try:
             subprocess.run(
                 ["taskkill.exe", "/PID", str(process.pid), "/T", "/F"],
-                check=False, capture_output=True, text=True, timeout=timeout
+                check=False, capture_output=True, text=True, timeout=timeout,
+                creationflags=_creation_flags(False)
             )
         except (OSError, subprocess.SubprocessError) as exc:
             if logger:
