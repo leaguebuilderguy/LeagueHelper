@@ -245,7 +245,7 @@ The selection is deterministic for the same candidate set and timestamp.
 Source requirements:
 - alert: needs a current session that matches, a file no older than 30 seconds, and (when live game time is known) a game-time age between -5 and 30 seconds.
 - coach: needs worker status ok, a matching session, and file and game-time ages within 90 seconds.
-- objective: the newest timeline event of kind "objective" for the open game, within 60 seconds (its text is the event label).
+- objective: the newest timeline event of kind "objective" for the open game, within 60 seconds. Its text is a sentence built from the event's kind, secondsLeft and t_game, using the spawn clock so that it does not change while shown; rows without those fields use the event label.
 - death: the structured report, or its text file (a PENDING line becomes an "analyzing" message).
 
 Without a current session (for example when no game_start reached the server), alert and objective actions are not produced.
@@ -706,6 +706,10 @@ GET /api/debug returns `{"ok": true, "debug": true, "source": "default"}` (sourc
 ### Game session identity
 
 The server keeps one session while the champion is the same and either the computed start time moved by at most 120 seconds, or the game was observed within the last 120 seconds and its clock did not go back more than 5 seconds. The second rule covers a clock that stands still during loading.
+
+### Dragon kill team (additive)
+
+Each GET /api/game dragonKills entry also has team: ORDER, CHAOS, or null when the killer is not a known player. Consumers use it to tell when a team has soul and the next dragon is Elder (6:00 instead of 5:00).
 
 ### HTTP security
 

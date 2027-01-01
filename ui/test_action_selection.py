@@ -54,5 +54,27 @@ class ActionSelectionDismissTests(unittest.TestCase):
         self.assertEqual(action['kind'], 'alert')
 
 
+class ObjectiveTextTests(unittest.TestCase):
+    def _event(self, label, kind, left, at=925.0):
+        return {'label': label, 't_game': at,
+                'json': '{"kind": "%s", "secondsLeft": %s}' % (kind, left)}
+
+    def test_reminder_becomes_a_sentence_with_the_spawn_clock(self):
+        text = server.objective_text(self._event('dragon', 'dragon', 75))
+        self.assertTrue(text.startswith('Dragon spawns at 16:40.'), text)
+        text = server.objective_text(self._event('Void Grubs', 'grubs', 60, 420.0))
+        self.assertTrue(text.startswith('Void Grubs spawn at 8:00.'), text)
+
+    def test_objective_already_up(self):
+        text = server.objective_text(self._event('Baron', 'baron', -10))
+        self.assertTrue(text.startswith('Baron is up.'), text)
+
+    def test_unknown_or_old_rows_keep_their_label(self):
+        for event in ({'label': 'dragon'}, {'label': 'dragon', 'json': 'broken'},
+                      {'label': 'dragon', 'json': '[]', 't_game': 5},
+                      self._event('dragon', 'other', 30)):
+            self.assertEqual(server.objective_text(event), 'dragon')
+
+
 if __name__ == '__main__':
     unittest.main()

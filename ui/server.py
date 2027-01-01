@@ -891,6 +891,13 @@ def build_state():
         elif me is not None and my_team_key is not None:
             enemy_team.append(obj)
 
+    team_by_name = {}
+    for p in players:
+        if isinstance(p, dict) and p.get('team'):
+            for key in ('riotId', 'riotIdGameName', 'summonerName'):
+                if p.get(key):
+                    team_by_name.setdefault(str(p[key]).lower(), p['team'])
+
     events = []
     dragon_kills = []
     baron_kills = []
@@ -913,7 +920,9 @@ def build_state():
                 'monster': e.get('MonsterType'),
             })
             if e.get('EventName') == 'DragonKill':
-                dragon_kills.append({'t': event_time, 'type': e.get('DragonType')})
+                dragon_kills.append({
+                    't': event_time, 'type': e.get('DragonType'),
+                    'team': team_by_name.get(str(e.get('KillerName') or '').lower())})
             elif e.get('EventName') == 'BaronKill':
                 baron_kills.append({'t': event_time})
     events.sort(key=lambda x: x['t'])
@@ -2016,6 +2025,37 @@ def _coach_action(now, session_id):
             'sessionId': coach.get('sessionId') or session_id, 'source': 'coach'}
 
 
+OBJECTIVE_NAMES = {'dragon': 'Dragon', 'elder': 'Elder Dragon', 'baron': 'Baron',
+                   'grubs': 'Void Grubs', 'herald': 'Rift Herald'}
+OBJECTIVE_PLURAL = ('grubs',)
+
+
+def objective_text(event):
+    """Turn a stored objective reminder into a readable action.
+
+    Uses the spawn clock instead of seconds left, so the text stays true and
+    unchanged while it is on screen. Falls back to the stored label.
+    """
+    label = _action_text(event.get('label') or '')
+    try:
+        data = json.loads(event.get('json') or '{}')
+    except (TypeError, ValueError):
+        data = {}
+    data = data if isinstance(data, dict) else {}
+    kind = str(data.get('kind') or '')
+    name = OBJECTIVE_NAMES.get(kind)
+    left = _num(data.get('secondsLeft'))
+    at = _num(event.get('t_game'))
+    if not name or left is None or at is None:
+        return label
+    plural = kind in OBJECTIVE_PLURAL
+    if left <= 0:
+        return '%s %s up. Check who is alive before you start.' % (name, 'are' if plural else 'is')
+    spawn = int(at + left)
+    return '%s %s at %d:%02d. Spend your gold, then be in position before it.' % (
+        name, 'spawn' if plural else 'spawns', spawn // 60, spawn % 60)
+
+
 def _objective_action(now, session_id):
     try:
         game = timeline.current().get('game') or {}
@@ -2034,7 +2074,7 @@ def _objective_action(now, session_id):
         observed = at_ms / 1000.0
         if observed < cutoff or observed > now + 5:
             continue
-        text = _action_text(event.get('label') or '')
+        text = objective_text(event)
         if not text:
             continue
         return {'kind': 'objective', 'text': text, 'observedAt': observed,

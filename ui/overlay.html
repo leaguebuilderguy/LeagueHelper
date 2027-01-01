@@ -105,8 +105,17 @@
     flex: 0 0 auto; align-self: flex-start; padding: 5px 8px; border-radius: 7px;
     font: 700 12px/1 var(--mono); letter-spacing: .1em;
   }
-  #donow { border-left: 2px solid var(--teal); }
-  #donow .glyph { color: var(--teal); background: rgba(20,184,166,.16); }
+  /* The instruction comes first and largest; the reason follows in smaller text,
+     so a short card loses detail before it loses the action. */
+  #donow { --accent: var(--teal); --accent-bg: rgba(20,184,166,.16); flex-direction: column; gap: 8px; border-left: 3px solid var(--accent); }
+  #donow .ahead { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-width: 0; }
+  #donow .glyph { align-self: center; color: var(--accent); background: var(--accent-bg); }
+  #donow .acall { min-width: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; color: var(--accent); overflow-wrap: anywhere; }
+  #donow .acall:empty { display: none; }
+  #donow[data-kind="alert"] { --accent: #FBBF24; --accent-bg: rgba(251,191,36,.16); }
+  #donow[data-kind="objective"] { --accent: #38BDF8; --accent-bg: rgba(56,189,248,.16); }
+  #donow[data-kind="death"] { --accent: var(--rose); --accent-bg: rgba(244,63,94,.18); }
+  #donow .why { margin-top: 7px; font-size: max(13px, .74em); font-weight: 500; line-height: 1.4; color: #B4BECC; }
   #nextrec { border-left: 2px solid var(--indigo); }
   #nextrec .glyph { color: #A5A8FF; background: rgba(99,102,241,.18); }
   #nextrec .text { color: #C3CBD8; }
@@ -176,9 +185,9 @@
   <h1 class="sr-only">LeagueHelper live overlay</h1>
   <div class="ovl fit" id="ovlTop" data-label="CLOCK"><div class="clock" id="clock" role="timer" aria-label="game clock">--:--</div></div>
   <div class="ovl fit" id="connCard" data-label="STATUS"><div class="conn conn-wait" id="conn" role="status" aria-live="polite">connecting</div></div>
-  <div class="ovl fit obj" id="objDragon" data-label="DRAGON"><h2 class="lab" aria-label="dragon">DRG</h2><span class="val" id="dragonVal">--:--</span><span class="state" id="dragonState"></span></div>
+  <div class="ovl fit obj" id="objDragon" data-label="DRAGON"><h2 class="lab" id="dragonLab" aria-label="dragon">DRG</h2><span class="val" id="dragonVal">--:--</span><span class="state" id="dragonState"></span></div>
   <div class="ovl fit obj" id="objBaron" data-label="BARON"><h2 class="lab" aria-label="baron">BRN</h2><span class="val" id="baronVal">--:--</span><span class="state" id="baronState"></span></div>
-  <article class="ovl line" id="donow" data-label="COACHING" role="status" aria-live="polite" aria-atomic="true" style="display:none"><span class="glyph" aria-hidden="true">DO NOW</span><span class="text" id="donowText"></span></article>
+  <article class="ovl line" id="donow" data-label="COACHING" role="status" aria-live="polite" aria-atomic="true" style="display:none"><div class="ahead"><span class="glyph" id="donowKind" aria-hidden="true">DO NOW</span><span class="acall" id="donowCall"></span></div><div class="text" id="donowText"></div></article>
   <article class="ovl line" id="nextrec" data-label="ALTERNATIVE" style="display:none"><span class="glyph" aria-hidden="true">ALT</span><span class="text" id="nextText"></span></article>
   <article class="ovl line" id="death" data-label="DEATH REPORT" aria-label="death report" style="display:none">
     <div class="dhead"><span class="dtag" aria-hidden="true">DIED</span><span class="dtext" id="deathText"></span></div>
@@ -220,8 +229,9 @@ var PRESET_DEFAULTS = {
   'strip': { clock: 0.7, action: 0.7, timer: 0.7 },
   'second-monitor': { clock: 1.2, action: 1.15, timer: 1.15 }
 };
-var KIND_PRIORITY = { death: 3, objective: 2, coach: 1 };
-var KIND_TTL_MS = { death: 60000, objective: 90000, coach: 90000 };
+var KIND_PRIORITY = { death: 3, objective: 2, coach: 1, alert: 2 };
+var KIND_TTL_MS = { death: 60000, objective: 90000, coach: 90000, alert: 30000 };
+var KIND_GLYPH = { alert: 'ALERT', objective: 'OBJECTIVE' };
 var DEFAULT_TTL_MS = 90000;
 var STRICT_TEXT_MAX = 120;
 var TAG_RE = /\b[\w\u00c0-\u024f]{2,24}#[A-Za-z0-9]{2,8}\b/g;
@@ -305,7 +315,7 @@ var inGame = false;
 var gameSession = null;
 var anchor = { t: 0, at: 0 };
 var lastGoodAt = 0;
-var dragonNext = null, baronNext = null;
+var dragonNext = null, baronNext = null, elderNext = false;
 
 var coachState = null;
 var deathState = null;
@@ -421,7 +431,7 @@ function safeKills(value){
     var t = num(o ? o.t : raw);
     if (t == null || t < 0 || t > GAME_TIME_MAX) continue;
     var type = o && typeof o.type === 'string' ? o.type.slice(0, 24).toLowerCase() : '';
-    out.push({ t: t, type: type });
+    out.push({ t: t, type: type, team: o && typeof o.team === 'string' ? o.team.toUpperCase() : '' });
   }
   out.sort(function(a, b){ return a.t - b.t; });
   return out;
@@ -430,11 +440,15 @@ function safeKills(value){
 function objectives(s){
   var kills = safeKills(s && s.dragonKills);
   var last = kills.length ? kills[kills.length - 1] : null;
-  var elderNext = !!(last && last.type === 'elder');
+  // Four elemental drakes for one team means soul, and only Elder spawns after it.
+  var drakes = { ORDER: 0, CHAOS: 0 };
+  kills.forEach(function(k){ if (k.type !== 'elder' && drakes[k.team] != null) drakes[k.team]++; });
+  var elder = !!(last && (last.type === 'elder' || drakes.ORDER >= 4 || drakes.CHAOS >= 4));
   var barons = safeKills(s && s.baronKills);
   var baronLast = barons.length ? barons[barons.length - 1] : null;
   return {
-    dragonNext: last ? last.t + (elderNext ? 360 : 300) : 300,
+    dragonNext: last ? last.t + (elder ? 360 : 300) : 300,
+    elderNext: elder,
     dragonCount: kills.length,
     baronNext: baronLast ? baronLast.t + 360 : 1200
   };
@@ -458,11 +472,16 @@ function renderTimerPair(el, valEl, stateEl, next, t, stale){
     el.classList.toggle('soon', soon);
     el.classList.toggle('stale', !!(valid && stale));
   }
-  if (stateEl) stateEl.textContent = !valid ? '' : (stale ? 'STALE' : (up ? 'UP' : (soon ? 'SOON' : '')));
+  if (stateEl) stateEl.textContent = !valid ? '' : (stale ? 'STALE' : (soon ? 'SOON' : ''));
 }
 
 function renderTimers(t){
   var stale = inGame && isStale();
+  var lab = document.getElementById('dragonLab');
+  if (lab) {
+    lab.textContent = elderNext ? 'ELDER' : 'DRG';
+    lab.setAttribute('aria-label', elderNext ? 'elder dragon' : 'dragon');
+  }
   renderTimerPair(document.getElementById('objDragon'), document.getElementById('dragonVal'),
     document.getElementById('dragonState'), dragonNext, t, stale);
   renderTimerPair(document.getElementById('objBaron'), document.getElementById('baronVal'),
@@ -483,22 +502,52 @@ function tick(){
   renderDeath();
 }
 
-function coachDoNow(text){
-  var lines = String(text == null ? '' : text).split(/\r?\n/);
-  for (var i = 0; i < lines.length; i++) {
-    var m = tidy(lines[i]).trim().match(/^DO NOW\s*:\s*(.*)$/i);
-    if (m && m[1].trim()) return m[1].trim();
-  }
+var READOUT_RE = /^(DO NOW|ALT|ABSTAIN|CONTEXT|REASON(?:ING)?|TRIAGE|EXPERIMENTAL)\s*:\s*(.*)$/i;
+/* Split a coach readout into its labelled lines. Models sometimes add Markdown
+   emphasis around the labels, so that is removed first. Unlabelled lines before
+   the first label are the headline; later ones continue the previous label. */
+function parseReadout(text){
+  var out = { call: '', rows: [] }, current = null;
+  String(text == null ? '' : text).split(/\r?\n/).forEach(function(raw){
+    var line = tidy(raw).replace(/\*\*|__/g, '').replace(/^[\s#>]*(?:[-\u2022]\s+)?/, '').trim();
+    if (!line || /^=+\s*\w+\s*=+$/.test(line)) return;
+    var m = line.match(READOUT_RE);
+    if (m) {
+      current = { k: m[1].toUpperCase(), v: m[2].trim() };
+      out.rows.push(current);
+    } else if (current) current.v = (current.v + ' ' + line).trim();
+    else out.call = (out.call + ' ' + line).trim();
+  });
+  return out;
+}
+function readoutRow(parsed, key){
+  for (var i = 0; i < parsed.rows.length; i++) if (parsed.rows[i].k === key && parsed.rows[i].v) return parsed.rows[i].v;
   return null;
 }
+function coachDoNow(text){ return readoutRow(parseReadout(text), 'DO NOW'); }
+function coachAlt(text){ return readoutRow(parseReadout(text), 'ALT'); }
 
-function coachAlt(text){
-  var lines = String(text == null ? '' : text).split(/\r?\n/);
-  for (var i = 0; i < lines.length; i++) {
-    var m = tidy(lines[i]).trim().match(/^ALT\s*:\s*(.*)$/i);
-    if (m && m[1].trim()) return m[1].trim();
+/* Arrange coach text for the card: instruction first, then the reasoning. Every
+   line of the readout is kept. Text without a DO NOW line is shown as it is. */
+function coachParts(raw){
+  var parsed = parseReadout(raw);
+  var main = readoutRow(parsed, 'DO NOW');
+  if (!main) {
+    var abstain = readoutRow(parsed, 'ABSTAIN');
+    if (!abstain || !parsed.call) return { text: privacyText(raw, privacyStrict), call: '', why: [], alt: '' };
+    main = parsed.call;
+    parsed.call = '';
   }
-  return null;
+  var why = [], alt = '';
+  parsed.rows.forEach(function(row){
+    if (!row.v || row.v === main) return;
+    if (row.k === 'ALT') { alt = privacyText(row.v, false); return; }
+    var plain = row.k === 'CONTEXT' || row.k.indexOf('REASON') === 0;
+    why.push(privacyText((plain ? '' : (row.k === 'ABSTAIN' ? 'Unknown: ' : row.k + ': ')) + row.v, false));
+  });
+  // Strict privacy keeps only the capped instruction.
+  return privacyStrict ? { text: privacyText(main, true), call: '', why: [], alt: '' }
+    : { text: privacyText(main, false), call: privacyText(parsed.call, false), why: why, alt: alt };
 }
 
 /* Shared gate for everything read from the coach file (DO NOW fallback and ALT).
@@ -520,9 +569,9 @@ function localCoachCandidate(now){
   var c = coachState;
   var age = usableCoachAge(now);
   if (age == null) return null;
-  var text = privacyText(coachDoNow(c.text), privacyStrict);
-  if (!text) return null;
-  return { text: text, priority: KIND_PRIORITY.coach, kind: 'coach', source: 'coach', age: age };
+  if (!coachDoNow(c.text)) return null;
+  var parts = coachParts(c.text);
+  return { text: parts.text, call: parts.call, why: parts.why, alt: parts.alt, priority: KIND_PRIORITY.coach, kind: 'coach', source: 'coach', age: age };
 }
 
 function localDeathCandidate(now){
@@ -557,9 +606,10 @@ function apiCandidate(now){
   if (exp != null && Date.now() > exp) return null;
   if (age > ttl / 1000) return null;
   if (!sessionMatches(a.sessionId)) return null;
-  var text = privacyText(a.text, privacyStrict);
-  if (!text) return null;
-  return { text: text, priority: priority, kind: kind, source: typeof a.source === 'string' && a.source ? a.source : kind, age: age };
+  var parts = kind === 'coach' ? coachParts(a.text)
+    : { text: privacyText(String(a.text || '').replace(/^\s*\[DERIVED\]\s*/i, ''), privacyStrict), call: '', why: [], alt: '' };
+  if (!parts.text) return null;
+  return { text: parts.text, call: parts.call, why: parts.why, alt: parts.alt, priority: priority, kind: kind, source: typeof a.source === 'string' && a.source ? a.source : kind, age: age };
 }
 
 function localHighest(now){
@@ -594,12 +644,27 @@ function refreshAction(){
   var a = null;
   try { a = pickAction(performance.now()); } catch (e) { a = null; }
   if (!a && layoutEditMode && !inGame) a = { text: SAMPLE_ADVICE, priority: 0, kind: 'sample' };
-  var key = a ? (a.priority + '|' + a.kind + '|' + a.text) : '';
+  // The death card already says that the report is being prepared.
+  if (a && a.kind === 'death' && / - analyzing$/.test(a.text) && deathCandidate(performance.now())) a = null;
+  var alt = '';
+  try { alt = altCandidate(performance.now()) || ''; } catch (e) { alt = ''; }
+  var why = a && a.why ? a.why.slice() : [];
+  if (a && a.alt && a.alt !== alt) why.push('ALT: ' + a.alt);
+  var key = a ? [a.priority, a.kind, a.text, a.call || '', why.join('|')].join('|') : '';
   if (key !== renderedActionKey) {
     renderedActionKey = key;
     if (el && txt) {
       if (!a) { el.style.display = 'none'; txt.textContent = ''; }
-      else { txt.innerHTML = esc(a.text); el.style.display = 'flex'; }
+      else {
+        txt.innerHTML = '<div>' + esc(a.text) + '</div>' + why.map(function(w){ return '<div class="why">' + esc(w) + '</div>'; }).join('');
+        txt.scrollTop = 0;
+        el.dataset.kind = a.kind;
+        var glyph = document.getElementById('donowKind');
+        if (glyph) glyph.textContent = KIND_GLYPH[a.kind] || 'DO NOW';
+        var call = document.getElementById('donowCall');
+        if (call) call.textContent = a.call || '';
+        el.style.display = 'flex';
+      }
     }
   }
   var deathEl = document.getElementById('death');
@@ -607,8 +672,6 @@ function refreshAction(){
     !!(a && deathState && a.text === privacyText(deathState.doNow, privacyStrict)));
   var altEl = document.getElementById('nextrec');
   var altTxt = document.getElementById('nextText');
-  var alt = '';
-  try { alt = altCandidate(performance.now()) || ''; } catch (e) { alt = ''; }
   if (alt !== renderedAltKey) {
     renderedAltKey = alt;
     if (altEl && altTxt) {
@@ -824,6 +887,7 @@ function applyGame(j){
     lastGoodAt = performance.now();
     var o = objectives(j);
     dragonNext = o.dragonNext;
+    elderNext = o.elderNext;
     baronNext = o.baronNext;
     if (!wasInGame || sessionChanged) {
       if (sessionChanged) clearTransient();
@@ -841,6 +905,7 @@ function applyGame(j){
     lastGoodAt = 0;
     dragonNext = null;
     baronNext = null;
+    elderNext = false;
     if (wasLive) {
       clearTransient();
       refreshCount++;
@@ -1241,6 +1306,7 @@ function init(){
 var testApi = {
   tidy: tidy, esc: esc, num: num, fmt: fmt, clamp: clamp,
   coachDoNow: coachDoNow,
+  parseReadout: parseReadout,
   deathHeadline: deathHeadline,
   deathDoNowText: deathDoNowText,
   objectives: objectives,
