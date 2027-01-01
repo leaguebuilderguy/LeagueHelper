@@ -795,6 +795,7 @@
   .updatecard .healthbig .hrow b { min-width: 84px; }
   .spellopts { display: flex; flex-direction: column; gap: 8px; }
   .spellopts[hidden] { display: none; }
+  .spellopts .hrow b { min-width: 44px; }
 
   /* ─── MODAL ───────────────────────────────────────────────── */
   .modal { position: fixed; inset: 0; background: rgba(8,8,8,.78); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
@@ -1297,8 +1298,8 @@
           <div class="healthbig">
             <div class="hrow"><b>show</b>
               <select class="updatesel" data-spell="display" aria-label="what a running timer shows">
-                <option value="left">time left (4:12)</option>
-                <option value="back">game time it is back (18:40)</option>
+                <option value="left">time left, 4:12</option>
+                <option value="back">back at, 18:40</option>
               </select>
             </div>
             <div class="hrow"><b>size</b>
