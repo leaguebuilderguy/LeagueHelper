@@ -164,6 +164,68 @@ class OverlayNativeStyleTests(unittest.TestCase):
         for slow in ("urlopen", "probe_health", "fetch_latest_release", "subprocess"):
             self.assertNotIn(slow, menu)
 
+    def test_tray_menu_contents_shortcuts_and_check_marks(self):
+        class Item:
+            def __init__(self, text, action, checked=None, enabled=True):
+                self.text, self.action, self.checked, self.enabled = text, action, checked, enabled
+
+        class Menu(tuple):
+            SEPARATOR = object()
+
+            def __new__(cls, *items):
+                return super().__new__(cls, items)
+
+        fake = types.ModuleType("pystray")
+        fake.MenuItem, fake.Menu = Item, Menu
+        fake.Icon = type("Icon", (), {"__init__": lambda self, *args: setattr(self, "menu", args[3])})
+        app = desktop_app.DesktopApplication.__new__(desktop_app.DesktopApplication)
+        app.supervisor = types.SimpleNamespace(
+            resources=Path(__file__).resolve().parents[1], logger=mock.Mock())
+        app._overlay_visible = app._overlay_wanted = app._overlay_edit_mode = False
+        with mock.patch.dict(sys.modules, {"pystray": fake}), \
+                mock.patch.object(desktop_app, "create_tray_image"), \
+                mock.patch.object(desktop_app, "use_dark_menus") as dark:
+            menu = app._make_tray().menu
+        dark.assert_called_once()
+        items = {item.text.split("\t")[0]: item for item in menu if item is not Menu.SEPARATOR}
+        for label, shortcut in (("Show overlay", "F10"), ("Edit overlay layout", "F11"),
+                                ("Fold game summary", "F9")):
+            self.assertTrue(items[label].text.endswith("\tCtrl+Shift+" + shortcut))
+        for label in ("Open dashboard", "Reset overlay layout", "Restart AutoCoach",
+                      "Check for Updates", "Quit"):
+            self.assertIn(label, items)
+        self.assertEqual([item.text for item in items["Troubleshooting"].action],
+                         ["Start Debugging Run", "Record Test Result", "Export Debug Bundle",
+                          "Open logs folder"])
+        self.assertFalse(items["LeagueHelper " + app._app_version()].enabled)
+        show = items["Show overlay"]
+        self.assertFalse(show.checked(show))
+        app._overlay_wanted = True  # waiting for the next match still counts as on
+        self.assertTrue(show.checked(show))
+
+    def test_tray_check_marks_are_refreshed_before_the_menu_opens(self):
+        calls = []
+
+        class Base:
+            def update_menu(self):
+                calls.append("rebuild")
+
+            def _on_notify(self, wparam, lparam):
+                calls.append("open" if lparam == 0x0205 else "other")
+
+        icon = desktop_app.tray_icon_class(Base)()
+        icon._on_notify(0, 0x0205)
+        icon._on_notify(0, 0x0200)
+        self.assertEqual(calls, ["rebuild", "open", "other"])
+
+    def test_dark_menus_are_skipped_where_windows_does_not_support_them(self):
+        old = types.SimpleNamespace(build=17763)
+        with mock.patch.object(desktop_app.os, "name", "nt"), \
+                mock.patch.object(desktop_app.sys, "getwindowsversion", lambda: old, create=True), \
+                mock.patch.object(desktop_app.ctypes, "WinDLL", create=True) as library:
+            self.assertFalse(desktop_app.use_dark_menus())
+        library.assert_not_called()
+
     def test_bridge_exposes_no_object_graph_to_pywebview(self):
         bridge = desktop_app.OverlayBridge(mock.Mock())
         self.assertEqual([name for name in vars(bridge) if not name.startswith("_")], [])

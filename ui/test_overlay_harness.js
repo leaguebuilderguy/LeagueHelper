@@ -432,6 +432,19 @@ assert(layout.T.currentRect('death').w > 0, 'a damaged saved rectangle falls bac
 const smaller = loadOverlay('', layout.storage, [1920, 1080]);
 assert(inside(smaller.T.currentRect('ovlTop'), 1920, 1080), 'saved layout is pulled back onto a smaller display');
 
+// Clock, dragon and baron form one strip until the player moves one of them.
+for (const [w, h] of [[2560, 1440], [1920, 1080], [1707, 960]]) {
+  for (const preset of ['corner', 'default', 'strip', 'second-monitor']) {
+    const o = loadOverlay('?preset=' + preset, null, [w, h]);
+    const [c, d, b] = ['ovlTop', 'objDragon', 'objBaron'].map(id => o.T.currentRect(id));
+    assert(c.x + c.w === d.x && d.x + d.w === b.x && c.y === d.y && d.y === b.y && c.h === b.h,
+      preset + ' timers form one strip at ' + w + 'x' + h);
+  }
+}
+const joined = loadOverlay('?preset=corner', null, [2560, 1440]).els;
+assert(joined.objDragon.classList.contains('join-left') && joined.objDragon.classList.contains('join-right'), 'touching timers are joined');
+assert(!layout.els.objDragon.classList.contains('join-left') && layout.els.objBaron.classList.contains('join-left'), 'a clock moved away leaves the strip');
+
 for (const id of IDS8) {
   const dirs = layout.els[id].children.map(c => c.dataset.dir).sort().join();
   assert(dirs === 'e,n,ne,nw,s,se,sw,w', id + ' has all eight resize handles');

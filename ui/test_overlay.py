@@ -87,10 +87,10 @@ class OverlayMarkupTest(unittest.TestCase):
         self.assertNotIn('max-width: 100%', self.html)
         self.assertNotIn('class="wrap"', self.html)
 
-    def test_cards_use_smoked_obsidian_glass(self):
-        self.assertIn('--panel: rgba(8, 10, 15, 0.76)', self.html)
-        self.assertIn('--border: rgba(255, 255, 255, 0.08)', self.html)
-        self.assertRegex(self.html, r'\.ovl \{[^}]*border-radius: 12px')
+    def test_cards_use_the_neutral_palette(self):
+        self.assertIn('--panel: rgba(20, 20, 20, 0.84)', self.html)
+        self.assertIn('--border: rgba(255, 255, 255, 0.09)', self.html)
+        self.assertRegex(self.html, r'\.ovl \{[^}]*border-radius: 8px')
 
     def test_resize_handles_are_edit_mode_only_with_matching_cursors(self):
         self.assertIn('.rz { display: none; }', self.html)
@@ -171,7 +171,7 @@ class TacticsPageTest(unittest.TestCase):
             self.html = f.read()
 
     def test_uses_dashboard_palette_without_gold(self):
-        for token in ('#080A0F', '#0F131C', '#14B8A6'):
+        for token in ('#141414', '#1B1B1B', '#EDEDED'):
             self.assertIn(token, self.html)
         self.assertNotIn('--gold', self.html)
         self.assertNotIn('#d5b875', self.html.lower())
