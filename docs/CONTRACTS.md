@@ -533,7 +533,9 @@ Research and source verification must happen separately.
 
 Default:
 
-1800 characters.
+3000 characters (raised from 1800 on 2027-01-01, when the general text was cut by about 25,000 characters; see ADR-030).
+
+Unverified lines end in [U]. The pack header explains the tag once.
 
 AutoCoach calls ui/packs.py to obtain the selected champion and role pack.
 

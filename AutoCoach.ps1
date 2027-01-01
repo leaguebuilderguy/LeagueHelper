@@ -1018,6 +1018,20 @@ function Get-KeyPlayersBlock {
         if ($null -ne $p.lead) { $lead = (", {0:+0;-0;0} item gold against the same role" -f [int]$p.lead) }
         $lines += ("{0}: {1} {2}/{3}{4}" -f $row[1], $who, $p.k, $p.d, $lead)
     }
+    $s = $res.summary
+    if ($s.down -and ($null -ne $s.down.mine) -and ($null -ne $s.down.enemy)) {
+        $alive = ("Alive: {0} v {1}" -f (5 - [int]$s.down.mine), (5 - [int]$s.down.enemy))
+        if ($null -ne $s.enemyBackAt) { $alive += (", first enemy back at {0}" -f (Format-GameClock ([double]$s.enemyBackAt))) }
+        $lines += $alive
+    }
+    if ($s.opponent) {
+        $gap = @()
+        foreach ($row in @(@('levelDiff', 'level'), @('csDiff', 'CS'), @('itemGoldDiff', 'item gold'))) {
+            $value = $s.opponent.($row[0])
+            if ($null -ne $value) { $gap += ("{0} {1:+0;-0;0}" -f $row[1], [int]$value) }
+        }
+        if ($gap.Count) { $lines += ("You against {0}: {1}" -f $s.opponent.champ, ($gap -join ', ')) }
+    }
     if (-not $lines.Count) { return '' }
     return ([Environment]::NewLine + '=== KEY PLAYERS (calculated from the scoreboard) ===' + [Environment]::NewLine + ($lines -join [Environment]::NewLine) + [Environment]::NewLine + 'Use this to choose who to play through, who to deny and who to punish. Item gold leaves out unspent gold. It does not show shutdown value, position or cooldowns.')
 }
@@ -1501,6 +1515,13 @@ function Get-EventText {
     }
 }
 
+function Get-ChampionOf {
+    param([string]$Name)
+    $row = $script:roster[$Name.ToLowerInvariant()]
+    if ($row -and $row.Champ) { return $row.Champ }
+    return $Name
+}
+
 function Update-Roster {
     # Player name to champion and team, so stored events can say who gained what.
     param($Data)
@@ -1543,7 +1564,10 @@ function Add-GameEvent {
     $script:eventKeys[$key] = $true
     $text = Get-EventText $Event
     if (-not $text) { return }
-    $script:eventHistory.Add([pscustomobject]@{ Key = $key; Time = [double]$Event.EventTime; Text = $text })
+    # The AI gets champions, not player names: names mean nothing without a lookup.
+    $named = $Event | Select-Object *
+    foreach ($field in @('KillerName', 'VictimName', 'Recipient')) { if ("$($named.$field)") { $named.$field = Get-ChampionOf "$($named.$field)" } }
+    $script:eventHistory.Add([pscustomobject]@{ Key = $key; Time = [double]$Event.EventTime; Text = (Get-EventText $named) })
     $eventName = "$($Event.EventName)"
     $facts = Get-EventFacts $Event
     if ($eventName -eq 'ChampionKill') {
@@ -2054,7 +2078,7 @@ function Start-DeathWorker {
     }
     $windowBlock = "PRE-DEATH WINDOW (observed snapshots and events from your own game data; use these for OBSERVED lines):`r`n" + "$($ad.Window)"
     if (-not ("$($ad.Window)").Trim()) { $windowBlock = 'PRE-DEATH WINDOW: unavailable.' }
-    $deathPrompt = "DEATH REPORT. You just died at $($ad.Clock) to $($ad.Killer). The live game data, pre-death window, and your build intent are included below - answer directly from them. Do not output private chain-of-thought. This report replaces the normal ===COACH=== output. Output only this block: the line ===DEATH===, then one line each for DIED: (clock and killer), up to three OBSERVED: lines (facts only, from supplied data), up to two HYPOTHESIS: lines (possible explanations), NOW: (what to do while dead), NEXT: (the first play after respawn), DO NOW: (one action). Say insufficient evidence if the data cannot support a cause. Max 12 lines total."
+    $deathPrompt = "DEATH REPORT. You just died at $($ad.Clock) to $(Get-ChampionOf $ad.Killer). The live game data, pre-death window, and your build intent are included below - answer directly from them. Do not output private chain-of-thought. This report replaces the normal ===COACH=== output. Output only this block: the line ===DEATH===, then one line each for DIED: (clock and killer), up to three OBSERVED: lines (facts only, from supplied data), up to two HYPOTHESIS: lines (possible explanations), NOW: (what to do while dead), NEXT: (the first play after respawn), DO NOW: (one action). Say insufficient evidence if the data cannot support a cause. Max 12 lines total."
     $prep = New-CoachPrompt -BasePrompt $deathPrompt -Champ $script:sessionChamp -Role $script:myPosition -Kind 'death'
     if (-not $prep.Ok) {
         if ("$($prep.Error)" -like 'prompt too large*') {
@@ -2512,6 +2536,56 @@ function Get-DecisionSnapshot {
     }
 }
 
+function Get-KnowledgeText {
+    # Only what fits this moment: sections for the current phase, and matchup
+    # lines for champions that are on the enemy team. No game time: every phase.
+    param([string]$Path, $GameTime = $null, $Enemies = @())
+    $file = Join-Path $script:dir $Path
+    if (-not (Test-Path -LiteralPath $file)) { return '' }
+    $phase = ''
+    if ($null -ne $GameTime) {
+        $phase = 'LATE'
+        if ([double]$GameTime -lt 840) { $phase = 'EARLY' } elseif ([double]$GameTime -lt 1500) { $phase = 'MID' }
+    }
+    $keep = $false
+    $out = @()
+    foreach ($line in ((Get-Content -LiteralPath $file -Raw -Encoding UTF8) -split "`r?`n")) {
+        if ($line -match '^##\s+(.+?)\s*$') {
+            $name = $matches[1]
+            $keep = (-not $phase) -or ($name -cnotin @('EARLY', 'MID', 'LATE')) -or ($name -ceq $phase)
+        } elseif (-not $keep -or -not $line.Trim()) {
+            continue
+        } elseif ($line -match '^- \[(.+?)\]\s*(.+)$') {
+            $note = $matches[2]
+            $present = @($matches[1] -split ',\s*' | Where-Object { $Enemies -contains $_ })
+            if (-not $present.Count) { continue }
+            $line = ("- {0}: {1}" -f ($present -join ', '), $note)
+        }
+        if ($keep) { $out += $line }
+    }
+    # A heading without anything under it is noise.
+    $text = @()
+    for ($i = 0; $i -lt $out.Count; $i++) {
+        if (($out[$i] -like '## *') -and (($i + 1 -ge $out.Count) -or ($out[$i + 1] -like '## *'))) { continue }
+        $text += $out[$i]
+    }
+    return ($text -join [Environment]::NewLine)
+}
+
+function Get-CoachNotes {
+    # Advice lines from build_intent.txt. Notes about the file format, and notes for
+    # another champion, tell the AI nothing about this game.
+    param($Lines, [string]$Champ)
+    $keep = @()
+    foreach ($line in $Lines) {
+        if (-not $line.Trim() -or ($line -match '^PLAN\[') -or ($line -match '^\s*Notes for the coach:')) { continue }
+        if ($line -match '^- (Plan syntax|The plan editor writes|Always use the PLAN line|If the recommended path truly changes)') { continue }
+        if (($line -match '^- Nunu:') -and ($Champ -notlike 'Nunu*')) { continue }
+        $keep += $line
+    }
+    return ($keep -join "`r`n")
+}
+
 function New-CoachPrompt {
     param([string]$BasePrompt, [string]$Champ, [string]$Role = '', [string]$Kind = 'tick')
     $data = Get-LiveText -SourceFile $script:liveTmp
@@ -2535,19 +2609,28 @@ function New-CoachPrompt {
             }
         }
         if (-not $planLine) { $planLine = $defaultLine }
-        $notes = ($lines | Where-Object { $_ -notmatch '^PLAN\[' -and $_.Trim() -ne '' }) -join "`r`n"
+        $notes = Get-CoachNotes -Lines $lines -Champ $Champ
         $intent = "$planLine`r`n$notes"
     }
     $prev = ''
     if ($script:coachSessionId -and ($script:coachSessionId -eq $script:sessionId)) {
         $prev = (Read-FileText $script:coachFile).Trim()
     }
-    $decisionBlock = ''
-    $decisionFile = Join-Path $script:dir 'knowledge\decision\DECISION_ENGINE.md'
-    if (Test-Path -LiteralPath $decisionFile) { $decisionBlock = ([Environment]::NewLine + '=== SHARED DECISION ENGINE ===' + [Environment]::NewLine + (Get-Content -LiteralPath $decisionFile -Raw -Encoding UTF8)) }
-    $playbookBlock = ''
-    $playbookFile = Join-Path $script:dir 'knowledge\tactical\TACTICAL_PLAYBOOK.md'
-    if (Test-Path -LiteralPath $playbookFile) { $playbookBlock = ([Environment]::NewLine + '=== TACTICAL PLAYBOOK (static matchup prior; contextualise, do not dump) ===' + [Environment]::NewLine + (Get-Content -LiteralPath $playbookFile -Raw -Encoding UTF8)) }
+    $nl = [Environment]::NewLine
+    $gameTime = $null
+    $enemies = @()
+    $side = 'ME is the player'
+    try {
+        $live = Get-Content -LiteralPath $script:liveTmp -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($Kind -ne 'plan') { $gameTime = [double]$live.gameData.gameTime }
+        $mine = ''
+        foreach ($p in $live.allPlayers) { if (Test-SamePlayer $p $live.activePlayer) { $mine = "$($p.team)"; break } }
+        if ($mine) { $side = ("ME plays on team {0}" -f $mine.Substring(0, 1)) }
+        $enemies = @($live.allPlayers | Where-Object { $mine -and ("$($_.team)" -ne $mine) } | ForEach-Object { "$($_.championName)" })
+    } catch { }
+    $decisionBlock = $nl + '=== DECISION RULES ===' + $nl + (Get-KnowledgeText 'knowledge/decision/DECISION_ENGINE.md')
+    $playbookBlock = Get-KnowledgeText 'knowledge/tactical/TACTICAL_PLAYBOOK.md' -GameTime $gameTime -Enemies $enemies
+    if ($playbookBlock) { $playbookBlock = $nl + '=== ENEMY CHAMPIONS IN THIS GAME (tendencies, not observed) ===' + $nl + $playbookBlock }
     $modeFile = Join-Path $script:dir 'coach_modes.txt'
     $modeText = ''
     if (Test-Path -LiteralPath $modeFile) { $modeText = Get-Content -LiteralPath $modeFile -Raw -Encoding UTF8 }
@@ -2565,7 +2648,11 @@ function New-CoachPrompt {
             if ($modeConfig.scoutNotes -is [string]) { $scoutNotes = $modeConfig.scoutNotes.Trim() }
         } catch { }
     }
-    $modeBlock = [Environment]::NewLine + '=== OPTIONAL COACH MODES ===' + [Environment]::NewLine + "TRIAGE=$triageMode; EXPERIMENTAL=$experimentalMode; PRESSURE=$pressureMode." + [Environment]::NewLine + 'TRIAGE adds one compact WIN PATH / LEVER / FLIP CHECK line. EXPERIMENTAL permits one labelled speculative line only when valuable. PRESSURE seeks evidence-backed repeat pressure and resource denial; never infer tilt, history or habits. Modes never relax evidence or abstention rules.'
+    $modeBlock = ''
+    if ($triageMode) { $modeBlock += $nl + 'TRIAGE is on. Add one line: TRIAGE: WIN PATH=... | LEVER=... | FLIP CHECK=<what would change the call>' }
+    if ($experimentalMode) { $modeBlock += $nl + 'EXPERIMENTAL is on. You may add one line: EXPERIMENTAL: <unproven idea, its trigger and its risk>' }
+    if ($pressureMode) { $modeBlock += $nl + 'PRESSURE is on. Prefer repeated pressure on a weakness shown by events. Never infer tilt or habits.' }
+    if ($modeBlock) { $modeBlock = $nl + '=== COACH MODES ===' + $modeBlock + $nl + 'Modes never relax the rules on evidence.' }
     if ($scoutNotes) { $modeBlock += [Environment]::NewLine + '=== USER-SUPPLIED THIRD-PARTY SCOUTING (unverified unless source/sample stated) ===' + [Environment]::NewLine + $scoutNotes }
     $coachModel = "$env:LEAGUEHELPER_MODEL".Trim()
     if (-not $coachModel) {
@@ -2584,31 +2671,23 @@ function New-CoachPrompt {
         $coachModel = 'opencode-go/deepseek-v4.1-flash'
     }
     $packBlock = Get-ChampionPackBlock -Champ $Champ -Role $Role
-    $macroBlock = ''
-    $macroFile = Join-Path $script:dir 'knowledge\macro\SHARED_GAME_SENSE.md'
-    if (Test-Path -LiteralPath $macroFile) { $macroBlock = ([Environment]::NewLine + '=== SHARED MIDGAME AND LATE-GAME MACRO ===' + [Environment]::NewLine + (Get-Content -LiteralPath $macroFile -Raw -Encoding UTF8)) }
-    $jungleBlock = ''
-    if ($Role -eq 'JUNGLE') {
-        $jungleFile = Join-Path $script:dir 'knowledge\jungle\ADVANCED_JUNGLE.md'
-        if (Test-Path -LiteralPath $jungleFile) { $jungleBlock = ([Environment]::NewLine + '=== ADVANCED JUNGLE INTELLIGENCE (role-wide) ===' + [Environment]::NewLine + (Get-Content -LiteralPath $jungleFile -Raw -Encoding UTF8)) }
-    }
-    $midBlock = ''
-    if ($Role -in @('MIDDLE', 'MID')) {
-        $midFile = Join-Path $script:dir 'knowledge\mid\ADVANCED_MID_LANE.md'
-        if (Test-Path -LiteralPath $midFile) { $midBlock = ([Environment]::NewLine + '=== ADVANCED MID LANE INTELLIGENCE (role-wide) ===' + [Environment]::NewLine + (Get-Content -LiteralPath $midFile -Raw -Encoding UTF8)) }
-    }
+    $macroBlock = $nl + '=== MAP PLAY NOW ===' + $nl + (Get-KnowledgeText 'knowledge/macro/SHARED_GAME_SENSE.md' -GameTime $gameTime)
+    $roleBlock = ''
+    if ($Role -eq 'JUNGLE') { $roleBlock = $nl + '=== JUNGLE ===' + $nl + (Get-KnowledgeText 'knowledge/jungle/ADVANCED_JUNGLE.md' -GameTime $gameTime) }
+    elseif ($Role -in @('MIDDLE', 'MID')) { $roleBlock = $nl + '=== MID LANE ===' + $nl + (Get-KnowledgeText 'knowledge/mid/ADVANCED_MID_LANE.md' -GameTime $gameTime) }
     $tempoBlock = Get-JungleTempoBlock
-    $invadeBlock = [Environment]::NewLine + '=== ENEMY JUNGLE INVADE DECISION RULES ===' + [Environment]::NewLine + 'Use explicit UP/DEAD(respawn seconds) states in the team rows as observed global numbers information. A confirmed enemy-jungler death can create an invade window; compare the respawn timer with plausible travel, clear and exit time, and account for other enemies who are alive. Do not infer nearby lane priority, live champion location, vision, or a specific enemy camp from assigned role or CS changes. This feed does not report camp-clear events or camp availability. Never claim a named camp is confirmed up. Only suggest checking/taking a camp conditionally if the player is already nearby, the camp is visibly alive, and the exit is safe; otherwise choose a different play or state that evidence is insufficient.'
-    # The documented Live Client Data API reports learned ability metadata, not cooldown remaining or cast events.
-    # Never turn an unknown player-ultimate cooldown into an unconditional cast-now recommendation.
-    $abilityReadinessBlock = [Environment]::NewLine + '=== PLAYER ABILITY READINESS LIMITATION ===' + [Environment]::NewLine + 'The current collector does not provide your abilities'' cooldown remaining or cast events. Ability rank/name only proves that an ability is learned; it does NOT prove that it is ready. Do not recommend casting your ultimate (R) immediately unless explicit current readiness is present in the supplied live data. Since this pipeline currently supplies no such readiness field, avoid immediate R-cast instructions; choose a useful alternative action or describe a future condition without claiming the ultimate is ready. This is about your own ability only and does not authorize enemy cooldown tracking.'
     $planBlock = ''
     $keyBlock = ''
     if ($Kind -ne 'plan') {
         $planBlock = Get-PlanBlock
         $keyBlock = Get-KeyPlayersBlock
     }
-    $full = $BasePrompt + $decisionBlock + $playbookBlock + $modeBlock + $macroBlock + $packBlock + $jungleBlock + $midBlock + $tempoBlock + $invadeBlock + $abilityReadinessBlock + (Get-FocusBlock) + $planBlock + $keyBlock + "`r`n`r`n=== GAME DATA (live) ===`r`n" + $data + "`r`n=== BUILD INTENT (current champion only) ===`r`n" + $intent + "`r`n=== PREVIOUS READOUT ===`r`n" + $prev
+    # Rules first, champion knowledge next, the live game last, then the request again.
+    $full = $BasePrompt + $decisionBlock + $macroBlock + $roleBlock + $playbookBlock + $modeBlock + $packBlock + (Get-FocusBlock) + $planBlock + $tempoBlock + $keyBlock +
+        "`r`n`r`n=== GAME DATA (live; rows start with the team, O or C; $side) ===`r`n" + $data +
+        "`r`n=== BUILD INTENT (current champion only) ===`r`n" + $intent +
+        "`r`n=== PREVIOUS READOUT ===`r`n" + $prev +
+        "`r`n`r`nBased on the data above, answer now in the output format requested at the top."
     $geminiKeyFile = Join-Path $script:dataDir 'gemini_api_key.dpapi'
     if (Test-Path -LiteralPath $geminiKeyFile) {
         $workerExe = $env:LEAGUEHELPER_GEMINI_WORKER_EXE
@@ -2653,7 +2732,7 @@ function Start-CoachRun {
 }
 
 function Get-ChampionPackBlock {
-    param([string]$Champ, [string]$Role = '', [int]$MaxChars = 1800)
+    param([string]$Champ, [string]$Role = '', [int]$MaxChars = 3000)
     if (-not $Champ) { return '' }
     $packScript = Join-Path $script:dir 'ui\packs.py'
     $packsExe = $env:LEAGUEHELPER_PACKS_EXE

@@ -304,8 +304,8 @@ class PackPromptTests(unittest.TestCase):
             self.assertGreater(section['entries_total'], 0)
 
     def test_manifest_reports_budget_and_truncation(self):
-        text, manifest = packs.pack_prompt(self.pack, 900, with_manifest=True)
-        self.assertLessEqual(len(text), 900)
+        text, manifest = packs.pack_prompt(self.pack, 600, with_manifest=True)
+        self.assertLessEqual(len(text), 600)
         self.assertTrue(manifest['truncated'])
         self.assertEqual(manifest['state_used'], False)
         self.assertTrue(all(section['budget'] is not None or section['id'] == 'header'
