@@ -92,6 +92,10 @@ Additional fields may include:
 
 The envelope does not currently record which champion pack was used.
 
+### Plan envelope
+
+File: plan_latest.json, kind: plan. Status is ok or idle. It adds role and lines, a list of `{key, label, text}`. Keys: win, carry, threat, early, swing, avoid. win and swing are always present in an ok plan; other lines can be missing. observedGameTime is when the plan was requested. The file keeps its last plan after the game, so consumers must compare sessionId.
+
 The text output remains compatible with:
 
 ```text
@@ -131,7 +135,7 @@ Additional information may include:
 - role
 - raw
 - pendingUntil (pending reports)
-- source: "local" when the report was made without AI. It has no hypotheses.
+- source: "local" when the report was made without AI. It has no hypotheses. When the AI report failed, status is still ok and error holds the reason; a later AI report may replace it.
 
 Which of these appear depends on the status. The parsed report fields (facts, hypotheses, now, next, doNow, died, raw) are written only for status ok.
 
@@ -161,7 +165,7 @@ Local detector metadata includes:
 - priorityScore
 
 Values:
-- detector: teamfight_burst, baron_spawn, dragon_spawn, unspent_gold, level_spike, enemy_item_completed, role_opponent_died, cs_behind_opponent, numbers_advantage, outnumbered, objective_uncontested_smite, objective_prep, baron_buff.
+- detector: teamfight_burst, baron_spawn, dragon_spawn, unspent_gold, level_spike, enemy_item_completed, role_opponent_died, cs_behind_opponent, numbers_advantage, outnumbered, objective_uncontested_smite, objective_prep, baron_buff, respawn_call.
 - category: macro, objectives, reset_timing, trading, wave_management.
 - phase: Early (before 14:00), Mid (14:00 to 25:00), Late (25:00 onward).
 
@@ -238,10 +242,11 @@ The server:
 2. Collects candidates from each source. An error in one source skips that source.
 3. Drops candidates whose session differs from the current session (when both are known).
 4. Discards candidates whose observedAt plus TTL is not later than now.
-5. Orders remaining candidates by priority (highest first).
-6. Uses action age as a secondary ordering criterion (freshest first), then kind name.
-7. Returns one selected action.
-8. Applies optional dismissal filters before selecting: repeatable `exclude` values skip only matching action IDs; `afterMs` skips candidates observed at or before that Unix-epoch millisecond timestamp. These filters do not mutate source records or persist dismissals on the server.
+5. Skips a death action when a respawn_call alert is newer, and an objective action when an eligible coach action is newer. Newer is decided by game time when both have it, else by observedAt. Skipped or expired actions cannot hide another one.
+6. Applies optional dismissal filters before selecting: repeatable `exclude` values skip only matching action IDs; `afterMs` skips candidates observed at or before that Unix-epoch millisecond timestamp. These filters do not mutate source records or persist dismissals on the server.
+7. Orders remaining candidates by priority (highest first).
+8. Uses action age as a secondary ordering criterion (freshest first), then kind name.
+9. Returns one selected action.
 
 The selection is deterministic for the same candidate set and timestamp.
 
@@ -657,6 +662,8 @@ Important GET endpoints include:
 
 - /api/habits
 - /api/focus
+- /api/game-plan
+- /api/game-review
 - /api/health
 - /api/debug
 - /api/version
@@ -698,6 +705,7 @@ Supported POST endpoints:
 - /api/gemini/key
 - /api/gemini/test
 - /api/advice/explain
+- /api/game-review
 
 Do not silently rename endpoints or change request and response structures.
 
@@ -726,6 +734,15 @@ GET /api/game also returns:
 - objectives: dragonNext and baronNext (game seconds) and elderNext (boolean).
 - summary: kills, itemGoldDiff, down (players dead per team), enemyBackAt, meDead, and opponent (champ, csDiff, levelDiff, itemGoldDiff) or null when there is no single direct opponent. Unknown values are null.
 - dead and respawn on each player.
+- summary.keyPlayers: carry (ally ahead), threat (enemy ahead) and punish (enemy behind), each null or `{champ, me, k, d, lead}`. lead is item gold against the enemy in the same role, or null. Supports are left out.
+
+### Game plan and game review (additive)
+
+GET /api/game-plan returns sessionId and plan: null or `{lines, gameTime}` for the current session only.
+
+GET /api/game-review?gameId=<id> (default: last finished game) never calls the AI. It returns gameId, champ, result (win, lose or empty), canAsk, review and status: ready, basic (measured, no explanation), working, not_enough_data or no_game. review has swing, missed (or null) and next. Each moment has id, t, clock and what, and why after an AI review.
+
+POST /api/game-review with `{"gameId": 1}` asks the AI once and returns the same structure; a saved review is returned without a new request. Errors: 404 game_not_found, 409 no_key, not_enough_data or review_failed.
 
 GET /api/habits returns games, skipped, minGames, learning, focus (a habit key or null) and habits (key, title, goal, games, hits, cleanStreak, recurring, enough, evidence, recent).
 
@@ -883,7 +900,9 @@ Stored values:
 - advice kind: coach, death, note.
 - inference status: started, ok, failed, timeout, skipped, cancelled, superseded.
 
-Heartbeat events labelled progress_sample carry cs, deaths, level, gold and role once per game minute. They are left out of GET /api/timeline. Death events may also carry gold, objective and objectiveIn (seconds to the next spawn).
+Heartbeat events labelled progress_sample carry cs, deaths, level, gold and role once per game minute. The server adds itemGoldDiff and teamKills when it stores them. They are left out of GET /api/timeline. Death events may also carry gold, objective and objectiveIn (seconds to the next spawn).
+
+Kill, objective_taken and structure_taken events carry side (mine, enemy or empty for unknown), and champion names in actor and target. game_end carries result (win, lose or empty). Advice kind note with meta type game_plan or swing_review holds the plan and the review.
 
 Records whose session matches no game go to quarantine (coverage records are kept in intervals). Long text and JSON values are truncated.
 

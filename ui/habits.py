@@ -28,7 +28,7 @@ MAX_DEATHS = 5
 CS_DROP = 1.5
 LANE_ROLES = ('TOP', 'MIDDLE', 'BOTTOM')
 MODES = ('', 'CLASSIC')
-SAMPLE_LABEL = 'progress_sample'
+SAMPLE_LABEL = timeline.SAMPLE_LABEL
 
 
 def _num(value):

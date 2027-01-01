@@ -491,6 +491,23 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
+## Game plan, respawn call and game review (2027-01-01)
+
+The user approved five ideas: AI game plan, key players, respawn call, review of the deciding play, and two coach fixes.
+
+Causes found while building:
+- AI death reports failed because the death request and the live tick wrote the same prompt file. Whichever started last won. Each kind now has its own file.
+- The death prompt pointed to instructions that only OpenCode receives. The layout is now in the prompt.
+- Cut-off advice in the overlay: long text scrolled inside a card that cannot be scrolled in a game.
+
+[HEAVY TASK] Starting values, not calibrated: 15 s walk time, fed = 4 more kills than deaths, 1,000 item gold for a key player, 30 s between kills of one fight, 75 s to convert a fight.
+
+Still to check in a real ranked game:
+- Is the plan specific enough, and does later advice really follow it?
+- Does FIGHT or WAIT match what a good player would do? Note each wrong call.
+- Does the review pick the moment the player would pick?
+- Is the death report from the AI now arriving?
+
 ## Required Windows acceptance checklist
 
 [BACKLOG]

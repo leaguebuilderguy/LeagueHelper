@@ -396,6 +396,7 @@ AutoCoach assembles the coaching prompt from the following, in this order:
 - Role-specific knowledge.
 - Observed jungle tracking.
 - Evidence-bounded enemy-jungle invade rules (including confirmed death windows, with camp state and live positions explicitly unknown).
+- The game plan and the key players (see 4.7).
 - Player-ultimate readiness guardrail: learned ability rank is not cooldown readiness; the current collector supplies no cooldown/cast state.
 - Current game snapshot.
 - Privacy-minimized decision-time snapshot and compact decision summary stored with each successful coach advice record.
@@ -448,6 +449,14 @@ Known limitation (from reading the code and measuring the files, not from a live
 
 The provider boundary must remain independent of the coaching decision and output contracts.
 
+### 4.7 Game plan, respawn call and game review
+
+- Plan: a third AutoCoach worker makes one plan at the start (Start-PlanWorker), before the first tick. ConvertFrom-GamePlan drops lines that name a champion of the wrong team and rejects incomplete plans. Result: plan_latest.json.
+- Key players: key_players in ui/server.py compares each player with the enemy in the same role. The overlay, the dashboard and the AI prompt use the same result.
+- Respawn call: the respawn_call detector (Get-RespawnCall) speaks once when the player comes back: FIGHT, WAIT or CAREFUL.
+- Game review: ui/swing.py groups recorded events into moments after the game and asks the AI to choose and explain. The server starts it on game_end.
+- A failed AI death report shows the local factual report while the AI is retried.
+
 ## 5. Runtime Outputs
 
 The main runtime files are:
@@ -456,6 +465,7 @@ The main runtime files are:
 coach_latest.json
 death_latest.json
 alert_latest.json
+plan_latest.json
 ```
 
 These files contain structured runtime envelopes.
@@ -594,7 +604,7 @@ The desktop supervisor manages:
 
 Inside the page, #overlay-root fills the viewport. Nine elements (clock, status, dragon, baron, coaching, alternative, death report, troubleshooting, game summary) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. The coaching card splits a coach readout into its labelled lines and shows the DO NOW line first; alerts, objectives and death advice have their own label and colour. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v2; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
 
-The game summary is one slim line (kills, item gold, players alive, CS and level against the direct opponent, current goal). It unfolds while the player is dead and during the first 90 seconds. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
+The game summary is one slim line (kills, item gold, players alive, CS and level against the direct opponent, current goal). It unfolds while the player is dead and during the first 90 seconds. At the start it shows the game plan; while dead it adds the key players and the swing play. The overlay cannot be scrolled in a game, so fitCard shrinks text that is too tall and then shortens the last reasons. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
 
 Recovery shortcuts:
 - Ctrl+Shift+F9: fold/unfold the game summary.
@@ -693,6 +703,7 @@ Contains user-specific configuration and runtime information, including:
 - coach_latest.json
 - death_latest.json
 - alert_latest.json
+- plan_latest.json
 - coach_latest.txt
 - death_latest.txt
 - game_epoch.json
@@ -736,6 +747,7 @@ When investigating architecture, inspect these files first:
 - ui/server.py
 - ui/timeline.py
 - ui/habits.py
+- ui/swing.py
 - ui/packs.py
 - ui/gemini.py
 - tools/desktop_app.py
