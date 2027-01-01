@@ -1,0 +1,17 @@
+LeagueHelper portable
+
+1. Extract the whole folder. Do not run it from inside the ZIP.
+2. Run LeagueHelper.exe.
+
+Keep every file together: LeagueHelper.exe needs the _internal and workers folders.
+
+Settings and history are stored in %LOCALAPPDATA%\LeagueHelper, the same place the
+installed version uses. Run only one of the two at a time.
+
+To update: quit LeagueHelper from the tray, delete this folder, and extract the new
+LeagueHelper-Portable ZIP. Your settings are kept.
+
+The overlay needs the Microsoft Edge WebView2 Runtime, which Windows 11 includes. If the
+overlay does not open, install it from https://developer.microsoft.com/microsoft-edge/webview2/
+
+Do not delete this file: it tells LeagueHelper that this copy is portable.

@@ -27,6 +27,20 @@ release. This document is the human checklist around that automation.
   **prerelease**). `install.ps1` and the Scoop manifest only pick stable
   releases.
 
+## Windows downloads (current process)
+
+Changing `VERSION` on `main` runs `.github/workflows/release.yml`, which publishes:
+
+| File | Purpose |
+| --- | --- |
+| `LeagueHelper-Setup-X.Y.Z.exe` | Default download. The in-app updater looks for exactly this name and its GitHub SHA-256 digest. Do not rename it. |
+| `LeagueHelper-Portable-X.Y.Z.zip` | Optional download. Contains `PORTABLE.txt`, which makes the app open the download page instead of running the installer. |
+| `SHA256SUMS.txt` | Checksums of both files. |
+
+`tools/build_exe.ps1` builds both and stamps one version into the app, installer and names. CI builds the same files for every pull request and runs `tools/verify_packages.ps1 -TestInstall`, which upgrades the latest published release on the CI machine.
+
+The checklist below describes the older source-ZIP process (`LeagueHelper-win-x64.zip`), which the active workflow does not publish.
+
 ## Release checklist
 
 1. [ ] Bump `VERSION` to the release version and commit it on `main`:
