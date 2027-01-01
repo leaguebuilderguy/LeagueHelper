@@ -92,15 +92,15 @@ Additional fields may include:
 
 The envelope does not currently record which champion pack was used.
 
-### Plan envelope
-
-File: plan_latest.json, kind: plan. Status is ok or idle. It adds role and lines, a list of `{key, label, text}`. Keys: win, carry, threat, early, swing, avoid. win and swing are always present in an ok plan; other lines can be missing. observedGameTime is when the plan was requested. The file keeps its last plan after the game, so consumers must compare sessionId.
-
 The text output remains compatible with:
 
 ```text
 coach_latest.txt
 ```
+
+### Plan envelope
+
+File: plan_latest.json, kind: plan. Status is ok or idle. It adds role and lines, a list of `{key, label, text}`. Keys: win, carry, threat, early, swing, avoid. win and swing are always present in an ok plan; other lines can be missing. observedGameTime is when the plan was requested. The file keeps its last plan after the game, so consumers must compare sessionId.
 
 ### Death envelope
 

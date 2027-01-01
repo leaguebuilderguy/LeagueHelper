@@ -491,7 +491,7 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
-## Game plan, respawn call and game review (2027-01-01)
+## v1.0.9: game plan, respawn call and game review (2027-01-01)
 
 The user approved five ideas: AI game plan, key players, respawn call, review of the deciding play, and two coach fixes.
 
