@@ -317,6 +317,8 @@ These detectors are separate from the AI inference worker and never consume an i
 
 They must remain lightweight and must not unnecessarily consume AI inference capacity.
 
+AI requests are capped per game (MaxInferencesPerGame, 40). Kills, purchases and objectives may request an early tick, but Test-ForcedTickAllowed releases that budget gradually until 35:00 so coaching does not go silent mid game. Regular ticks and death reports are not held back by it. Potions and wards do not request a tick.
+
 ### 4.3 Champion knowledge
 
 Runtime champion packs live in:
@@ -576,7 +578,7 @@ The desktop supervisor manages:
 - Removal of the taskbar-app extended style so the overlay remains a tray utility.
 - Restoration of click-through after editing.
 
-Inside the page, #overlay-root fills the viewport. Eight elements (clock, status, dragon, baron, coaching, alternative, death report, troubleshooting) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v2; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
+Inside the page, #overlay-root fills the viewport. Eight elements (clock, status, dragon, baron, coaching, alternative, death report, troubleshooting) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. The coaching card splits a coach readout into its labelled lines and shows the DO NOW line first; alerts, objectives and death advice have their own label and colour. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v2; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
 
 Recovery shortcuts:
 - Ctrl+Shift+F10: show/hide the overlay.

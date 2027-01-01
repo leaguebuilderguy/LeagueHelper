@@ -57,7 +57,7 @@ function makeEl(id) {
   };
 }
 
-const IDS = ['clock', 'conn', 'sources', 'donow', 'donowText', 'death', 'deathText',
+const IDS = ['dragonLab', 'donowKind', 'donowCall', 'clock', 'conn', 'sources', 'donow', 'donowText', 'death', 'deathText',
   'deathDetail', 'nextrec', 'nextText', 'ovlTop', 'connCard', 'diagCard', 'coachNotice', 'overlay-root',
   'objDragon', 'dragonVal', 'dragonState', 'objBaron', 'baronVal', 'baronState'];
 
@@ -324,7 +324,7 @@ assert(XT.connInfo().text === 'stale', 'connection reports stale');
 XT.applyGame({ status: 'live', inGame: true, time: 251, dragonKills: [{ t: 0, type: 'Fire' }], baronKills: [{ t: 0 }] });
 assert(!XE.objDragon.classList.contains('stale') && XE.dragonState.textContent === 'SOON', 'fresh game data restores timer state');
 XT.applyGame({ status: 'live', inGame: true, time: 320, dragonKills: [{ t: 0, type: 'Fire' }], baronKills: [{ t: 0 }] });
-assert(XE.dragonVal.textContent === 'UP' && XE.dragonState.textContent === 'UP', 'dragon up shown with text state');
+assert(XE.dragonVal.textContent === 'UP' && XE.dragonState.textContent === '', 'dragon up shown as text once, not UP UP');
 assert(XE.objDragon.classList.contains('up') && !XE.objDragon.classList.contains('soon'), 'dragon up class only when up');
 
 
@@ -338,6 +338,30 @@ function altOverlay() {
 }
 const coachAction = { ok: true, action: { kind: 'coach', text: 'take dragon', priority: 1, ageSec: 1, sessionId: 's1' } };
 const fresh = { text: COACH, age: 1, status: 'ok', sessionId: 's1', worker: { status: 'ok' } };
+
+// Readout layout: the instruction leads, detail follows, nothing is dropped.
+const READOUT = '**FARM TO SIX**\nContext: Lee Sin is DEAD(22s).\nReason: Your camps are up\nand theirs are unknown.\n**DO NOW:** Take raptors.\nALT: Gank <b>mid</b>.\nTRIAGE: WIN PATH=scale';
+{
+  const r = altOverlay();
+  r.T.applyAction({ ok: true, action: { kind: 'coach', text: READOUT, priority: 1, ageSec: 1, sessionId: 's1' } });
+  const body = r.els.donowText.innerHTML;
+  assert(body.indexOf('<div>Take raptors.</div>') === 0, 'the DO NOW line comes first even with Markdown labels');
+  assert(r.els.donowCall.textContent === 'FARM TO SIX', 'the call is shown as the headline');
+  assert(body.indexOf('Lee Sin is DEAD(22s).') > 0 && body.indexOf('Your camps are up and theirs are unknown.') > 0 && body.indexOf('WIN PATH=scale') > 0, 'context, wrapped reason and triage are kept');
+  assert(body.indexOf('ALT: Gank &lt;b&gt;mid') > 0, 'ALT stays in the card while its own card is hidden');
+  r.T.applyCoach({ text: READOUT, age: 1, status: 'ok', sessionId: 's1', worker: { status: 'ok' } });
+  assert(r.altShown() && r.els.donowText.innerHTML.indexOf('ALT:') < 0, 'ALT is not shown twice');
+  r.T.applyAction({ ok: true, action: { kind: 'coach', text: 'HOLD\nABSTAIN: Smite stage unknown', priority: 1, ageSec: 1, sessionId: 's1' } });
+  assert(r.els.donowText.innerHTML.indexOf('<div>HOLD</div>') === 0 && r.els.donowText.innerHTML.indexOf('Unknown: Smite stage unknown') > 0, 'an abstaining readout still shows its call and the missing field');
+  r.T.applyAction({ ok: true, action: { kind: 'alert', text: '[DERIVED] Baron spawns at 20:00.', priority: 2, ageSec: 1, sessionId: 's1' } });
+  assert(r.els.donowText.innerHTML === '<div>Baron spawns at 20:00.</div>' && r.els.donowKind.textContent === 'ALERT' && r.els.donow.dataset.kind === 'alert', 'alerts are labelled and lose the internal tag');
+  r.T.applyDeath({ text: 'PENDING|16:48|Foe', age: 1, status: 'ok' });
+  r.T.applyAction({ ok: true, action: { kind: 'death', text: 'Death at 16:48 to Foe - analyzing', priority: 3, ageSec: 1, sessionId: 's1' } });
+  assert(r.els.donow.style.display === 'none' && r.els.death.style.display === 'flex', 'a pending death is not repeated as an instruction');
+  const drakes = team => [300, 600, 900, 1200].map((t, i) => ({ t, type: 'Fire', team: i < 3 ? 'ORDER' : team }));
+  assert(r.T.objectives({ dragonKills: drakes('ORDER') }).dragonNext === 1560, 'Elder timer is 6:00 after a soul');
+  assert(r.T.objectives({ dragonKills: drakes('CHAOS') }).dragonNext === 1500, 'no soul at 3-1 keeps the 5:00 timer');
+}
 
 let alt = altOverlay();
 alt.T.applyCoach(fresh);
@@ -473,7 +497,7 @@ const edit = loadOverlay('', { 'leaguehelper.overlay.preferences.v1': JSON.strin
 edit.T.applyGame({ status: 'no_game', inGame: false });
 assert(edit.els.donow.style.display === 'none' && edit.body.classList.contains('hide-no-game'), 'idle overlay hidden with no sample');
 edit.window.__leagueHelperSetEditMode(true);
-assert(edit.els.donowText.innerHTML.indexOf('SAMPLE') === 0 && edit.els.donow.style.display === 'flex', 'edit mode shows a labelled sample card');
+assert(edit.els.donowText.innerHTML.indexOf('SAMPLE') >= 0 && edit.els.donow.style.display === 'flex', 'edit mode shows a labelled sample card');
 assert(!edit.body.classList.contains('hide-no-game'), 'edit mode overrides hide-when-idle');
 edit.T.applyGame({ status: 'live', inGame: true, time: 30, sessionId: 's1' });
 assert(edit.els.donow.style.display === 'none', 'sample never shown during a live game');

@@ -134,6 +134,7 @@ $script:lastInferenceAtSec = -100000.0
 $script:tickRequestId = ''
 $script:deathRequestId = ''
 $script:lastItemSignature = ''
+$script:lastGearSignature = ''
 $script:lastObjectiveKey = ''
 $script:alertHistory = New-Object 'System.Collections.Generic.List[object]'
 $script:AlertHistoryLimit = 20
@@ -439,6 +440,18 @@ function Request-InferenceSlot {
     return $rid
 }
 
+function Test-ForcedTickAllowed {
+    # Kills, purchases and objectives request an early tick. Without a limit they
+    # spend the whole per-game budget around mid game and coaching goes silent.
+    # Allow a few up front, then release the rest evenly until 35:00. Regular
+    # ticks and death reports are not limited here.
+    param([double]$GameTime)
+    $upFront = [math]::Min(6.0, [double]$MaxInferencesPerGame)
+    $share = [math]::Max(0.0, [math]::Min(1.0, $GameTime / 2100.0))
+    $released = $upFront + (([double]$MaxInferencesPerGame - $upFront) * $share)
+    return ([double]$script:inferencesThisGame -lt $released)
+}
+
 function Complete-Inference {
     param([string]$RequestId, [string]$Status, [hashtable]$Data = $null, $TokensIn = $null, $TokensOut = $null, $Cost = $null)
     if (-not $RequestId) { return }
@@ -627,35 +640,42 @@ function Get-LocalAlertCandidates {
         }
     }
     if ($recentKills.Count -ge 3) {
-        $ourKills = 0
+        # Count losses by victim: towers and monsters can also be the killer.
+        $ourLosses = 0
+        $enemyLosses = 0
         foreach ($event in $recentKills) {
             foreach ($player in $Data.allPlayers) {
-                if (Test-AlertPlayerName -Player $player -Name "$($event.KillerName)") {
-                    if ($myTeam -and ("$($player.team)" -eq $myTeam)) { $ourKills++ }
+                if (Test-AlertPlayerName -Player $player -Name "$($event.VictimName)") {
+                    if ($myTeam -and ("$($player.team)" -eq $myTeam)) { $ourLosses++ }
+                    elseif ($myTeam) { $enemyLosses++ }
                     break
                 }
             }
         }
-        $killWord = 'kills'
-        if ($recentKills.Count -eq 1) { $killWord = 'kill' }
+        $fightText = 'even fight - check who is still alive before you commit again.'
+        if ($enemyLosses -gt $ourLosses) { $fightText = 'you have the numbers - take an objective or tower before they respawn.' }
+        elseif ($ourLosses -gt $enemyLosses) { $fightText = 'you are outnumbered - avoid the next fight until allies respawn.' }
         $candidates.Add([pscustomobject]@{
             Detector = 'teamfight_burst'; BasePriority = 90; Category = 'macro'
-            Text = ("[DERIVED] {0} champion {1} in 10s ({2} ours) - check objective conversion now." -f $recentKills.Count, $killWord, $ourKills)
+            Text = ("[DERIVED] {0} enemies and {1} allies died in 10s: {2}" -f $enemyLosses, $ourLosses, $fightText)
         })
     }
 
     # Objective spawn window is derived from the existing objective model.
+    # Show the spawn clock, not seconds left: the alert stays visible for 30s.
     if ($NextObjective -and ([double]$NextObjective.SecondsLeft -ge 0) -and ([double]$NextObjective.SecondsLeft -le 45)) {
+        $spawnClock = Format-GameClock ($GameTime + [double]$NextObjective.SecondsLeft)
         if ("$($NextObjective.Kind)" -eq 'baron') {
             $candidates.Add([pscustomobject]@{
                 Detector = 'baron_spawn'; BasePriority = 88; Category = 'objectives'
-                Text = ("[DERIVED] Baron spawns in {0}s - objective window is opening." -f [int][math]::Ceiling($NextObjective.SecondsLeft))
+                Text = ("[DERIVED] Baron spawns at {0} - get in position now or trade elsewhere on the map." -f $spawnClock)
             })
         } elseif (("$($NextObjective.Kind)" -eq 'dragon') -or ("$($NextObjective.Kind)" -eq 'elder')) {
-            $objectiveName = "$($NextObjective.Label)"
+            $objectiveName = 'Dragon'
+            if ("$($NextObjective.Kind)" -eq 'elder') { $objectiveName = 'Elder Dragon' }
             $candidates.Add([pscustomobject]@{
                 Detector = 'dragon_spawn'; BasePriority = 82; Category = 'objectives'
-                Text = ("[DERIVED] {0} spawns in {1}s - objective window is opening." -f $objectiveName, [int][math]::Ceiling($NextObjective.SecondsLeft))
+                Text = ("[DERIVED] {0} spawns at {1} - get in position now or trade elsewhere on the map." -f $objectiveName, $spawnClock)
             })
         }
     }
@@ -665,8 +685,14 @@ function Get-LocalAlertCandidates {
     if ($ActivePlayer -and ($null -ne $ActivePlayer.currentGold)) {
         try { $gold = [int][math]::Floor([double]$ActivePlayer.currentGold) } catch { $gold = $null }
     }
+    $meDead = ($Me -and ($Me.isDead -eq $true))
     if ($null -ne $gold) {
-        if ($gold -ge 2500) {
+        if ($meDead -and ($gold -ge 1300)) {
+            $candidates.Add([pscustomobject]@{
+                Detector = 'unspent_gold'; BasePriority = 75; Category = 'reset_timing'
+                Text = ("[DERIVED] {0}g unspent - buy before you respawn." -f $gold)
+            })
+        } elseif ($gold -ge 2500) {
             $candidates.Add([pscustomobject]@{
                 Detector = 'unspent_gold'; BasePriority = 75; Category = 'reset_timing'
                 Text = ("[DERIVED] {0}g unspent - recall window for a major buy." -f $gold)
@@ -728,18 +754,33 @@ function Get-LocalAlertCandidates {
     }
 
     # Direct role-opponent death is event-based; self-death remains New-DeathRecord's job.
+    # Only a death from the last 20s counts; older kills stay in the event list all game.
     if ($opponent -and $Data.events -and $Data.events.Events) {
+        $opponentDeath = -1.0
         foreach ($event in $Data.events.Events) {
             if ("$($event.EventName)" -ne 'ChampionKill') { continue }
+            try { $eventTime = [double]$event.EventTime } catch { continue }
+            if (($eventTime -gt $GameTime) -or (($GameTime - $eventTime) -gt 20.0)) { continue }
             $victim = "$($event.VictimName)"
             if ((Test-AlertPlayerName -Player $opponent -Name $victim) -and (-not (Test-IsVictimMe $victim))) {
-                $clock = Format-GameClock ([double]$event.EventTime)
-                $candidates.Add([pscustomobject]@{
-                    Detector = 'role_opponent_died'; BasePriority = 70; Category = 'macro'
-                    Text = ("[DERIVED] Direct role opponent {0} died at {1}." -f $opponent.championName, $clock)
-                })
-                break
+                if ($eventTime -gt $opponentDeath) { $opponentDeath = $eventTime }
             }
+        }
+        if ($opponentDeath -ge 0) {
+            $back = ''
+            $respawn = 0.0
+            if ($null -ne $opponent.respawnTimer) { try { $respawn = [double]$opponent.respawnTimer } catch { $respawn = 0.0 } }
+            if (($opponent.isDead -eq $true) -and ($respawn -gt 0)) { $back = (", back at {0}" -f (Format-GameClock ($GameTime + $respawn))) }
+            $who = 'Your lane opponent'
+            $use = 'push, roam or reset before they return.'
+            if ($script:myPosition -ieq 'JUNGLE') {
+                $who = 'Enemy jungler'
+                $use = 'look for an objective or gank; invade only if the camp is visibly up and your exit is safe.'
+            }
+            $candidates.Add([pscustomobject]@{
+                Detector = 'role_opponent_died'; BasePriority = 70; Category = 'macro'
+                Text = ("[DERIVED] {0} {1} died at {2}{3} - {4}" -f $who, $opponent.championName, (Format-GameClock $opponentDeath), $back, $use)
+            })
         }
     }
 
@@ -996,8 +1037,10 @@ function Add-JungleSnapshot {
     if (-not $myTeam) { return }
     foreach ($p in $Data.allPlayers) {
         if (("$($p.position)" -ne 'JUNGLE') -or ("$($p.team)" -eq $myTeam)) { continue }
+        # The Live Client reports CS under player.scores, which Get-PStat handles.
         $cs = $null
-        if ($null -ne $p.creepScore) { try { $cs = [int]$p.creepScore } catch { } }
+        $rawCs = Get-PStat $p 'creepScore'
+        if ($null -ne $rawCs) { try { $cs = [int]$rawCs } catch { } }
         $level = $null
         if ($null -ne $p.level) { try { $level = [int]$p.level } catch { } }
         $script:jungleHistory.Add([pscustomobject]@{ Time = [double]$GameTime; Champion = "$($p.championName)"; CS = $cs; Level = $level })
@@ -1187,6 +1230,7 @@ function Start-Session {
     $script:tickRequestId = ''
     $script:deathRequestId = ''
     $script:lastItemSignature = ''
+    $script:lastGearSignature = ''
     $script:lastObjectiveKey = ''
     $script:alertHistory = New-Object 'System.Collections.Generic.List[object]'
     $script:lastAlertLevel = 0
@@ -2072,19 +2116,24 @@ try {
         Add-GameEvents -Data $d
 
         $sigParts = @()
+        $gearParts = @()
         if ($me -and $me.items) {
             foreach ($it in $me.items) {
                 $cnt = 1
                 if ($null -ne $it.count) { try { $cnt = [int]$it.count } catch { $cnt = 1 } }
                 $sigParts += ("{0}x{1}" -f $it.itemID, $cnt)
+                if ($it.consumable -ne $true) { $gearParts += ("{0}x{1}" -f $it.itemID, $cnt) }
             }
         }
         $sig = (($sigParts | Sort-Object) -join ',')
         if ($script:lastItemSignature -and ($sig -ne $script:lastItemSignature)) {
             $null = Send-TimelineEvent -Kind 'item' -Label ("inventory changed: {0}" -f $sig)
-            $script:forceTick = $true
         }
         $script:lastItemSignature = $sig
+        # Drinking a potion or placing a ward is not worth an extra AI request.
+        $gearSig = (($gearParts | Sort-Object) -join ',')
+        if ($script:lastGearSignature -and ($gearSig -ne $script:lastGearSignature)) { $script:forceTick = $true }
+        $script:lastGearSignature = $gearSig
 
         $nextObj = Get-NextObjective -Data $d -GameTime $gt
         if ($nextObj -and ($nextObj.Key -ne $script:lastObjectiveKey)) {
@@ -2145,7 +2194,7 @@ try {
             }
         }
 
-        if (-not $script:tickProc -and (((Get-ElapsedSeconds) -ge $script:nextTickAtSec) -or $script:forceTick)) {
+        if (-not $script:tickProc -and (((Get-ElapsedSeconds) -ge $script:nextTickAtSec) -or ($script:forceTick -and (Test-ForcedTickAllowed -GameTime $gt)))) {
             $script:forceTick = $false
             Start-TickWorker
         }

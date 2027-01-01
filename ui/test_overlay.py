@@ -239,7 +239,7 @@ class IndexControlsTest(unittest.TestCase):
             self.assertIn(marker, self.html)
 
     def test_voice_priority_order(self):
-        self.assertRegex(self.html, r"TTS_PRIORITY\s*=\s*\{\s*coach:\s*1,\s*objective:\s*2,\s*death:\s*3\s*\}")
+        self.assertRegex(self.html, r"TTS_PRIORITY\s*=\s*\{\s*coach:\s*1,\s*objective:\s*2,\s*alert:\s*2,\s*death:\s*3\s*\}")
 
 
 @unittest.skipUnless(NODE, 'node is required for script checks')

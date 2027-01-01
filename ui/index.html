@@ -318,6 +318,12 @@
     background: radial-gradient(ellipse 60% 100% at 0% 50%, var(--sky-bg) 0%, transparent 100%);
   }
 
+  .actionslot[data-kind="alert"] {
+    border-color: rgba(251,191,36,.28);
+    border-left-color: var(--amber);
+    background: radial-gradient(ellipse 60% 100% at 0% 50%, rgba(251,191,36,.08) 0%, transparent 100%);
+  }
+
   .aslot-head {
     display: flex; align-items: baseline; gap: 8px;
     font-size: 10px; font-weight: 700; letter-spacing: .16em;
@@ -325,6 +331,7 @@
   }
   .actionslot[data-kind="death"]     .aslot-head { color: #FF9A9A; }
   .actionslot[data-kind="objective"] .aslot-head { color: var(--sky); }
+  .actionslot[data-kind="alert"]     .aslot-head { color: var(--amber); }
   .aslot-head .asrc  { color: var(--dim); letter-spacing: .04em; text-transform: none; font-weight: 400; font-size: 10.5px; }
   .aslot-head .aage  { margin-left: auto; color: var(--dim); letter-spacing: .02em; text-transform: none; font-weight: 400; font-size: 11px; }
   .aslot-head .aage.warn { color: var(--amber); }
@@ -1583,7 +1590,7 @@ function chime(kind){
   return true;
 }
 
-const TTS_PRIORITY = { coach: 1, objective: 2, death: 3 };
+const TTS_PRIORITY = { coach: 1, objective: 2, alert: 2, death: 3 };
 const TTS_MIN_INTERVAL_MS = 6000;
 const TTS_URGENT_INTERVAL_MS = 1500;
 const TTS_MAX_LEN = 240;
@@ -2147,6 +2154,7 @@ function announce(msg){
 const ACTION_META = {
   coach: { label: 'Coach', priority: 1, ttlMs: 60000 },
   objective: { label: 'Objective', priority: 2, ttlMs: 120000 },
+  alert: { label: 'Alert', priority: 2, ttlMs: 30000 },
   death: { label: 'Death', priority: 3, ttlMs: 180000 }
 };
 
@@ -2277,7 +2285,7 @@ function updateActionMeta(){
 
 function speakAction(a){
   if (!a) return;
-  const prefix = a.kind === 'death' ? 'Death report. ' : (a.kind === 'objective' ? '' : 'Do now. ');
+  const prefix = a.kind === 'death' ? 'Death report. ' : (a.kind === 'coach' ? 'Do now. ' : '');
   const ttlMs = Math.max(20000, a.expiresMs - Date.now());
   ttsEnqueue(a.kind, prefix + a.text, a.kind + '|' + a.text, { sessionId: a.sessionId, observedAt: a.observedMs, ttlMs: ttlMs });
 }
@@ -2362,11 +2370,26 @@ function registerAction(kind, text, opts){
   return a;
 }
 
+/* Models sometimes wrap the readout labels in Markdown emphasis. */
+function plainLine(raw){ return tidy(raw).replace(/\*\*|__/g, '').trim(); }
+function coachInstruction(text){
+  for (const raw of String(text == null ? '' : text).split(/\r?\n/)) {
+    const m = plainLine(raw).match(/^DO NOW\s*:\s*(.+)$/i);
+    if (m) return m[1].trim();
+  }
+  return '';
+}
+
 function ingestServerAction(j){
   const raw = isObj(j) && isObj(j.action) ? j.action : null;
   if (!raw) { serverAction = null; return; }
   const kind = ACTION_META[raw.kind] ? raw.kind : (num(raw.priority) === 3 ? 'death' : (num(raw.priority) === 2 ? 'objective' : 'coach'));
-  const a = makeAction(kind, raw.text, {
+  // The action stream carries the whole coach readout. The card needs only the
+  // instruction; the full readout stays in the coach panel below it.
+  let actionText = typeof raw.text === 'string' ? raw.text : '';
+  if (kind === 'coach') actionText = coachInstruction(actionText) || actionText;
+  else actionText = actionText.replace(/^\s*\[DERIVED\]\s*/i, '');
+  const a = makeAction(kind, actionText, {
     priority: raw.priority,
     observedAt: raw.observedAt,
     ageSec: raw.ageSec,
@@ -3136,7 +3159,7 @@ function renderCoach(j){
   // Coach health is reported next to the last advice, never instead of it.
   if (state.inGame && typeof j.notice === 'string' && j.notice) html += '<div class="coach-wait">' + esc(safeDiag(j.notice)) + '</div>';
   for (const raw of text.split(/\r?\n/)) {
-    const l = tidy(raw).trim();
+    const l = plainLine(raw);
     if (!l || l === '===COACH===') continue;
     let m;
     const tag = COACH_TAGS.find(t => (m = l.match(new RegExp('^[-\\u2022]\\s*' + t[0] + '\\s*:\\s*(.*)$', 'i'))));
@@ -3146,6 +3169,8 @@ function renderCoach(j){
       else html += row;
     } else if ((m = l.match(/^DO NOW\s*:\s*(.*)$/i))) {
       if (registerAction('coach', m[1], { ageSec: age, sessionId: j.sessionId, source: 'coach file' })) hadAction = true;
+    } else if ((m = l.match(/^(CONTEXT|REASON|REASONING|ALT|ABSTAIN|TRIAGE|EXPERIMENTAL)\s*:\s*(.*)$/i))) {
+      html += `<div class="crow"><span class="ctag">${m[1].toUpperCase()}</span><span class="ctext">${highlight(m[2])}</span></div>`;
     } else {
       html += `<div class="chead">${highlight(l)}</div>`;
     }
@@ -3461,13 +3486,9 @@ async function pollTimeline(){
       for (const e of (Array.isArray(j.events) ? j.events : [])) {
         const id = num(e && e.id);
         if (id == null || id <= tlEventSeen) continue;
+        // Objective reminders reach the action card through /api/action only. A
+        // second copy here came back as a bare "dragon" after Next or expiry.
         tlEventSeen = Math.max(tlEventSeen, id);
-        if (String(e.kind) === 'objective' && state.inGame) {
-          const label = typeof e.label === 'string' && e.label.trim() ? e.label.trim() : 'Objective event';
-          const at = num(e.at_ts);
-          const ageSec = at != null ? Math.max(0, Date.now() / 1000 - at) : null;
-          registerAction('objective', label, { ageSec: ageSec, source: 'timeline reminder', ttlMs: 90000 });
-        }
       }
     }
     const activeHistoryDetail = currentExplainAdviceId != null ? findTimelineAdvice(currentExplainAdviceId) : null;

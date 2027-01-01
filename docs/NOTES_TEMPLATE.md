@@ -453,6 +453,26 @@ Evidence from the user's timeline.db, game_epoch.json and logs for the 08:50 gam
 [FIX]
 Session continuity rule, file-based child output, private bridge attributes, corrected close result, single-instance guard, tray-first startup, separate coach availability, full-display overlay with the grey window background removed. Verified by automated tests, real-browser pointer tests at 100% and 125% scale, and a live desktop run without League. Not yet verified over a real League game.
 
+## v1.0.6 pre-game polish (2027-01-01)
+
+[BUG]
+Found by running the real server and overlay with a mock game, and by running the AutoCoach functions on fixtures:
+- The overlay flattened the whole coach readout into one paragraph with DO NOW near the end. Long readouts hid the instruction, and the card cannot be scrolled in game.
+- Objective reminders appeared as "DO NOW dragon" and outranked coach advice for 60 seconds.
+- Enemy-jungler CS was read from the wrong field, so the tracking block never contained CS, level or deltas.
+- "Role opponent died" matched any death in the game and could repeat every five minutes.
+- The teamfight alert suggested an objective even after a lost fight.
+- Every kill requested an AI tick. In a simulation (35-70 kills, 10-35s per request) the 40-request budget ran out at a median of 20-33 minutes.
+- The overlay used the 5:00 dragon timer after soul instead of Elder's 6:00.
+
+[FIX]
+Instruction-first coaching card, readable objective text, corrected jungle CS, a 20-second limit on opponent deaths, fight alerts based on both teams' losses, gradual release of event-triggered requests (simulated budget end: about 34 minutes), and team on dragonKills. Detector thresholds, priorities, weights and TTLs are unchanged.
+
+Status: automated tests added. Not verified in a real League game.
+
+[BACKLOG]
+Evidence needed before changing: the CS alert fires at 3 CS behind, less than one jungle camp; enemy_item_completed depends on whether the Live Client item price is the full or the combine cost; objective reminders outrank a fresher coach call for up to 60 seconds.
+
 ## Required Windows acceptance checklist
 
 [BACKLOG]
