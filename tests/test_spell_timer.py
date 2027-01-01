@@ -69,6 +69,31 @@ class AppTests(unittest.TestCase):
         self.press('spell', 'right', 'SummonerFlash', 'Pantheon')
         self.assertEqual(self.app.timers.ends, {})
 
+    def late(self, seconds):
+        box = next(h[0] for h in self.app._late_hits if h[3] == seconds)
+        self.app.late.on_mouse('down', box[0] + 3, box[1] + 3)
+
+    def test_late_click_buttons(self):
+        self.press('spell', spell='SummonerFlash', champ='Pantheon')
+        self.assertTrue(self.app.late.visible)
+        self.late(10)
+        self.late(5)
+        self.assertEqual(self.app.timers.ends[FLASH], 1185.0)
+        self.now += 7
+        self.app.draw()
+        self.assertFalse(self.app.late.visible)
+        self.press('spell', spell='SummonerFlash', champ='Pantheon')
+        self.assertTrue(self.app.late.visible)
+        self.assertEqual(self.app.timers.ends[FLASH], 1185.0)
+        self.press('spell', 'right', 'SummonerFlash', 'Pantheon')
+        self.assertFalse(self.app.late.visible)
+
+    def test_a_click_uses_the_newest_boots(self):
+        enemy = {**GAME['enemyTeam'][0], 'spellHaste': 10}
+        self.update({**GAME, 'enemyTeam': [enemy, GAME['enemyTeam'][1]]})
+        self.press('spell', spell='SummonerFlash', champ='Pantheon')
+        self.assertEqual(self.app.timers.ends[FLASH], 900 + 273)
+
     def test_smite_is_not_shown_and_cosmic_only_where_possible(self):
         self.assertEqual(sum(h[1] == 'spell' for h in self.app._hits), 3)
         self.assertEqual([h[2]['key'] for h in self.app._hits if h[1] == 'cosmic'], ['Pantheon'])

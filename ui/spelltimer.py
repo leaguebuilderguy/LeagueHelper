@@ -24,6 +24,7 @@ DEFAULTS = {
     'chatArea': None,     # [left, top, right, bottom] in screen pixels
 }
 COORDINATE_MAX = 65536
+LATE_SECONDS = (5, 10)    # the two corrections offered for a late click
 CHAT_MIN_WIDTH, CHAT_MIN_HEIGHT = 120, 50
 
 # Seconds on Summoner's Rift, checked 2027-01-01 against wiki.leagueoflegends.com.
@@ -185,6 +186,11 @@ class Timers:
             return False
         self.ends[key] = used_at + seconds
         return True
+
+    def earlier(self, key, seconds, now):
+        """The spell was used this much before the click."""
+        if self.left(key, now) > 0:
+            self.ends[key] = max(now, self.ends[key] - seconds)
 
     def reset(self, key):
         self.ends.pop(key, None)

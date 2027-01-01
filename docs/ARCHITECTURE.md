@@ -167,7 +167,7 @@ tests/check_dashboard_window.py drives the real window on Windows in CI, from so
 
 Optional enemy summoner spell timers (ADR-029), off by default. desktop_app.py starts it as its own process (`--spell-timer`) while `enabled` is true in spell_timer.json, checks every 3 seconds, and stops trying after three early exits until the setting is switched off and on again. Output goes to logs/spelltimer.log.
 
-- It draws with Pillow into layered Win32 windows that are always on top and never activate, so clicks work without taking focus from League. The coaching overlay stays click-through.
+- It draws with Pillow into layered Win32 windows that are always on top and never activate, so clicks work without taking focus from League. A click also shows −5 s and −10 s buttons for a few seconds to correct a late click. The coaching overlay stays click-through.
 - ui/spelltimer.py holds the logic without a window: settings, cooldowns, ping reading, timers in game time. The server uses it too.
 - It polls GET /api/spell-timer and GET /api/game. Haste from boots comes from the current item texts. The Cosmic Insight tick (CI) appears only for enemies whose rune trees include Inspiration.
 - Unleashed Teleport (from 10:00) depends on level. For top laners the finished role quest is assumed because it cannot be seen. Smite and the extra Teleport from the top quest are not timed.

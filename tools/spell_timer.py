@@ -32,6 +32,7 @@ POLL_SECONDS, IDLE_POLL_SECONDS = 2.0, 4.0
 CHAT_SECONDS = 1.0
 STATUS_SECONDS = 5.0
 PROMPT_SECONDS = 10.0
+LATE_MENU_SECONDS = 6.0
 SOON_SECONDS = 30
 BACK_RING_SECONDS = 10
 MAX_GAME_GAP_SECONDS = 20.0
@@ -275,6 +276,21 @@ def render_prompt(ping, art=None, scale=1.0, share=1.0):
     draw.text((width / 2, y + s(8)), "Neither", font=font(s(11), bold=False), fill=DIM, anchor="mm")
     hits.append(((pad, y, width - pad, height), "dismiss", None, None))
     draw.rectangle((pad, height - s(5), pad + round((width - 2 * pad) * max(0.0, min(1.0, share))), height - s(4)), fill=DIM)
+    return image, hits
+
+
+def render_late(height, scale=1.0):
+    """The two corrections for a late click, shown beside the row that was clicked."""
+    pad, gap, button = round(4 * scale), round(4 * scale), round(38 * scale)
+    image = Image.new("RGBA", (2 * pad + 2 * button + gap, height), (0, 0, 0, 0))
+    _box(image, (0, 0, image.width, height), PANEL[:3] + (244,), LINE, radius=round(8 * scale))
+    draw, hits = ImageDraw.Draw(image), []
+    for index, seconds in enumerate(spelltimer.LATE_SECONDS):
+        x = pad + index * (button + gap)
+        box = (x, pad, x + button, height - pad)
+        _box(image, box, (46, 46, 46, 255), (96, 96, 96, 255), radius=round(5 * scale))
+        draw.text((x + button / 2, height / 2), "\u2212%d s" % seconds, font=font(round(12 * scale)), fill=TEXT, anchor="mm")
+        hits.append((box, "late", None, seconds))
     return image, hits
 
 
@@ -620,10 +636,12 @@ class SpellTimerApp:
         self.prompt, self.prompt_until, self.last_ping = None, 0.0, ""
         self.panel = window_factory("LeagueHelper spell timers", self.on_panel)
         self.question = window_factory("LeagueHelper spell question", self.on_question)
+        self.late = window_factory("LeagueHelper late click", self.on_late)
         self.picker = window_factory("LeagueHelper chat area", self.on_picker)
         self._screen = screen or (lambda: Windows().screen())
         self._cursor = lambda: Windows().cursor()
-        self._hits, self._question_hits = [], []
+        self._hits, self._question_hits, self._late_hits = [], [], []
+        self._late_key, self._late_until = None, 0.0
         self._grab = self._pick_from = self._pick_box = None
         self._drawn = self._question_drawn = None
         self._raised_at = 0.0
@@ -696,7 +714,34 @@ class SpellTimerApp:
         self.prompt, self._question_drawn = None, None
         self.question.hide()
 
+    def close_late(self):
+        self._late_key = None
+        self.late.hide()
+
+    def open_late(self, key, row):
+        """Offer the corrections beside the clicked row for a few seconds."""
+        if self.prompt:
+            return
+        self._late_key, self._late_until = key, self._now() + LATE_MENU_SECONDS
+        image, self._late_hits = render_late(row[3] - row[1], self.scale)
+        self.late.show(image, (self._beside(image.width), self.panel.position[1] + row[1]))
+
+    def _beside(self, width):
+        """Left of the panel, or right of it where the screen ends."""
+        x = self.panel.position[0]
+        if x - width - 8 >= self._screen()[0]:
+            return x - width - 8
+        return x + max((hit[0][2] for hit in self._hits), default=0) + 14
+
     # mouse
+    def on_late(self, event, x, y):
+        hit = hit_at(self._late_hits, x, y)
+        if event != "down" or not hit or not self._late_key:
+            return
+        self.timers.earlier(self._late_key, hit[3], self.game_time())
+        self._late_until = self._now() + LATE_MENU_SECONDS
+        self.draw()
+
     def on_panel(self, event, x, y):
         if event == "move" and self._grab:
             cx, cy = self._cursor()
@@ -715,8 +760,12 @@ class SpellTimerApp:
         hit = hit_at(self._hits, x, y)
         if not hit or event not in ("down", "right"):
             return
-        _, action, enemy, spell = hit
+        row, action, enemy, spell = hit
+        if enemy:
+            # The picture can be older than the newest level and items.
+            enemy = next((e for e in self.enemies if e["key"] == enemy["key"]), enemy)
         now = self.game_time()
+        self.close_late()
         if event == "right":
             if action == "spell":
                 self.timers.reset((enemy["key"], spell))
@@ -726,6 +775,8 @@ class SpellTimerApp:
             self.panel.capture()
         elif action == "spell":
             self.timers.start(enemy, spell, now)
+            if self.timers.left((enemy["key"], spell), now) > 0:
+                self.open_late((enemy["key"], spell), row)
         elif action == "cosmic":
             self.timers.toggle_cosmic(enemy, now)
         elif action == "area":
@@ -793,6 +844,7 @@ class SpellTimerApp:
             self.panel.hide()
             self._drawn = None
             self.close_question()
+            self.close_late()
             return
         now = self.game_time()
         need_area = self.settings["chat"] and not self.settings["chatArea"]
@@ -808,6 +860,9 @@ class SpellTimerApp:
                                                  self.scale, need_area, state)
                 self.panel.show(image, self._place(image.size))
                 self._drawn = look
+        if self._late_key and (self.prompt or self._now() > self._late_until
+                               or self.timers.left(self._late_key, now) <= 0):
+            self.close_late()
         if self.prompt:
             share = (self.prompt_until - self._now()) / PROMPT_SECONDS
             if share <= 0:
@@ -815,12 +870,7 @@ class SpellTimerApp:
             elif self._question_drawn != (id(self.prompt), int(share * 40)):
                 self._question_drawn = (id(self.prompt), int(share * 40))
                 image, self._question_hits = render_prompt(self.prompt, self.art, self.scale, share)
-                px, py = self.panel.position
-                left = self._screen()[0]
-                x = px - image.width - 8
-                if x < left:
-                    x = px + max((hit[0][2] for hit in self._hits), default=0) + 14
-                self.question.show(image, (x, py))
+                self.question.show(image, (self._beside(image.width), self.panel.position[1]))
 
     def tick(self):
         while True:
@@ -835,7 +885,7 @@ class SpellTimerApp:
         self.draw()
         if self._now() - self._raised_at > 2.0:
             self._raised_at = self._now()
-            for window in (self.panel, self.question):
+            for window in (self.panel, self.question, self.late):
                 if window.visible and not self._grab:
                     window.raise_up()
 

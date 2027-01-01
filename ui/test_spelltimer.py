@@ -71,6 +71,17 @@ class TimerTests(unittest.TestCase):
         timers.reset(flash)
         self.assertEqual(timers.left(flash, 150), 0)
 
+    def test_a_late_click_can_be_corrected_but_not_past_ready(self):
+        timers, flash = Timers(), ('Pantheon', 'SummonerFlash')
+        timers.earlier(flash, 5, 100)
+        self.assertEqual(timers.ends, {})
+        timers.start(ENEMIES[0], 'SummonerFlash', 100)
+        timers.earlier(flash, 10, 103)
+        timers.earlier(flash, 5, 104)
+        self.assertEqual(timers.ends[flash], 385)
+        timers.earlier(flash, 10, 380)
+        self.assertEqual(timers.ends[flash], 380)
+
     def test_ticking_the_rune_corrects_a_running_timer_and_unticking_restores_it(self):
         timers, flash = Timers(), ('Pantheon', 'SummonerFlash')
         timers.start(ENEMIES[0], 'SummonerFlash', 100)

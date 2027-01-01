@@ -121,7 +121,7 @@ Actual execution on Windows, with the currently installed opencode, and in each 
 
 ## Enemy summoner spell timers (optional)
 
-Off by default. Turn them on in Dashboard → Setup → **Enemy spell timers**. In a game, left click a spell on the small panel when it is used and right click to clear it. To start timers from teammates' pings, click **Set chat area** on the panel and drag a box around the chat (English client, League set to Borderless). Riot bans timers for enemy ultimates, so they are not included, and its rules do not say whether summoner spell timers are allowed. Use them at your own risk.
+Off by default. Turn them on in Dashboard → Setup → **Enemy spell timers**. In a game, left click a spell on the small panel when it is used and right click to clear it. If you clicked late, use the −5 s or −10 s button that appears beside it; a click on a running timer brings them back. To start timers from teammates' pings, click **Set chat area** on the panel and drag a box around the chat (English client, League set to Borderless). Riot bans timers for enemy ultimates, so they are not included, and its rules do not say whether summoner spell timers are allowed. Use them at your own risk.
 
 ## Setup
 

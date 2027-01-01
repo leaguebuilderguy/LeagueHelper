@@ -25,7 +25,8 @@ from tools import spell_timer  # noqa: E402
 from ui import spelltimer  # noqa: E402
 
 results, posts = [], []
-settings = {**spelltimer.DEFAULTS, "enabled": True, "x": 500, "y": 200}
+# "back" shows a fixed time, so its picture changes only when the timer does.
+settings = {**spelltimer.DEFAULTS, "display": "back", "enabled": True, "x": 500, "y": 200}
 started = time.time()
 
 
@@ -140,7 +141,14 @@ def main():
             running = ImageGrab.grab(area)
             check(ImageChops.difference(before, running).getbbox() is not None, "a click starts the timer on screen")
             check(api.u.GetForegroundWindow() == notepad, "the click leaves the focus in the other window")
+            late = wait_for(lambda: find("LeagueHelper late click"), "the late click buttons appear")
+            spot = rect(late)
+            before_late = ImageGrab.grab(area)
+            click(spot[2] - 15, (spot[1] + spot[3]) // 2)
+            check(ImageChops.difference(before_late, ImageGrab.grab(area)).getbbox() is not None, "the -10 s button changes the timer")
+            check(api.u.GetForegroundWindow() == notepad, "the button leaves the focus alone too")
             click(*centre(flash), down=0x0008, up=0x0010)
+            check(not find("LeagueHelper late click"), "clearing the timer hides the buttons")
             user32.SetCursorPos(5, 5)
             time.sleep(0.3)
             check(ImageChops.difference(before, ImageGrab.grab(area)).getbbox() is None, "a right click clears it")
