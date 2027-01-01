@@ -21,8 +21,6 @@ $desktopEntry = Join-Path $repoRoot 'tools\desktop_app.py'
 $iconGenerator = Join-Path $repoRoot 'tools\generate_icon.py'
 $installerArtGenerator = Join-Path $repoRoot 'tools\generate_installer_art.py'
 $iconPath = Join-Path $buildRoot 'LeagueHelper.ico'
-$wizardImagePath = Join-Path $buildRoot 'LeagueHelper-Wizard.bmp'
-$wizardSmallImagePath = Join-Path $buildRoot 'LeagueHelper-Wizard-Small.bmp'
 
 if (-not $Version) { $Version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw).Trim() }
 if ($Version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
@@ -48,8 +46,8 @@ New-Item -ItemType Directory -Force -Path $distRoot, $buildRoot | Out-Null
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $iconPath)) {
     throw 'Could not generate the LeagueHelper application icon.'
 }
-& $python $installerArtGenerator --wizard-image $wizardImagePath --wizard-small-image $wizardSmallImagePath
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $wizardImagePath) -or -not (Test-Path -LiteralPath $wizardSmallImagePath)) {
+& $python $installerArtGenerator --output-dir $buildRoot
+if ($LASTEXITCODE -ne 0) {
     throw 'Could not generate the LeagueHelper installer wizard artwork.'
 }
 
@@ -87,7 +85,7 @@ $arguments = @(
     '--collect-all', 'PIL'
 )
 $addData = @(
-    ($iconPath + ';assets/LeagueHelper.ico'),
+    ($iconPath + ';.'),  # not assets: 1.0.11 and older have a folder named LeagueHelper.ico there, which blocks upgrades
     ((Join-Path $repoRoot 'ui') + ';ui'),
     ((Join-Path $repoRoot 'knowledge') + ';knowledge'),
     ((Join-Path $repoRoot 'agent') + ';agent'),

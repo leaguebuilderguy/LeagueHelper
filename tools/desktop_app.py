@@ -30,7 +30,7 @@ if not getattr(sys, "frozen", False):
     if _SOURCE_ROOT not in sys.path:
         sys.path.insert(0, _SOURCE_ROOT)
 
-from tools import desktop_diagnostics, installer_updater, single_instance
+from tools import dashboard_window, desktop_diagnostics, installer_updater, single_instance
 from ui import debugmode
 
 APP_NAME = "LeagueHelper"
@@ -365,7 +365,8 @@ def terminate_process_tree(process, logger=None, timeout: float = 12.0) -> bool:
         try:
             subprocess.run(
                 ["taskkill.exe", "/PID", str(process.pid), "/T", "/F"],
-                check=False, capture_output=True, text=True, timeout=timeout
+                check=False, capture_output=True, text=True, timeout=timeout,
+                creationflags=_creation_flags(False)
             )
         except (OSError, subprocess.SubprocessError) as exc:
             if logger:
@@ -700,7 +701,7 @@ class DesktopSupervisor:
 
     def open_dashboard(self):
         url = dashboard_url(self.port)
-        self.logger.info("Opening dashboard: %s", url)
+        self.logger.info("Opening dashboard in the browser: %s", url)
         return webbrowser.open(url)
 
     def open_logs(self):
@@ -930,6 +931,13 @@ class DesktopApplication:
         self._overlay_edit_mode = False
         self._dashboard_requested = False
         self._backend_ready = False
+        self.dashboard = dashboard_window.DashboardWindow(
+            dashboard_url(supervisor.port), supervisor.data_dir, self._dispatch_ui,
+            supervisor.open_dashboard, supervisor.logger,
+            bridge=dashboard_window.DashboardBridge(lambda: self._set_overlay_edit_mode(True)),
+            icon=supervisor.resources / "LeagueHelper.ico",
+            record=self._record_debug_event
+        )
         self._watchdog_lock = threading.Lock()
         self._watchdog_file = None
         self.instance_guard = None
@@ -1101,6 +1109,7 @@ class DesktopApplication:
                 self.supervisor.port, opener=getattr(self.supervisor, "opener", None)
             )
             self._sync_overlay_visibility_for_game(active)
+            self.dashboard.game_changed(active)
 
     def _show_overlay_ui(self):
         """Show the overlay transparent and covering its display (GUI thread)."""
@@ -1301,13 +1310,23 @@ class DesktopApplication:
     def _request_dashboard(self):
         """Open the dashboard now, or as soon as the server is ready."""
         if self._backend_ready:
-            self.supervisor.open_dashboard()
+            self.dashboard.open()
         else:
             self._dashboard_requested = True
 
     def _destroy_overlay_window(self):
-        """Close the native form on its owning GUI thread, even if it was never shown."""
+        """Close the native form on its owning GUI thread, even if it was never shown.
+
+        The dashboard window goes first: pywebview only ends its GUI loop when the
+        last window closes, so a leftover window would keep Quit waiting.
+        """
         try:
+            dashboard = getattr(self, "dashboard", None)
+            if dashboard is not None:
+                try:
+                    dashboard.shutdown_ui()
+                except Exception:
+                    self.supervisor.logger.exception("Could not close the dashboard window")
             if self.window is not None:
                 try:
                     native = getattr(self.window, "native", None)
@@ -1340,7 +1359,9 @@ class DesktopApplication:
         separator = pystray.Menu.SEPARATOR
         # Windows right-aligns the text after a tab, as in any menu with shortcuts.
         menu = pystray.Menu(
-            pystray.MenuItem("Open dashboard", self._in_background(self._request_dashboard)),
+            # default: a left click on the tray icon opens the dashboard.
+            pystray.MenuItem("Open dashboard", self._in_background(self._request_dashboard),
+                             default=True),
             separator,
             pystray.MenuItem("Show overlay\tCtrl+Shift+F10", self._toggle_overlay,
                              checked=lambda item: self._overlay_visible or self._overlay_wanted),
@@ -1780,13 +1801,17 @@ class DesktopApplication:
             self._overlay_game_active = probe_game_active(
                 self.supervisor.port, opener=getattr(self.supervisor, "opener", None)
             )
+            self.dashboard.game_changed(self._overlay_game_active)
             self._game_watch_thread = threading.Thread(
                 target=self._game_visibility_loop, name="LeagueHelperGameWatch", daemon=True
             )
             self._game_watch_thread.start()
             self._set_tray_status("running")
-            if self._dashboard_requested or not self.no_browser:
-                self.supervisor.open_dashboard()
+            # Shown as soon as the WebView2 GUI thread below is running.
+            if self._dashboard_requested:
+                self.dashboard.open()
+            elif not self.no_browser:
+                self.dashboard.open_at_launch()
             self._start_automatic_update_checks()
 
             try:
@@ -1819,19 +1844,26 @@ class DesktopApplication:
                     name="LeagueHelperWebViewReady", daemon=True
                 )
                 self._ui_ready_thread.start()
+                # Alert sounds must work before the first click in the dashboard window.
+                arguments = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
+                os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
+                    arguments + " --autoplay-policy=no-user-gesture-required"
+                ).strip()
                 webview.start(
                     gui="edgechromium", debug=self.console, private_mode=False,
                     storage_path=str(self.supervisor.data_dir / "webview")
                 )
             except ImportError:
                 self.supervisor.logger.exception(
-                    "pywebview is not installed; desktop tray/dashboard remain available, overlay is disabled"
+                    "pywebview is not installed; the dashboard uses the browser, overlay is disabled"
                 )
+                self.dashboard.fail("pywebview is not installed")
                 self._quit_event.wait()
             except Exception:
                 self.supervisor.logger.exception(
-                    "WebView2 overlay could not start; desktop tray/dashboard remain available"
+                    "WebView2 could not start; the dashboard uses the browser, overlay is disabled"
                 )
+                self.dashboard.fail("WebView2 could not start")
                 self._quit_event.wait()
             return 0
         except Exception as exc:
@@ -1968,7 +2000,9 @@ def claim_single_instance(guard, logger, ask=_ask, older=None, stop=_stop_leftov
 def main(argv=None):
     parser = argparse.ArgumentParser(description="LeagueHelper Windows desktop launcher")
     parser.add_argument("--console", action="store_true", help="show child process consoles for debugging")
-    parser.add_argument("--no-browser", action="store_true", help="do not open the dashboard automatically")
+    parser.add_argument("--no-browser", "--startup", action="store_true",
+                        help="start in the tray without opening the dashboard "
+                             "(--startup is used when LeagueHelper starts with Windows)")
     parser.add_argument("--disable-clickthrough", action="store_true",
                         help="debug overlay interaction without native click-through")
     parser.add_argument("--server", action="store_true", help=argparse.SUPPRESS)

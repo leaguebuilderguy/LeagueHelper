@@ -121,7 +121,7 @@ Actual execution on Windows, with the currently installed opencode, and in each 
 
 ## Setup
 
-1. Run `Start-Ui.cmd` to open the local dashboard at http://127.0.0.1:7777.
+1. Installed app: start LeagueHelper; the dashboard opens in its own window. Closing it keeps coaching running in the tray, and a left click on the tray icon brings it back. Without the desktop app, run `Start-Ui.cmd` to open the same dashboard in a browser at http://127.0.0.1:7777.
 2. Open the **Setup** tab, paste your Gemini API key from Google AI Studio, and click **Save key & test**. LeagueHelper sends a real test request before saving; the dashboard reports success only after Gemini responds.
 3. On Windows, the key is encrypted for your Windows user with DPAPI and stored under `%LOCALAPPDATA%\LeagueHelper`. It is never displayed again or committed to the repository.
 4. Run `Start-AutoCoach.cmd`. AutoCoach uses Gemini directly when the key is present; OpenCode is an optional fallback when no Gemini key is configured.

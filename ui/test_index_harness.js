@@ -22,7 +22,7 @@ const box = {
 };
 box.isStale = () => box.stale;
 vm.createContext(box);
-for (const fn of ['noGameDetail', 'safeDiag', 'coachIdleMessage', 'gameLiveNow', 'coachContradictsGame', 'pregameCoachText']) {
+for (const fn of ['noGameDetail', 'safeDiag', 'coachIdleMessage', 'gameLiveNow', 'coachContradictsGame', 'pregameCoachText', 'panelHealthy', 'localOnlyMessage']) {
   vm.runInContext(source(fn), box);
 }
 
@@ -51,6 +51,10 @@ assert(box.safeDiag('missing session columns: cost,agent') === 'missing session 
 assert(box.safeDiag('cannot open C:\\Users\\someone\\x.db').indexOf('someone') < 0, 'local path removed');
 assert(box.safeDiag('bad key AIza' + 'x'.repeat(35)).indexOf('AIza') < 0, 'API key removed');
 assert(box.safeDiag('token ' + 'a1'.repeat(20)).indexOf('a1a1') < 0, 'long token removed');
+
+assert(box.panelHealthy('no_provider') && box.panelHealthy('untracked') && !box.panelHealthy('schema_error'), 'unused cost tracking is not an issue, a broken database is');
+assert(/Gemini key/.test(box.localOnlyMessage('no_provider')) && !/Quiet/.test(box.localOnlyMessage('no_provider')), 'missing key is named as the cause');
+assert(/Quiet/.test(box.localOnlyMessage('quiet')) && !/Gemini/.test(box.localOnlyMessage('quiet')), 'Quiet Climb Mode is named as the cause');
 
 box.coachWorker = { status: 'failed', error: 'timeout' };
 assert(box.pregameCoachText().text.indexOf('timeout') > 0 && !box.pregameCoachText().ok, 'pre-game shows a coach failure');
