@@ -33,7 +33,7 @@ function Assert-True([bool]$Condition, [string]$Message) {
 function Test-App([string]$AppDir, [string]$Label, [string]$Port) {
     $exe = Join-Path $AppDir 'LeagueHelper.exe'
     foreach ($file in @('LeagueHelper.exe', '_internal\VERSION', '_internal\AutoCoach.ps1',
-            '_internal\Get-LiveGame.ps1', '_internal\ui\overlay.html', '_internal\ui\habits.py', '_internal\knowledge\packs\neeko_jungle.json',
+            '_internal\Get-LiveGame.ps1', '_internal\ui\overlay.html', '_internal\ui\habits.py', '_internal\ui\swing.py', '_internal\knowledge\packs\neeko_jungle.json',
             '_internal\tools\apply_installer_update.ps1', 'workers\gemini_worker\gemini_worker.exe',
             'workers\leaguehelper_packs\leaguehelper_packs.exe', 'Start-Ui.cmd', 'Start-AutoCoach.cmd')) {
         Assert-True (Test-Path -LiteralPath (Join-Path $AppDir $file)) "$Label contains $file"

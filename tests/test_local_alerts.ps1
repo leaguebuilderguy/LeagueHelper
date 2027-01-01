@@ -98,7 +98,8 @@ function New-Match {
         allPlayers = $players; events = @{ Events = @($Events) } } | ConvertTo-Json -Depth 10 | ConvertFrom-Json)
 }
 function Get-Alerts {
-    param($Data)
+    param($Data, [bool]$Respawned = $false)
+    $script:wasDead = $Respawned
     $t = [double]$Data.gameData.gameTime
     $objective = Get-NextObjective -Data $Data -GameTime $t
     return Get-LocalAlertCandidates -Data $Data -ActivePlayer $Data.activePlayer -Me $Data.allPlayers[0] -GameTime $t -NextObjective $objective
@@ -184,5 +185,41 @@ $script:activeDeath = [pscustomobject]@{ Key = 'k'; Clock = '4:40'; Killer = 'E1
 Publish-LocalDeathReport -Death $script:activeDeath -Context $context
 Assert-True (($script:published.Status -eq 'ok') -and ($script:published.Extra.doNow -match 'Spend your 900g now. Then go toward Dragon \(5:00\)')) 'the local death report gives the next step'
 Assert-True (($script:published.Extra.hypotheses.Count -eq 0) -and ($null -eq $script:activeDeath) -and $script:processedDeathKeys['k']) 'the local death report never guesses a cause and is not repeated'
+
+# Respawn call
+$fight = Get-Alerts (New-Match -Time 1180 -Dead @{ 'Zed' = 30 }) $true
+Assert-True ((Get-Text $fight 'respawn_call') -match '4v3, FIGHT: Zed is dead until 20:10.*Dragon is up') 'coming back with more players says fight, until when and for what'
+$wait = Get-Alerts (New-Match -Time 1180 -Dead @{ 'Ahri' = 30; 'Jinx' = 12 }) $true
+Assert-True ((Get-Text $wait 'respawn_call') -match '3v4, WAIT: Ahri is back at 20:10') 'coming back with fewer players says wait; an ally back within 15s counts'
+Assert-True (-not (Get-Text (Get-Alerts (New-Match -Time 1180) $true) 'respawn_call')) 'an even map without a threat gives no call'
+$fed = New-Match -Time 1180 -Dead @{ 'Darius' = 30 }
+foreach ($p in $fed.allPlayers) { if ($p.championName -eq 'Zed') { $p.scores | Add-Member kills 7 } else { $p.scores | Add-Member kills 1 } }
+Assert-True ((Get-Text (Get-Alerts $fed $true) 'respawn_call') -match '4v3, CAREFUL: Zed 7/1 is alive') 'one extra player is not enough against a fed enemy'
+Assert-True (-not (Get-Text (Get-Alerts (New-Match -Time 1180 -Dead @{ 'Zed' = 30 })) 'respawn_call')) 'the call is only made when the player comes back'
+$kept = Get-Names (Remove-ConflictingAlerts -Candidates @((New-Candidate 'respawn_call' 120), (New-Candidate 'numbers_advantage' 110)))
+Assert-True (($kept -join ',') -eq 'respawn_call') 'the respawn call replaces the plain numbers alert'
+
+# AI game plan
+$planText = "**WIN:** Fight at level 6`nPLAY THROUGH: Ahri, she sets up picks`nSHUT DOWN: Garen is strong`nEARLY: full clear then gank`nSWING PLAY: flank with R at Dragon`nAVOID: 1v1 Lee Sin"
+$lines = ConvertFrom-GamePlan -Text $planText -Data $fed -MyTeam 'ORDER'
+Assert-True (($lines.Count -eq 5) -and ($lines[0].text -eq 'Fight at level 6') -and (@($lines | ForEach-Object { $_.key }) -notcontains 'threat')) 'a plan line that names a champion of the wrong team is dropped'
+Assert-True ((ConvertFrom-GamePlan -Text "WIN: x`nEARLY: y" -Data $fed -MyTeam 'ORDER').Count -eq 0) 'an incomplete plan is not used'
+
+# A failed AI death report still shows the facts, once, and can still be replaced.
+$MaxSourceAgeSeconds = 90
+$script:processedDeathKeys = @{}
+$script:activeDeath = [pscustomobject]@{ Key = 'k2'; Clock = '4:40'; Killer = 'E1'; KilledByChampion = $true; Time = 280.0; GameTime = 285.0; Seq = 4; DetectedAtUtc = ''; DetectedAtSec = $script:fakeNow; Context = $context; LocalShown = $false }
+Publish-DeathFailure -Death $script:activeDeath -Reason 'timeout'
+Assert-True (($script:published.Status -eq 'ok') -and ($script:published.Extra.source -eq 'local') -and $script:activeDeath -and -not $script:processedDeathKeys['k2']) 'a failed AI death report falls back to the observed facts and may be retried'
+$script:published = $null
+Publish-DeathFailure -Death $script:activeDeath -Reason 'timeout'
+Assert-True ($null -eq $script:published) 'a second failure does not publish old facts as new'
+
+# Who gained from an event
+Update-Roster -Data $fed
+$facts = Get-EventFacts ([pscustomobject]@{ EventName = 'ChampionKill'; KillerName = 'Turret_T2_L_03_A'; VictimName = 'A2' })
+Assert-True (($facts.side -eq 'enemy') -and ($facts.target -eq 'Ahri')) 'a tower kill on an ally counts for the enemy'
+Assert-True ((Get-EventFacts ([pscustomobject]@{ EventName = 'TurretKilled'; TurretKilled = 'Turret_TChaos_L1_P3_1'; KillerName = 'Minion_T100' })).side -eq 'mine') 'an enemy tower counts for your team'
+Assert-True ((Get-EventFacts ([pscustomobject]@{ EventName = 'DragonKill'; KillerName = 'E1' })).side -eq 'enemy') 'the killer decides who took a monster'
 Remove-Item -LiteralPath $script:dataDir -Recurse -Force
 Write-Host 'Local alert tests passed.'

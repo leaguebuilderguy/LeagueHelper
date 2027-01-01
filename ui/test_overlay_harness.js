@@ -525,6 +525,24 @@ const offPref = loadOverlay('', { 'leaguehelper.overlay.preferences.v1': JSON.st
 offPref.T.applyGame(infoGame({ time: 20 }));
 assert(offPref.els.infoCard.style.display === 'none', 'the summary can be turned off');
 
+// The AI plan at the start, and who matters while dead.
+const pl = loadOverlay('');
+const planGame = (time, summary) => ({ status: 'live', inGame: true, time, sessionId: 's1', objectives: {},
+  summary: Object.assign({ kills: { mine: 1, enemy: 2 }, meDead: false }, summary) });
+const planBody = () => pl.els.infoBody.innerHTML;
+const thePlan = { ok: true, sessionId: 's1', plan: { gameTime: 60, lines: [
+  { key: 'win', label: 'WIN', text: '<b>Fight at level 6' }, { key: 'swing', label: 'SWING PLAY', text: 'Flank mid' }] } };
+pl.T.applyGame(planGame(70));
+pl.T.applyPlan(thePlan);
+assert(/Fight at level 6/.test(planBody()) && planBody().indexOf('<b>Fight') < 0 && planBody().indexOf('Team kills') < 0, 'the plan replaces the empty scoreboard at the start, escaped');
+pl.T.applyGame(planGame(140));
+assert(pl.els.infoCard.classList.contains('open'), 'a late plan stays open long enough to read');
+pl.T.applyGame(planGame(700, { meDead: true, keyPlayers: { carry: { champ: 'Neeko', me: true, k: 6, d: 1, lead: 1800 }, threat: null,
+  punish: { champ: 'Zed', me: false, k: 0, d: 4, lead: -1500 } } }));
+assert(/You 6\/1, \+1\.8k items/.test(planBody()) && /PUNISH<\/i>Zed 0\/4/.test(planBody()) && /Flank mid/.test(planBody()) && !/Fight at level 6/.test(planBody()), 'while dead the card shows who matters and the swing play');
+pl.T.applyPlan(Object.assign({}, thePlan, { sessionId: 'other' }));
+assert(!/Flank mid/.test(planBody()), 'a plan from another game is not shown');
+
 // Edit mode outside a game.
 const edit = loadOverlay('', { 'leaguehelper.overlay.preferences.v1': JSON.stringify({ hideWhenIdle: true }) });
 edit.T.applyGame({ status: 'no_game', inGame: false });
