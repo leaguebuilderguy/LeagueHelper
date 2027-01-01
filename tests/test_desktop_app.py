@@ -1,3 +1,4 @@
+import ast
 import json
 import sys
 import threading
@@ -546,6 +547,21 @@ class HealthAndLifecycleTests(unittest.TestCase):
         command = run.call_args.args[0]
         self.assertEqual(command[:4], ["taskkill.exe", "/PID", "1234", "/T"])
         self.assertIn("/F", command)
+        # CREATE_NO_WINDOW: the windowed app has no console for taskkill to share.
+        self.assertTrue(run.call_args.kwargs["creationflags"] & 0x08000000)
+
+    def test_every_desktop_child_process_sets_creation_flags(self):
+        tree = ast.parse(Path(desktop_app.__file__).read_text(encoding="utf-8"))
+        calls = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess"
+            and node.func.attr in ("run", "Popen", "call", "check_call", "check_output")
+        ]
+        self.assertTrue(calls)
+        for call in calls:
+            with self.subTest(line=call.lineno):
+                self.assertIn("creationflags", [keyword.arg for keyword in call.keywords])
 
     def test_shutdown_terminates_owned_server_tree_and_closes_jobs(self):
         with tempfile.TemporaryDirectory() as temp:
