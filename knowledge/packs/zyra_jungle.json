@@ -15,8 +15,9 @@
   },
   "sources": [
     "https://wiki.leagueoflegends.com/en-us/Zyra",
-    "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
-    "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093"
+    "https://www.mobafire.com/league-of-legends/build/vambients-comprehensive-challenger-jungle-guide-for-season-16-on-reksai-652416",
+    "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
+    "https://www.onetricks.gg/guide/fc54yvd/zyra-guide-from-a-zyra-enthusiast"
   ],
   "Mechanics": [
     {
@@ -41,22 +42,34 @@
       "triggers": [
         "jungle"
       ],
-      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     },
     {
-      "rule": "Gank: let ally CC land first, then E. Alone: Q plus plant to force the dash, then E.",
+      "rule": "Gank: ally CC first, then E. Alone: Q plus plant forces the dash, then E.",
       "preconditions": [
         "lane has CC or enemy dash seen used"
       ],
       "triggers": [
         "gank"
       ],
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     },
     {
-      "rule": "Arrive first and seed the entrances: you control space, you do not chase.",
+      "rule": "Your clear is faster: take a camp on the side he left.",
+      "preconditions": [
+        "enemy jungler just seen far away"
+      ],
+      "triggers": [
+        "jungle",
+        "invade"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
+      "verified": false
+    },
+    {
+      "rule": "Be first and seed the entrances. You control space, you do not chase.",
       "preconditions": [
         "Dragon or Baron within 60s"
       ],
@@ -65,18 +78,7 @@
         "baron",
         "objective"
       ],
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
-      "verified": false
-    },
-    {
-      "rule": "No frontline: no long fight. One E, then back off.",
-      "preconditions": [
-        "teams grouped"
-      ],
-      "triggers": [
-        "teamfight"
-      ],
-      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     }
   ],
@@ -84,13 +86,13 @@
     {
       "name": "Win plan",
       "note": "fast clears, then make every objective entrance cost them health.",
-      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     },
     {
       "name": "Items",
-      "note": "Liandry's first (Fated Ashes early), Sorcerer's. Zhonya's vs dive, Cryptbloom over Void Staff.",
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "note": "Fated Ashes first back, Liandry's, Sorcerer's, Shadowflame. Zhonya's vs dive. Behind: Rylai's.",
+      "source": "https://www.onetricks.gg/guide/fc54yvd/zyra-guide-from-a-zyra-enthusiast",
       "verified": false
     }
   ],
@@ -101,7 +103,7 @@
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
       "checkedOn": "2027-01-01",
-      "notes": "Ability facts read on the wiki 2027-01-01 (last Zyra change 26.21). WEAK EVIDENCE: no Challenger specialist found; guides are by a Diamond player (16.19) and by an author who says the guide is not high elo (26.23)."
+      "notes": "Ability facts read on the wiki 2027-01-01. Item plan from a Master jungle player (742 LP peak shown on the site)."
     }
   ],
   "Abstentions": [
@@ -115,19 +117,19 @@
     {
       "name": "Nocturne, Hecarim, Rengar",
       "note": "**KEEP** E for their dive — plants at your own feet.",
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "source": "https://www.onetricks.gg/guide/fc54yvd/zyra-guide-from-a-zyra-enthusiast",
       "verified": false
     },
     {
       "name": "Dr. Mundo, Kha'Zix",
       "note": "**BLOCK** with plants — they stop cleavers and isolation.",
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "source": "https://www.onetricks.gg/guide/fc54yvd/zyra-guide-from-a-zyra-enthusiast",
       "verified": false
     },
     {
       "name": "Rammus, Sejuani, Skarner",
       "note": "**OUTCLEAR** them — you cannot duel tanks early.",
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "source": "https://www.onetricks.gg/guide/fc54yvd/zyra-guide-from-a-zyra-enthusiast",
       "verified": false
     }
   ],
@@ -155,22 +157,34 @@
       "triggers": [
         "jungle"
       ],
-      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     },
     {
-      "rule": "Gank: let ally CC land first, then E. Alone: Q plus plant to force the dash, then E.",
+      "rule": "Gank: ally CC first, then E. Alone: Q plus plant forces the dash, then E.",
       "preconditions": [
         "lane has CC or enemy dash seen used"
       ],
       "triggers": [
         "gank"
       ],
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     },
     {
-      "rule": "Arrive first and seed the entrances: you control space, you do not chase.",
+      "rule": "Your clear is faster: take a camp on the side he left.",
+      "preconditions": [
+        "enemy jungler just seen far away"
+      ],
+      "triggers": [
+        "jungle",
+        "invade"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
+      "verified": false
+    },
+    {
+      "rule": "Be first and seed the entrances. You control space, you do not chase.",
       "preconditions": [
         "Dragon or Baron within 60s"
       ],
@@ -179,18 +193,7 @@
         "baron",
         "objective"
       ],
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
-      "verified": false
-    },
-    {
-      "rule": "No frontline: no long fight. One E, then back off.",
-      "preconditions": [
-        "teams grouped"
-      ],
-      "triggers": [
-        "teamfight"
-      ],
-      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     }
   ],
@@ -198,13 +201,13 @@
     {
       "name": "Win plan",
       "note": "fast clears, then make every objective entrance cost them health.",
-      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-15-651093",
       "verified": false
     },
     {
       "name": "Items",
-      "note": "Liandry's first (Fated Ashes early), Sorcerer's. Zhonya's vs dive, Cryptbloom over Void Staff.",
-      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "note": "Fated Ashes first back, Liandry's, Sorcerer's, Shadowflame. Zhonya's vs dive. Behind: Rylai's.",
+      "source": "https://www.onetricks.gg/guide/fc54yvd/zyra-guide-from-a-zyra-enthusiast",
       "verified": false
     }
   ],

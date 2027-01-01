@@ -11,10 +11,10 @@
   "retrieved": "2027-01-01",
   "patch": "NOT_PATCH_VERIFIED",
   "sources": [
-    "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
     "https://wiki.leagueoflegends.com/en-us/Olaf",
-    "https://www.mobafire.com/league-of-legends/build/olaf-urge-to-kill-rising-577240",
-    "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643"
+    "https://www.mobafire.com/league-of-legends/build/26-23-challenger-olaf-top-guide-632382",
+    "https://www.mobafire.com/league-of-legends/build/olaf-jg-s16-652983",
+    "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide"
   ],
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
@@ -22,21 +22,21 @@
   },
   "counters": [
     {
-      "name": "Amumu, Sejuani, Zac",
-      "note": "**INVADE** their second buff at 2:30-3:10 — they cannot duel.",
-      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "name": "Warwick, Briar, Shaco",
+      "note": "**RESET** after red side — a full clear gets you invaded.",
+      "source": "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide",
       "verified": false
     },
     {
-      "name": "Lee Sin, Kha'Zix",
-      "note": "**AVOID** early 1v1s — bring a lane with you.",
-      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "name": "Kayn, Master Yi",
+      "note": "**INVADE** at level 1 — later you lose the long fight.",
+      "source": "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide",
       "verified": false
     },
     {
       "name": "Graves, Kindred, Vayne",
       "note": "**WAIT** for ally CC — alone you get kited.",
-      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "source": "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide",
       "verified": false
     }
   ],
@@ -49,7 +49,7 @@
     },
     {
       "name": "Q",
-      "value": "pick the axe up for a near-instant reset. Slow lasts up to 3s at long range.",
+      "value": "cuts armor 20% for 4s and resets when picked up: throw it before E.",
       "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
       "verified": false
     }
@@ -63,132 +63,136 @@
     },
     {
       "name": "Q",
-      "value": "pick the axe up for a near-instant reset. Slow lasts up to 3s at long range.",
+      "value": "cuts armor 20% for 4s and resets when picked up: throw it before E.",
       "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
       "verified": false
     }
   ],
   "Decision_Rules": [
     {
-      "rule": "R when you can already reach someone, not from far away.",
+      "rule": "Full clear, skip no camp; be first at the crab. Your ganks are weak.",
+      "preconditions": [
+        "levels 1-4"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-jg-s16-652983",
+      "verified": false
+    },
+    {
+      "rule": "Land Q, then R to stay on them. If they still kite you, leave.",
       "preconditions": [
         "level 6+",
         "player confirms R up"
       ],
       "triggers": [
-        "teamfight"
+        "fight"
       ],
-      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "source": "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide",
       "verified": false
     },
     {
-      "rule": "Gank: get close before the first axe. If it misses, leave.",
+      "rule": "Take the fight in the river, with Ghost. This is your best phase.",
       "preconditions": [
-        "lane has CC or enemy Flash seen used"
+        "Dragon or Baron within 60s",
+        "2+ items"
       ],
       "triggers": [
-        "gank",
-        "jungle"
+        "dragon",
+        "baron",
+        "objective"
       ],
-      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
+      "source": "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide",
       "verified": false
     },
     {
-      "rule": "R down: farm, hold, do not start.",
+      "rule": "Wait for an opening; do not run in first.",
       "preconditions": [
-        "player says R down"
+        "25:00+"
       ],
       "triggers": [
-        "teamfight"
+        "fight"
       ],
-      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
-      "verified": false
-    },
-    {
-      "rule": "Let a tank go in first; do not run in alone.",
-      "preconditions": [
-        "teams grouped"
-      ],
-      "triggers": [
-        "teamfight"
-      ],
-      "source": "https://www.mobafire.com/league-of-legends/build/olaf-urge-to-kill-rising-577240",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-challenger-olaf-top-guide-632382",
       "verified": false
     }
   ],
   "decisionRules": [
     {
-      "rule": "R when you can already reach someone, not from far away.",
+      "rule": "Full clear, skip no camp; be first at the crab. Your ganks are weak.",
+      "preconditions": [
+        "levels 1-4"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-jg-s16-652983",
+      "verified": false
+    },
+    {
+      "rule": "Land Q, then R to stay on them. If they still kite you, leave.",
       "preconditions": [
         "level 6+",
         "player confirms R up"
       ],
       "triggers": [
-        "teamfight"
+        "fight"
       ],
-      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "source": "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide",
       "verified": false
     },
     {
-      "rule": "Gank: get close before the first axe. If it misses, leave.",
+      "rule": "Take the fight in the river, with Ghost. This is your best phase.",
       "preconditions": [
-        "lane has CC or enemy Flash seen used"
+        "Dragon or Baron within 60s",
+        "2+ items"
       ],
       "triggers": [
-        "gank",
-        "jungle"
+        "dragon",
+        "baron",
+        "objective"
       ],
-      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
+      "source": "https://www.onetricks.gg/guide/u8ivkzx/s16-olaf-jgl-guide",
       "verified": false
     },
     {
-      "rule": "R down: farm, hold, do not start.",
+      "rule": "Wait for an opening; do not run in first.",
       "preconditions": [
-        "player says R down"
+        "25:00+"
       ],
       "triggers": [
-        "teamfight"
+        "fight"
       ],
-      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
-      "verified": false
-    },
-    {
-      "rule": "Let a tank go in first; do not run in alone.",
-      "preconditions": [
-        "teams grouped"
-      ],
-      "triggers": [
-        "teamfight"
-      ],
-      "source": "https://www.mobafire.com/league-of-legends/build/olaf-urge-to-kill-rising-577240",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-challenger-olaf-top-guide-632382",
       "verified": false
     }
   ],
   "Heuristics": [
     {
       "name": "Win plan",
-      "note": "snowball early: invade slow duelists, take their camps, then Dragon with a lane.",
-      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "note": "farm like Hecarim, win river fights mid game, close before 30:00.",
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-jg-s16-652983",
       "verified": false
     },
     {
       "name": "Items",
-      "note": "damage first, then Sterak's and Death's Dance; Maw or Spirit Visage vs AP.",
-      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "note": "Stridebreaker, Death's Dance. Ahead: crit. Behind: Maw, Sterak's, tank. Flash only vs Jarvan IV.",
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-jg-s16-652983",
       "verified": false
     }
   ],
   "heuristics": [
     {
       "name": "Win plan",
-      "note": "snowball early: invade slow duelists, take their camps, then Dragon with a lane.",
-      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "note": "farm like Hecarim, win river fights mid game, close before 30:00.",
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-jg-s16-652983",
       "verified": false
     },
     {
       "name": "Items",
-      "note": "damage first, then Sterak's and Death's Dance; Maw or Spirit Visage vs AP.",
-      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "note": "Stridebreaker, Death's Dance. Ahead: crit. Behind: Maw, Sterak's, tank. Flash only vs Jarvan IV.",
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-jg-s16-652983",
       "verified": false
     }
   ],
@@ -215,7 +219,7 @@
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
       "checkedOn": "2027-01-01",
-      "notes": "Ability facts read on the wiki 2027-01-01 (last numbered Olaf change 26.13). WEAK EVIDENCE: the specialist guide is from December 2023, so the item line is old."
+      "notes": "Ability facts read on the wiki 2027-01-01. Current-season jungle guides replaced the December 2023 one, which told him to invade and gank early."
     }
   ]
 }

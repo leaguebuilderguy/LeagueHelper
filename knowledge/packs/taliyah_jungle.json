@@ -15,8 +15,9 @@
   },
   "sources": [
     "https://wiki.leagueoflegends.com/en-us/Taliyah",
+    "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
     "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
-    "https://www.skill-capped.com/lol/guides/builds/taliyah"
+    "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle"
   ],
   "Mechanics": [
     {
@@ -87,19 +88,19 @@
     {
       "name": "Win plan",
       "note": "arrive first and kill one target at a choke before the real fight.",
-      "source": "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
       "verified": false
     },
     {
       "name": "Clear",
       "note": "boulder only when normal Q, autos and pet do not finish the camp.",
-      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     },
     {
       "name": "Items",
-      "note": "Fated Ashes into Blackfire, Sorcerer's, Shadowflame (Liandry's vs tanks), then Zhonya's.",
-      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah",
+      "note": "Fated Ashes, Dark Seal, Blackfire, Sorcerer's, Shadowflame (Liandry's vs tanks), then Zhonya's.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     }
   ],
@@ -124,19 +125,19 @@
     {
       "name": "Rengar, Lee Sin, Kha'Zix",
       "note": "**DROP** E at your feet — their jump stuns them.",
-      "source": "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     },
     {
       "name": "Rammus, Maokai, Skarner",
       "note": "**BRING** allies — alone their CC kills you.",
-      "source": "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     },
     {
       "name": "Udyr",
       "note": "**AVOID** early fights — win with faster map moves.",
-      "source": "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     }
   ],
@@ -210,19 +211,19 @@
     {
       "name": "Win plan",
       "note": "arrive first and kill one target at a choke before the real fight.",
-      "source": "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
       "verified": false
     },
     {
       "name": "Clear",
       "note": "boulder only when normal Q, autos and pet do not finish the camp.",
-      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     },
     {
       "name": "Items",
-      "note": "Fated Ashes into Blackfire, Sorcerer's, Shadowflame (Liandry's vs tanks), then Zhonya's.",
-      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah",
+      "note": "Fated Ashes, Dark Seal, Blackfire, Sorcerer's, Shadowflame (Liandry's vs tanks), then Zhonya's.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     }
   ],
