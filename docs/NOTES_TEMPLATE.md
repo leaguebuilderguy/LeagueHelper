@@ -499,6 +499,8 @@ The desktop app shows the dashboard in a LeagueHelper window instead of the brow
 
 The same change tidies the pages (one font, plain words, clear sizes), ends advice whose named time has passed, and opens Review with one pattern across games. Pattern limits are starting values: check them against real recorded games, and check whether the patterns are interesting enough to read.
 
+Follow-up, not released yet: the overlay uses the same font and plain labels as the window (Otherwise, Not known, Dragon, Baron). Sizes and layout are unchanged; they wait for the scaling review with the user. Checked in Chromium with made-up data, not over a real game.
+
 Known limit: most champion packs hold only matchup warnings, so their champion preparation is short.
 
 Also in this release: sharper installer text (PR 28), no flashing command windows during an update (PR 29) and clear messages when the Gemini key is missing (PR 31).
@@ -545,8 +547,8 @@ Run and record one end-to-end verification on the installed v1.0.4 build. From t
 - Start LeagueHelper twice; confirm the second launch only brings the dashboard forward.
 - Choose Quit; confirm in Task Manager that no LeagueHelper process remains.
 - Start the app before the loading screen; confirm advice appears on the dashboard and overlay for the whole game.
-- Outside a game, enter edit mode and confirm the SAMPLE advice card appears, then disappears after Done.
-- In a live game, confirm long advice and a death report keep the clock visible, and that ALT disappears during the death report and when advice expires.
+- Outside a game, enter edit mode and confirm the sample advice card appears, then disappears after Done.
+- In a live game, confirm long advice and a death report keep the clock visible, and that the Otherwise card disappears during the death report and when advice expires.
 - Stop AutoCoach during a live game and confirm the dashboard reports that the coach has not reported.
 - Select Done; confirm normal click-through over League and no input is intercepted.
 - Change opacity and layout preset; restart and confirm preferences persist.
