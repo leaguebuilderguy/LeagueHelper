@@ -8,87 +8,211 @@
     "jungle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/graves/guide/jungle",
+    "https://wiki.leagueoflegends.com/en-us/Graves",
     "https://www.mobafire.com/league-of-legends/build/graves-jungle-s2026-first-guide-651682",
-    "https://www.onetricks.gg/guide/973htyh/needs-to-be-updated"
+    "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "E",
+      "value": "armor stacks, up to 8, last 4s: keep hitting. Dashing toward a champion gives 2.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Graves",
+      "verified": false
+    },
+    {
+      "name": "Q",
+      "value": "explodes almost at once against terrain.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Graves",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Invade only if the near lanes can move. No Smite: shoot the jungler, not the camp.",
+      "preconditions": [
+        "player checked mid and side lane"
+      ],
+      "triggers": [
+        "jungle",
+        "invade"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    },
+    {
+      "rule": "Gank: walk up behind and shoot. Save E until they dash or flash.",
+      "preconditions": [
+        "lane pushed up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    },
+    {
+      "rule": "Fight at attack range behind a frontline. None: flank instead.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    },
+    {
+      "rule": "Got the camp: leave. Do not chase an invade.",
+      "preconditions": [
+        "camp taken"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "be a bully: his lead is the enemy jungle, not only his own camps.",
+      "source": "https://www.mobafire.com/league-of-legends/build/graves-jungle-s2026-first-guide-651682",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "lethality first (Youmuu's, Collector). Steelcaps vs AD, Maw vs AP burst, QSS vs Nocturne or Skarner.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Graves change 26.17). Main guide updated 2026-05-13, Challenger claim; parts of it describe older seasons."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Junglers with weaker early duels",
-      "note": "**INVADE** only beside pushing lanes — steal camps without inviting collapse.",
-      "source": "https://mobalytics.gg/lol/champions/graves/guide/jungle",
+      "name": "Udyr, Jax, Aatrox, Wukong",
+      "note": "**AVOID** early 1v1s — steal camps where they are not.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
       "verified": false
     },
     {
-      "name": "Enemy gank reveal",
-      "note": "**CROSS-MAP** into the opposite quadrant — convert their reveal into camp denial.",
-      "source": "https://mobalytics.gg/lol/champions/graves/guide/jungle",
+      "name": "Kha'Zix, Trundle",
+      "note": "**FIGHT** before level 6 — afterwards they win.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
       "verified": false
     },
     {
-      "name": "Countergank skirmishes",
-      "note": "**SMOKE** the carry on entry — break focus, protect your team.",
-      "source": "https://mobalytics.gg/lol/champions/graves/guide/jungle",
+      "name": "Sejuani, Zac, Jarvan IV",
+      "note": "**TAKE** their camps — you win that 1v1.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "E",
+      "value": "armor stacks, up to 8, last 4s: keep hitting. Dashing toward a champion gives 2.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Graves",
+      "verified": false
+    },
+    {
+      "name": "Q",
+      "value": "explodes almost at once against terrain.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Graves",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Invade only if the near lanes can move. No Smite: shoot the jungler, not the camp.",
+      "preconditions": [
+        "player checked mid and side lane"
+      ],
+      "triggers": [
+        "jungle",
+        "invade"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    },
+    {
+      "rule": "Gank: walk up behind and shoot. Save E until they dash or flash.",
+      "preconditions": [
+        "lane pushed up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    },
+    {
+      "rule": "Fight at attack range behind a frontline. None: flank instead.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    },
+    {
+      "rule": "Got the camp: leave. Do not chase an invade.",
+      "preconditions": [
+        "camp taken"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "be a bully: his lead is the enemy jungle, not only his own camps.",
+      "source": "https://www.mobafire.com/league-of-legends/build/graves-jungle-s2026-first-guide-651682",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "lethality first (Youmuu's, Collector). Steelcaps vs AD, Maw vs AP burst, QSS vs Nocturne or Skarner.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-72-wr-challenger-graves-jungle-guide-530114",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

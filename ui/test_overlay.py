@@ -107,8 +107,12 @@ class OverlayMarkupTest(unittest.TestCase):
     def test_objective_state_text_not_color_only(self):
         self.assertIn('id="dragonState"', self.html)
         self.assertIn('id="baronState"', self.html)
-        self.assertIn("'SOON'", self.html)
-        self.assertIn("'STALE'", self.html)
+        self.assertIn("'Soon'", self.html)
+        self.assertIn("'Old'", self.html)
+
+    def test_one_font_and_no_forced_capitals(self):
+        for token in ('--mono', 'monospace', 'text-transform: uppercase', 'letter-spacing'):
+            self.assertNotIn(token, self.html)
 
     def test_a11y_semantics(self):
         self.assertIn('role="status"', self.html)

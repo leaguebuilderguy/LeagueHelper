@@ -1,0 +1,221 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "talon_jungle",
+  "champion": "Talon",
+  "roles": [
+    "jungle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Talon",
+    "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+    "https://www.mobafire.com/league-of-legends/build/talon-jungle-master-amp-below-s16-s2-patch-26-22-642658",
+    "https://www.skill-capped.com/lol/guides/builds/talon/jungle"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Poppy, Diana",
+      "note": "**AVOID** them — win another lane instead.",
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "name": "Kindred",
+      "note": "**WAIT** for her ultimate — yours returns much sooner.",
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "name": "Kha'Zix, Viego",
+      "note": "**HOLD** R — use it on your second rotation.",
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "Passive",
+      "value": "3 ability hits, then auto: big bleed. No second one until the first ends.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/talon/jungle",
+      "verified": false
+    },
+    {
+      "name": "E",
+      "value": "the same wall is locked 160s at rank 1, 60s at rank 5: plan another exit.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Talon",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "Passive",
+      "value": "3 ability hits, then auto: big bleed. No second one until the first ends.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/talon/jungle",
+      "verified": false
+    },
+    {
+      "name": "E",
+      "value": "the same wall is locked 160s at rank 1, 60s at rank 5: plan another exit.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Talon",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Gank: W first, wait for its return, then Q and auto.",
+      "preconditions": [
+        "lane pushed up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "rule": "Play around R: up, look for a kill; down, farm or push.",
+      "preconditions": [
+        "level 6+"
+      ],
+      "triggers": [
+        "level",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "rule": "Push side waves with W and vanish over walls.",
+      "preconditions": [
+        "2+ items",
+        "no objective within 30s"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "rule": "Target must be valuable and killable. No tanks, no fair bruiser duels.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Gank: W first, wait for its return, then Q and auto.",
+      "preconditions": [
+        "lane pushed up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "rule": "Play around R: up, look for a kill; down, farm or push.",
+      "preconditions": [
+        "level 6+"
+      ],
+      "triggers": [
+        "level",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "rule": "Push side waves with W and vanish over walls.",
+      "preconditions": [
+        "2+ items",
+        "no objective within 30s"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "rule": "Target must be valuable and killable. No tanks, no fair bruiser duels.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "mid game is his window: picks and side pressure, before tanks scale.",
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Umbral Glaive plus a second lethality item before boots; Youmuu's. Edge of Night vs CC, Serylda's vs armor.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/talon/jungle",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "mid game is his window: picks and side pressure, before tanks scale.",
+      "source": "https://www.mobafire.com/league-of-legends/build/16-9-kaostanzas-talon-jungle-guide-rank-1-challenger-613498",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Umbral Glaive plus a second lethality item before boots; Youmuu's. Edge of Night vs CC, Serylda's vs armor.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/talon/jungle",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Talon number change 25.22). Main guide labelled 16.9 (May 2026), rank 1 claim, and its author calls some chapters outdated."
+    }
+  ]
+}

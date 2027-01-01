@@ -382,8 +382,8 @@ These restrictions are mandatory.
 
 DO NOT IMPLEMENT:
 
-- Enemy cooldown tracking.
-- Screen or pixel detection.
+- Enemy cooldown tracking. Only exceptions: the optional summoner spell timers and the test-only ultimate switch of ADR-029. Do not extend either.
+- Screen or pixel detection. Only exception: reading the chat area for those timers (ADR-029).
 - Minimap image detection.
 - Ward detection through image processing.
 - Ability-chatter functionality.
@@ -547,7 +547,7 @@ python -m unittest discover -s tests -v
 ## Curated matchup compiler tests
 
 ```powershell
-python -m unittest tools.test_build_matchup_packs -v
+python -m unittest tools.test_build_matchup_packs tools.test_champion_queue -v
 ```
 
 ## Curated pack budget validation

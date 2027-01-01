@@ -1,0 +1,198 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "katarina_mid",
+  "champion": "Katarina",
+  "roles": [
+    "middle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Katarina",
+    "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+    "https://www.mobafire.com/league-of-legends/build/katarina-guide-26-15-all-matchups-653241"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Mid template v1: three calls, two facts, three matchups, win plan, items. From self-described high-elo guides; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Galio, Lissandra",
+      "note": "**ROAM** instead of all-in — their CC cancels your ultimate.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    },
+    {
+      "name": "Azir, Cassiopeia",
+      "note": "**FARM** safely, then leave lane — do not duel them.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    },
+    {
+      "name": "Akali, Diana, Fizz",
+      "note": "**BAIT** shroud, Q or E first — then all-in.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "Reset",
+      "value": "takedown within 3s of your damage cuts all cooldowns by 15s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Katarina",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "2.5s channel, 3 targets. Stun, knockup or silence ends it; root does not.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Katarina",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "Reset",
+      "value": "takedown within 3s of your damage cuts all cooldowns by 15s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Katarina",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "2.5s channel, 3 targets. Stun, knockup or silence ends it; root does not.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Katarina",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Shove, then walk bot at level 4-6. The target is their bot lane, not your laner.",
+      "preconditions": [
+        "player sees wave pushed",
+        "bot allies alive"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    },
+    {
+      "rule": "Arrive 2-3s late, E past tanks to the carry, R only after hard CC is spent.",
+      "preconditions": [
+        "player saw CC used"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    },
+    {
+      "rule": "Do not start Dragon or Herald fights. Let allies engage.",
+      "preconditions": [
+        "allied engage alive"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Shove, then walk bot at level 4-6. The target is their bot lane, not your laner.",
+      "preconditions": [
+        "player sees wave pushed",
+        "bot allies alive"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    },
+    {
+      "rule": "Arrive 2-3s late, E past tanks to the carry, R only after hard CC is spent.",
+      "preconditions": [
+        "player saw CC used"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    },
+    {
+      "rule": "Do not start Dragon or Herald fights. Let allies engage.",
+      "preconditions": [
+        "allied engage alive"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "get one reset, then chain. Ahead: move with your jungler, do not sit in a side lane.",
+      "source": "https://www.mobafire.com/league-of-legends/build/katarina-guide-26-15-all-matchups-653241",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Zhonya's before diving towers. AD on-hit is an option into Galio.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "get one reset, then chain. Ahead: move with your jungler, do not sit in a side lane.",
+      "source": "https://www.mobafire.com/league-of-legends/build/katarina-guide-26-15-all-matchups-653241",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Zhonya's before diving towers. AD on-hit is an option into Galio.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-12-acee1s-katarina-guide-649538",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (no 2026 number changes found). Main guide labelled 26.23; its R cooldown (90s) disagrees with the wiki (75/60/45) and is not used."
+    }
+  ]
+}

@@ -298,6 +298,8 @@ Expand champion and matchup knowledge.
 
 Progress (2027-01-01): Kindred jungle rewritten around the mark cycle, and every entry fits the 1,800-character prompt. Most of the Neeko jungle pack is still cut at that limit: only the first entry of each section reaches the AI. Kindred entries need the in-client checks listed in its field notes.
 
+Progress (2027-01-01): one template and repeatable loop for mid and jungle (`knowledge/research/CHAMPION_TEMPLATE.md`), sheets for 13 mids and 15 junglers in which every entry fits the prompt, and `tools/champion_queue.py`, which ranks what needs work next. Weak evidence: Mundo, Olaf, Zyra, Taliyah (both roles), Qiyana jungle, Volibear mid, Renekton mid. Neeko (both roles) is still cut off. No sheet has been tried in a real game.
+
 Classification:
 Normal initially; potentially HEAVY depending on complexity and research requirements.
 
@@ -320,6 +322,16 @@ Refinement of existing champion logic (new champion-specific reasoning remains P
 
 [BACKLOG]
 Improve knowledge freshness and patch maintenance.
+
+[FEATURE]
+Shorter AI prompt (requested by the user, 2027-01-01). HEAVY: it changes every AI answer.
+
+- Problem: in a simulated jungle call the AI read about 36,000 characters, 85% of it general text. Only about 1,500 were about the champion.
+- Now about 11,000 characters, about 44% general. Rules that repeated each other are merged, and only the current phase and the enemy champions in the game are sent.
+- Every unverified pack line carried a 36-character tag. It is now [U], which frees about a third of a full pack.
+- Player names are replaced by champions in AI prompts.
+- Sources for the jungle and mid rules: a Season 16 guide by a self-stated multi-season Challenger jungler (mobafire 652416, updated 2026-11-23); an uncredited Season 16 jungle summary (vortexgaming.io 732923) and a mid guide without a named author (dodge.gg), both used only for plain, checkable habits. The mid rules on recalling before Dragon and on side lanes come from ShokLoL's guide (mobafire 635673, self-stated Rank 1 Challenger mid, updated 2026-12-24). All of it is heuristic.
+- Not done: comparing old and new answers from the real AI. That needs a Gemini key and real game states.
 
 [FEATURE]
 Spike windows and enemy jungler last seen (requested by the user, 2027-01-01).
@@ -501,11 +513,24 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
+## v1.2.0: optional enemy summoner spell timers (2027-01-01)
+
+Status: implemented; the window and the text recognition are tested in Windows CI, not yet in a real game. Decision and limits: ADR-029.
+
+Check in a real game:
+- League must be set to Borderless. Clicking a spell must not interrupt movement or key presses.
+- Read rate of real chat pings at the user's HUD and chat scale, and how often the question appears without need.
+- Ping wording: the parser is built on "Name (Champion): Enemy Spell", taken from the user's own tool.
+- Ultimate pings (test only, off by default, not for ranked): wording is built on "Kayle used R - Divine Judgment". Lengths ignore runes and dragons, so an ultimate can be back sooner.
+- Whether the Live Client still gives rune trees for enemies. Without them CI is shown for everyone.
+
 ## v1.1.0: dashboard in its own window (2027-01-01)
 
 The desktop app shows the dashboard in a LeagueHelper window instead of the browser, with a left sidebar and a start page. See ADR-028. Windows CI drives the real window from source and packaged. Not yet checked in a real game.
 
 The same change tidies the pages (one font, plain words, clear sizes), ends advice whose named time has passed, and opens Review with one pattern across games. Pattern limits are starting values: check them against real recorded games, and check whether the patterns are interesting enough to read.
+
+Follow-up, not released yet: the overlay uses the same font and plain labels as the window (Otherwise, Not known, Dragon, Baron). Sizes and layout are unchanged; they wait for the scaling review with the user. Checked in Chromium with made-up data, not over a real game.
 
 Known limit: most champion packs hold only matchup warnings, so their champion preparation is short.
 
@@ -553,8 +578,8 @@ Run and record one end-to-end verification on the installed v1.0.4 build. From t
 - Start LeagueHelper twice; confirm the second launch only brings the dashboard forward.
 - Choose Quit; confirm in Task Manager that no LeagueHelper process remains.
 - Start the app before the loading screen; confirm advice appears on the dashboard and overlay for the whole game.
-- Outside a game, enter edit mode and confirm the SAMPLE advice card appears, then disappears after Done.
-- In a live game, confirm long advice and a death report keep the clock visible, and that ALT disappears during the death report and when advice expires.
+- Outside a game, enter edit mode and confirm the sample advice card appears, then disappears after Done.
+- In a live game, confirm long advice and a death report keep the clock visible, and that the Otherwise card disappears during the death report and when advice expires.
 - Stop AutoCoach during a live game and confirm the dashboard reports that the coach has not reported.
 - Select Done; confirm normal click-through over League and no input is intercepted.
 - Change opacity and layout preset; restart and confirm preferences persist.
@@ -788,7 +813,7 @@ Use observed game information only.
 Distinguish observations, calculations, predictions and unknown information.
 
 [DONT]
-Enemy cooldown tracking.
+Enemy cooldown tracking (except the optional summoner spell timers and the test-only ultimate switch of ADR-029).
 
 [DONT]
 Screen, pixel, minimap or ward detection.

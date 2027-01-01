@@ -8,86 +8,208 @@
     "jungle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/kayn/guide",
-    "https://www.skill-capped.com/lol/guides/builds/kayn/jungle"
+    "https://wiki.leagueoflegends.com/en-us/Kayn",
+    "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "Form",
+      "value": "hitting melee champions fills red, hitting ranged fills blue.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayn",
+      "verified": false
+    },
+    {
+      "name": "E",
+      "value": "7-9s in walls, but only 1.5s once you fight champions.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayn",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Farm for the level lead. Gank only when it is free, also for orbs.",
+      "preconditions": [
+        "before 5:00"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "rule": "Gank through the wall: E, Q, auto, W last.",
+      "preconditions": [
+        "player confirms E up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "rule": "Rhaast: stay in the fight, R a healthy tank to dodge and heal.",
+      "preconditions": [
+        "Rhaast chosen"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "rule": "Blue: no front-to-back. Wait for an angle on the carry; one bad engage loses late games.",
+      "preconditions": [
+        "Shadow Assassin chosen"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "form is the first spike. Before it, farm and take small skirmishes.",
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Rhaast: Black Cleaver, Sundered Sky, Spirit Visage vs AP. Blue: Youmuu's, Opportunity, Edge of Night.",
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Kayn change 26.03). Specialist guide updated 2026-08-31, former rank 1 claim."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Ranged-heavy enemy teams",
-      "note": "**PRIORITIZE** ranged champion contacts — accelerate Shadow Assassin form.",
-      "source": "https://mobalytics.gg/lol/champions/kayn/guide",
+      "name": "Tanks, bruisers, melee teams",
+      "note": "**CHOOSE** Rhaast — long fights heal you.",
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
       "verified": false
     },
     {
-      "name": "Melee-heavy durable teams",
-      "note": "**PRIORITIZE** melee champion contacts — accelerate Rhaast form.",
-      "source": "https://mobalytics.gg/lol/champions/kayn/guide",
+      "name": "3+ squishy champions",
+      "note": "**CHOOSE** Shadow Assassin — kill the carry and leave.",
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
       "verified": false
     },
     {
-      "name": "Objective and backline fights",
-      "note": "**ENTER** through terrain after enemy commits — bypass frontline and threaten carries.",
-      "source": "https://mobalytics.gg/lol/champions/kayn/guide",
+      "name": "Kindred, Trundle",
+      "note": "**AVOID** duels before form — small group fights are fine.",
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "Form",
+      "value": "hitting melee champions fills red, hitting ranged fills blue.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayn",
+      "verified": false
+    },
+    {
+      "name": "E",
+      "value": "7-9s in walls, but only 1.5s once you fight champions.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Kayn",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Farm for the level lead. Gank only when it is free, also for orbs.",
+      "preconditions": [
+        "before 5:00"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "rule": "Gank through the wall: E, Q, auto, W last.",
+      "preconditions": [
+        "player confirms E up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "rule": "Rhaast: stay in the fight, R a healthy tank to dodge and heal.",
+      "preconditions": [
+        "Rhaast chosen"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "rule": "Blue: no front-to-back. Wait for an angle on the carry; one bad engage loses late games.",
+      "preconditions": [
+        "Shadow Assassin chosen"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "form is the first spike. Before it, farm and take small skirmishes.",
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Rhaast: Black Cleaver, Sundered Sky, Spirit Visage vs AP. Blue: Youmuu's, Opportunity, Edge of Night.",
+      "source": "https://www.mobafire.com/league-of-legends/build/fnc-styllees-challenger-kayn-536021",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

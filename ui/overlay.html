@@ -40,11 +40,11 @@
     --bad: #E0665C;
     --text: #EDEDED;
     --dim: #9A9A9A;
-    --mono: "Cascadia Mono", Consolas, monospace;
+    --sans: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }
-  body { color: var(--text); font: 600 14px/1.3 "Segoe UI", "Inter", system-ui, sans-serif; }
+  body { color: var(--text); font: 600 14px/1.3 var(--sans); }
   /* Solid backgrounds are only for browser and streaming use (?bg=dark|chroma). */
   body.bg-dark { background: var(--charcoal); }
   body.bg-chroma { background: var(--chroma); }
@@ -69,15 +69,15 @@
   /* Clock and timers grow with their card. */
   .fit { container-type: size; justify-content: center; }
   .clock {
-    font: 700 min(72cqh, 30cqw)/1 var(--mono); color: #FFFFFF;
+    font: 700 min(72cqh, 30cqw)/1 var(--sans); color: #FFFFFF;
     font-variant-numeric: tabular-nums;
   }
   .clock.stale { color: var(--soft); }
   .obj { gap: 5%; }
   .obj > * { white-space: nowrap; }
-  .obj .lab { font-size: min(34cqh, 8cqw); font-weight: 700; letter-spacing: .1em; color: var(--dim); }
-  .obj .val { font: 700 min(62cqh, 14cqw)/1 var(--mono); color: #FFFFFF; font-variant-numeric: tabular-nums; }
-  .obj .state { font-size: min(28cqh, 7cqw); font-weight: 700; letter-spacing: .08em; color: var(--dim); }
+  .obj .lab { font-size: min(34cqh, 8cqw); font-weight: 700; color: var(--dim); }
+  .obj .val { font: 700 min(62cqh, 14cqw)/1 var(--sans); color: #FFFFFF; font-variant-numeric: tabular-nums; }
+  .obj .state { font-size: min(28cqh, 7cqw); font-weight: 700; color: var(--dim); }
   .obj .state:empty { display: none; }
   .obj.up .val, .obj.up .state { color: var(--good); }
   /* Clock, dragon and baron read as one strip while they sit side by side. */
@@ -87,8 +87,7 @@
   .obj.soon .val, .obj.soon .state { color: var(--warn); }
   .obj.stale .val, .obj.stale .state { color: var(--dim); }
   .conn {
-    font-size: min(44cqh, 10cqw); font-weight: 700; letter-spacing: .1em;
-    text-transform: uppercase; white-space: nowrap;
+    font-size: min(44cqh, 10cqw); font-weight: 700; white-space: nowrap;
   }
   /* A healthy connection needs no attention, so only trouble is shown in a game. */
   body:not(.layout-edit) #connCard.ok { display: none; }
@@ -111,14 +110,14 @@
   .line .text, #death .dtext { font-size: calc(var(--action-font-size) * var(--advice-scale) * var(--fit, 1)); line-height: 1.35; }
   .line .glyph, #death .dtag {
     flex: 0 0 auto; align-self: flex-start; padding: 5px 8px; border-radius: 7px;
-    font: 700 12px/1 var(--mono); letter-spacing: .1em;
+    font: 700 12px/1 var(--sans);
   }
   /* The instruction comes first and largest; the reason follows in smaller text,
      so a short card loses detail before it loses the action. */
   #donow { --accent: var(--strong); --accent-bg: rgba(255,255,255,.09); flex-direction: column; gap: 8px; border-left: 2px solid var(--accent); }
   #donow .ahead { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-width: 0; }
   #donow .glyph { align-self: center; color: var(--accent); background: var(--accent-bg); }
-  #donow .acall { min-width: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; color: var(--dim); overflow-wrap: anywhere; }
+  #donow .acall { min-width: 0; font-size: 13px; font-weight: 700; color: var(--dim); overflow-wrap: anywhere; }
   #donow .acall:empty { display: none; }
   #donow[data-kind="alert"] { --accent: var(--warn); --accent-bg: rgba(227,154,76,.16); }
   #donow[data-kind="objective"] { --accent: #C4C4C4; --accent-bg: rgba(255,255,255,.08); }
@@ -133,16 +132,16 @@
   #death .dtext { color: var(--text); font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
   #death .ddetail { display: flex; flex-direction: column; gap: 4px; }
   #death .drow { display: flex; flex: 0 0 auto; gap: 10px; font-size: max(11px, calc(var(--action-font-size) * var(--advice-scale) * .72 * var(--fit, 1))); line-height: 1.35; }
-  #death .drow .k { flex: 0 0 auto; min-width: 3.4em; font-weight: 700; font-size: .82em; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+  #death .drow .k { flex: 0 0 auto; min-width: 3.4em; font-weight: 700; font-size: .82em; color: var(--dim); }
   #death .drow .v { min-width: 0; overflow-wrap: anywhere; }
   #death .drow.do .k { color: var(--bad); }
-  #death.do-now-shown .drow.do { display: none; } /* already shown in the DO NOW card */
+  #death.do-now-shown .drow.do { display: none; } /* already shown in the coaching card */
   /* Game summary: one slim strip that unfolds into a small scoreboard. */
   #infoCard { flex-direction: column; gap: 0; padding: 7px 12px; font-size: calc(13px * var(--fit, 1)); }
   #infoCard .islim { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
   #infoCard .islim span, #infoCard .irow b { white-space: nowrap; font-variant-numeric: tabular-nums; }
   #infoCard .islim span { color: var(--dim); }
-  #infoCard .islim b { font-family: var(--mono); color: #FFFFFF; }
+  #infoCard .islim b { color: #FFFFFF; }
   #infoCard .plus { color: var(--good) !important; }
   #infoCard .minus { color: var(--bad) !important; }
   #infoCard .old { color: var(--dim) !important; }
@@ -151,9 +150,9 @@
   #infoCard.open .islim { display: none; }
   #infoCard .irow { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
   #infoCard .irow span { min-width: 0; color: var(--dim); overflow-wrap: anywhere; }
-  #infoCard .irow b { font-family: var(--mono); color: #FFFFFF; }
+  #infoCard .irow b { color: #FFFFFF; }
   #infoCard .iplan { padding: 3px 0; line-height: 1.35; color: #FFFFFF; overflow-wrap: anywhere; }
-  #infoCard .iplan i { margin-right: 6px; font: 700 .8em/1 var(--mono); letter-spacing: .06em; color: var(--dim); }
+  #infoCard .iplan i { margin-right: 6px; font: 700 .8em/1 var(--sans); color: var(--dim); }
   #infoCard .iplan.carry i, #infoCard .iplan.punish i { color: var(--good); }
   #infoCard .iplan.threat i { color: var(--bad); }
   #infoCard .iplan.swing i { color: var(--strong); }
@@ -181,7 +180,7 @@
   body.layout-edit .ovl::after {
     content: attr(data-label); position: absolute; top: -17px; left: 8px; padding: 2px 5px;
     color: #EDEDED; background: rgba(20,20,20,.9); border-radius: 3px;
-    font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .1em; text-shadow: none; white-space: nowrap;
+    font: 700 10px/1.2 var(--sans); text-shadow: none; white-space: nowrap;
   }
   .rz { display: none; }
   body.layout-edit .rz { display: block; position: absolute; z-index: 2; touch-action: none; }
@@ -199,7 +198,7 @@
     display: flex; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000;
     align-items: center; gap: 12px; padding: 10px 14px; max-width: calc(100vw - 16px); flex-wrap: wrap;
     background: rgba(20,20,20,.94); border: 1px solid rgba(255,255,255,.16); border-radius: 12px;
-    color: var(--text); font: 600 13px/1 "Segoe UI", sans-serif; pointer-events: auto;
+    color: var(--text); font: 600 13px/1 var(--sans); pointer-events: auto;
   }
   #editorToolbar label { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   #editorToolbar output { min-width: 34px; font-variant-numeric: tabular-nums; color: var(--strong); }
@@ -218,18 +217,18 @@
 <body class="bg-transparent preset-default idle">
 <div id="overlay-root">
   <h1 class="sr-only">LeagueHelper live overlay</h1>
-  <div class="ovl fit" id="ovlTop" data-label="CLOCK"><div class="clock" id="clock" role="timer" aria-label="game clock">--:--</div></div>
-  <div class="ovl fit" id="connCard" data-label="STATUS"><div class="conn conn-wait" id="conn" role="status" aria-live="polite">connecting</div></div>
-  <div class="ovl fit obj" id="objDragon" data-label="DRAGON"><h2 class="lab" id="dragonLab" aria-label="dragon">DRG</h2><span class="val" id="dragonVal">--:--</span><span class="state" id="dragonState"></span></div>
-  <div class="ovl fit obj" id="objBaron" data-label="BARON"><h2 class="lab" aria-label="baron">BRN</h2><span class="val" id="baronVal">--:--</span><span class="state" id="baronState"></span></div>
-  <article class="ovl line" id="donow" data-label="COACHING" role="status" aria-live="polite" aria-atomic="true" style="display:none"><div class="ahead"><span class="glyph" id="donowKind" aria-hidden="true">DO NOW</span><span class="acall" id="donowCall"></span></div><div class="text" id="donowText"></div></article>
-  <article class="ovl line" id="nextrec" data-label="ALTERNATIVE" style="display:none"><span class="glyph" aria-hidden="true">ALT</span><span class="text" id="nextText"></span></article>
-  <article class="ovl line" id="death" data-label="DEATH REPORT" aria-label="death report" style="display:none">
-    <div class="dhead"><span class="dtag" aria-hidden="true">DIED</span><span class="dtext" id="deathText"></span></div>
+  <div class="ovl fit" id="ovlTop" data-label="Clock"><div class="clock" id="clock" role="timer" aria-label="game clock">--:--</div></div>
+  <div class="ovl fit" id="connCard" data-label="Status"><div class="conn conn-wait" id="conn" role="status" aria-live="polite">Connecting</div></div>
+  <div class="ovl fit obj" id="objDragon" data-label="Dragon"><h2 class="lab" id="dragonLab" aria-label="dragon">Dragon</h2><span class="val" id="dragonVal">--:--</span><span class="state" id="dragonState"></span></div>
+  <div class="ovl fit obj" id="objBaron" data-label="Baron"><h2 class="lab" aria-label="baron">Baron</h2><span class="val" id="baronVal">--:--</span><span class="state" id="baronState"></span></div>
+  <article class="ovl line" id="donow" data-label="Coaching" role="status" aria-live="polite" aria-atomic="true" style="display:none"><div class="ahead"><span class="glyph" id="donowKind" aria-hidden="true">Do now</span><span class="acall" id="donowCall"></span></div><div class="text" id="donowText"></div></article>
+  <article class="ovl line" id="nextrec" data-label="Otherwise" style="display:none"><span class="glyph" aria-hidden="true">Otherwise</span><span class="text" id="nextText"></span></article>
+  <article class="ovl line" id="death" data-label="Death report" aria-label="death report" style="display:none">
+    <div class="dhead"><span class="dtag" aria-hidden="true">Death report</span><span class="dtext" id="deathText"></span></div>
     <div class="ddetail" id="deathDetail"></div>
   </article>
-  <section class="ovl line" id="infoCard" data-label="GAME SUMMARY" aria-label="game summary" style="display:none"><div class="islim" id="infoSlim"></div><div class="ibody" id="infoBody"></div><div class="igoal" id="infoGoal"></div></section>
-  <div class="ovl line" id="diagCard" data-label="TROUBLESHOOTING" style="display:none"><div class="diagText"><span class="notice" id="coachNotice" role="status"></span><span id="sources"></span></div></div>
+  <section class="ovl line" id="infoCard" data-label="Game summary" aria-label="game summary" style="display:none"><div class="islim" id="infoSlim"></div><div class="ibody" id="infoBody"></div><div class="igoal" id="infoGoal"></div></section>
+  <div class="ovl line" id="diagCard" data-label="Troubleshooting" style="display:none"><div class="diagText"><span class="notice" id="coachNotice" role="status"></span><span id="sources"></span></div></div>
 </div>
 <div id="editorToolbar" role="group" aria-label="Overlay layout controls">
   <label>Text size <input id="overlayActionFontSize" type="range" min="14" max="30" step="1" value="19"><output id="overlayActionFontSizeValue">19px</output></label>
@@ -273,7 +272,7 @@ var PRESET_DEFAULTS = {
 };
 var KIND_PRIORITY = { death: 3, objective: 2, coach: 1, alert: 2 };
 var KIND_TTL_MS = { death: 60000, objective: 90000, coach: 90000, alert: 30000 };
-var KIND_GLYPH = { alert: 'ALERT', objective: 'OBJECTIVE' };
+var KIND_GLYPH = { alert: 'Alert', objective: 'Objective' };
 var DEFAULT_TTL_MS = 90000;
 var STRICT_TEXT_MAX = 120;
 var TAG_RE = /\b[\w\u00c0-\u024f]{2,24}#[A-Za-z0-9]{2,8}\b/g;
@@ -373,7 +372,7 @@ var pollBusy = {};
 var debugMode = false;
 /* Keep the board through short Live Client failures instead of faking "no game". */
 var LIVE_GRACE_MS = 60000;
-var SAMPLE_ADVICE = 'SAMPLE \u2014 your coaching advice will appear here.';
+var SAMPLE_ADVICE = 'Sample: your coaching advice will appear here.';
 
 function hardFailure(){ return gameStatus === 'offline' || gameStatus === 'api_error' || gameStatus === 'malformed'; }
 
@@ -422,14 +421,14 @@ function privacyText(s, strict){
   return x;
 }
 function connInfo(){
-  if (src.game === 'offline') return { cls: 'dead', text: 'server offline' };
-  if (src.game === 'missing') return { cls: 'warn', text: 'game api missing' };
-  if (gameStatus === 'api_error') return { cls: 'warn', text: 'live client error' };
-  if (gameStatus === 'malformed') return { cls: 'warn', text: 'server data error' };
-  if (gameStatus === 'connecting' || src.game === 'pending') return { cls: 'wait', text: 'connecting' };
-  if (!inGame) return { cls: 'idle', text: 'no game' };
-  if (isStale()) return { cls: 'warn', text: 'stale' };
-  return { cls: 'live', text: 'live' };
+  if (src.game === 'offline') return { cls: 'dead', text: 'Server offline' };
+  if (src.game === 'missing') return { cls: 'warn', text: 'No game data' };
+  if (gameStatus === 'api_error') return { cls: 'warn', text: 'Game not answering' };
+  if (gameStatus === 'malformed') return { cls: 'warn', text: 'Server data error' };
+  if (gameStatus === 'connecting' || src.game === 'pending') return { cls: 'wait', text: 'Connecting' };
+  if (!inGame) return { cls: 'idle', text: 'No game' };
+  if (isStale()) return { cls: 'warn', text: 'Old data' };
+  return { cls: 'live', text: 'Live' };
 }
 
 /* Coach trouble is reported separately from game state, and only during a game. */
@@ -510,7 +509,7 @@ function objectives(s){
 function timerText(at, t){
   if (at == null || t == null) return '--:--';
   var left = at - t;
-  if (left <= 0) return 'UP';
+  if (left <= 0) return 'Up';
   return fmt(left);
 }
 
@@ -525,14 +524,14 @@ function renderTimerPair(el, valEl, stateEl, next, t, stale){
     el.classList.toggle('soon', soon);
     el.classList.toggle('stale', !!(valid && stale));
   }
-  if (stateEl) stateEl.textContent = !valid ? '' : (stale ? 'STALE' : (soon ? 'SOON' : ''));
+  if (stateEl) stateEl.textContent = !valid ? '' : (stale ? 'Old' : (soon ? 'Soon' : ''));
 }
 
 function renderTimers(t){
   var stale = inGame && isStale();
   var lab = document.getElementById('dragonLab');
   if (lab) {
-    lab.textContent = elderNext ? 'ELDER' : 'DRG';
+    lab.textContent = elderNext ? 'Elder' : 'Dragon';
     lab.setAttribute('aria-label', elderNext ? 'elder dragon' : 'dragon');
   }
   renderTimerPair(document.getElementById('objDragon'), document.getElementById('dragonVal'),
@@ -591,7 +590,7 @@ function infoRows(s, t){
   return rows;
 }
 function planRow(key, label, text){
-  return '<div class="iplan ' + esc(key) + '"><i>' + esc(label) + '</i>' + esc(privacyText(text, privacyStrict)) + '</div>';
+  return '<div class="iplan ' + esc(key) + '"><i>' + esc(calmCase(label)) + '</i>' + esc(privacyText(text, privacyStrict)) + '</div>';
 }
 /* At the start: the whole plan. Later: who matters now, and the play to look for. */
 function planRows(s, t){
@@ -599,7 +598,7 @@ function planRows(s, t){
   if (lines.length && t != null && (t < INFO_START_SEC || planIsNew(t)))
     return lines.map(function(l){ return planRow(l.key, l.label, l.text); }).join('');
   var out = '', people = isObj(s) && isObj(s.keyPlayers) ? s.keyPlayers : {};
-  [['carry', 'PLAY THROUGH'], ['threat', 'SHUT DOWN'], ['punish', 'PUNISH']].forEach(function(r){
+  [['carry', 'Ahead on your team'], ['threat', 'Ahead on theirs'], ['punish', 'Behind on theirs']].forEach(function(r){
     var p = isObj(people[r[0]]) ? people[r[0]] : null;
     if (!p || !p.champ) return;
     var lead = signed(p.lead, true);
@@ -611,7 +610,7 @@ function planRows(s, t){
 var SAMPLE_SUMMARY = { kills: { mine: 12, enemy: 9 }, itemGoldDiff: 2100, down: { mine: 0, enemy: 1 },
   jungler: { champ: 'Jungler', dead: false, backAt: null, t: 0, what: 'Dragon' },
   opponent: { champ: 'Opponent', csDiff: -8, levelDiff: 1, itemGoldDiff: -350 } };
-var SAMPLE_FOCUS = { goal: 'SAMPLE \u2014 your goal for this game.', progress: 'On track', state: 'good', evidence: '' };
+var SAMPLE_FOCUS = { goal: 'Sample: your goal for this game.', progress: 'On track', state: 'good', evidence: '' };
 function renderInfo(t){
   var card = document.getElementById('infoCard');
   if (!card) return;
@@ -705,6 +704,23 @@ function tick(){
   renderDeath();
 }
 
+/* The same plain labels as COACH_LABELS in index.html. */
+var READOUT_LABELS = { ALT: 'Otherwise', ABSTAIN: 'Not known', TRIAGE: 'Priorities', EXPERIMENTAL: 'Untested idea' };
+/* The AI writes its headline in capitals. Show it as a sentence, with names intact
+   (calmCase in index.html does the same). */
+var champNames = [];
+function calmCase(text){
+  if (/[a-z]/.test(text) || !/[A-Z]/.test(text)) return text;
+  var out = text.toLowerCase().replace(/^\W*[a-z]/, function(c){ return c.toUpperCase(); });
+  champNames.concat(['Baron', 'Smite', 'Flash', 'Elder', 'Herald']).forEach(function(n){
+    out = out.replace(new RegExp('\\b' + n.replace(/[^\w' ]/g, '.').toLowerCase() + '\\b', 'g'), n);
+  });
+  return out.replace(/\b([qwer])\b(?= |$)/g, function(c){ return c.toUpperCase(); });
+}
+function plainTriage(text){
+  return text.replace(/WIN PATH\s*=\s*/i, 'Win by: ').replace(/LEVER\s*=\s*/i, 'Biggest swing: ')
+    .replace(/FLIP CHECK\s*=\s*/i, 'Changes if: ').replace(/\s*\|\s*/g, '. ');
+}
 var READOUT_RE = /^(DO NOW|ALT|ABSTAIN|CONTEXT|REASON(?:ING)?|TRIAGE|EXPERIMENTAL)\s*:\s*(.*)$/i;
 /* Split a coach readout into its labelled lines. Models sometimes add Markdown
    emphasis around the labels, so that is removed first. Unlabelled lines before
@@ -738,19 +754,19 @@ function coachParts(raw){
   if (!main) {
     var abstain = readoutRow(parsed, 'ABSTAIN');
     if (!abstain || !parsed.call) return { text: privacyText(raw, privacyStrict), call: '', why: [], alt: '' };
-    main = parsed.call;
+    main = calmCase(parsed.call);
     parsed.call = '';
   }
   var why = [], alt = '';
   parsed.rows.forEach(function(row){
     if (!row.v || row.v === main) return;
     if (row.k === 'ALT') { alt = privacyText(row.v, false); return; }
-    var plain = row.k === 'CONTEXT' || row.k.indexOf('REASON') === 0;
-    why.push(privacyText((plain ? '' : (row.k === 'ABSTAIN' ? 'Unknown: ' : row.k + ': ')) + row.v, false));
+    var label = READOUT_LABELS[row.k];
+    why.push(privacyText((label ? label + ': ' : '') + (row.k === 'TRIAGE' ? plainTriage(row.v) : row.v), false));
   });
   // Strict privacy keeps only the capped instruction.
   return privacyStrict ? { text: privacyText(main, true), call: '', why: [], alt: '' }
-    : { text: privacyText(main, false), call: privacyText(parsed.call, false), why: why, alt: alt };
+    : { text: privacyText(main, false), call: privacyText(calmCase(parsed.call), false), why: why, alt: alt };
 }
 
 /* Shared gate for everything read from the coach file (DO NOW fallback and ALT).
@@ -852,7 +868,7 @@ function refreshAction(){
   var alt = '';
   try { alt = altCandidate(performance.now()) || ''; } catch (e) { alt = ''; }
   var why = a && a.why ? a.why.slice() : [];
-  if (a && a.alt && a.alt !== alt) why.push('ALT: ' + a.alt);
+  if (a && a.alt && a.alt !== alt) why.push(READOUT_LABELS.ALT + ': ' + a.alt);
   var key = a ? [a.priority, a.kind, a.text, a.call || '', why.join('|')].join('|') : '';
   if (key !== renderedActionKey) {
     renderedActionKey = key;
@@ -863,7 +879,7 @@ function refreshAction(){
         txt.scrollTop = 0;
         el.dataset.kind = a.kind;
         var glyph = document.getElementById('donowKind');
-        if (glyph) glyph.textContent = KIND_GLYPH[a.kind] || 'DO NOW';
+        if (glyph) glyph.textContent = KIND_GLYPH[a.kind] || 'Do now';
         var call = document.getElementById('donowCall');
         if (call) call.textContent = a.call || '';
         el.style.display = 'flex';
@@ -915,14 +931,14 @@ function deathHeadline(j){
     var pend = text.match(/^PENDING\|([^|]+)\|/);
     if (pend) {
       var pc = clockToken(pend[1]);
-      return pc ? 'DIED ' + pc + ' \u2014 ANALYZING' : 'DIED \u2014 ANALYZING';
+      return pc ? 'Died ' + pc + ', analyzing' : 'Died, analyzing';
     }
   }
   var st = isObj(j.structured) ? j.structured : null;
   if (st) {
     var clock = clockToken(st.died) || clockToken(st.gameClock);
-    if (clock) return st.killedByChampion === true ? 'DIED ' + clock + ' \u2014 CHAMPION' : 'DIED ' + clock;
-    return 'DEATH REPORT';
+    if (clock) return st.killedByChampion === true ? 'Died ' + clock + ', killed by a champion' : 'Died ' + clock;
+    return 'You died';
   }
   if (text) {
     var lines = text.split(/\r?\n/);
@@ -930,7 +946,7 @@ function deathHeadline(j){
       var m = tidy(lines[i]).trim().match(/^DIED\s*:\s*(.*)$/i);
       if (m) {
         var c = clockToken(m[1]);
-        return c ? 'DIED ' + c : 'DEATH REPORT';
+        return c ? 'Died ' + c : 'You died';
       }
     }
   }
@@ -956,13 +972,13 @@ function deathDetailRows(j){
     if (t && whyOut.length < 4) whyOut.push(t);
   }
   var rows = [];
-  if (whyOut.length) rows.push({ k: 'WHY', v: whyOut.join(' \u00b7 ') });
+  if (whyOut.length) rows.push({ k: 'Why', v: whyOut.join(' \u00b7 ') });
   var nowText = String(st.now == null ? '' : st.now).trim();
-  if (nowText) rows.push({ k: 'NOW', v: nowText });
+  if (nowText) rows.push({ k: 'Now', v: nowText });
   var nextText = String(st.next == null ? '' : st.next).trim();
-  if (nextText) rows.push({ k: 'NEXT', v: nextText });
+  if (nextText) rows.push({ k: 'Next', v: nextText });
   var doNowText = String(st.doNow == null ? '' : st.doNow).trim();
-  if (doNowText) rows.push({ k: 'DO NOW', v: doNowText, do: true });
+  if (doNowText) rows.push({ k: 'Do now', v: doNowText, do: true });
   return rows.length ? rows : null;
 }
 
@@ -1093,6 +1109,7 @@ function applyGame(j){
     elderNext = o.elderNext;
     baronNext = o.baronNext;
     summaryState = isObj(j.summary) ? j.summary : null;
+    champNames = [].concat(j.myTeam || [], j.enemyTeam || []).map(function(p){ return isObj(p) ? String(p.champ || '') : ''; }).filter(Boolean);
     if (sessionChanged) infoOverride = null;
     if (!wasInGame || sessionChanged) {
       if (sessionChanged) clearTransient();

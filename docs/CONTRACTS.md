@@ -523,6 +523,8 @@ The compiler:
 - Initially marks new matchup research unverified.
 - Writes into knowledge/packs/.
 
+Optional record fields that the compiler ignores: `evidence` (`level`: strong, medium or weak; `gap`: one sentence) and `ownerReviewed` (date). `tools/champion_queue.py` reads them together with `knowledge/matchups/champion_pool.json` (schema `leaguehelper.champion-pool.v1`: champion, role, priority 1-3) to rank which sheet needs work next. Both are development tools; the app does not read them.
+
 The compiler is offline. It does not research or fetch external websites.
 
 Research and source verification must happen separately.
@@ -531,7 +533,9 @@ Research and source verification must happen separately.
 
 Default:
 
-1800 characters.
+3000 characters (raised from 1800 on 2027-01-01, when the general text was cut by about 25,000 characters; see ADR-030).
+
+Unverified lines end in [U]. The pack header explains the tag once.
 
 AutoCoach calls ui/packs.py to obtain the selected champion and role pack.
 
@@ -677,6 +681,7 @@ Important GET endpoints include:
 - /api/packs
 - /api/pack
 - /api/coach-modes
+- /api/spell-timer
 - /api/gemini/status
 - /api/update
 - /api/update/log
@@ -706,6 +711,7 @@ Supported POST endpoints:
 - /api/gemini/test
 - /api/advice/explain
 - /api/game-review
+- /api/spell-timer
 
 Do not silently rename endpoints or change request and response structures.
 
@@ -754,6 +760,14 @@ GET /api/habits returns games, skipped, minGames, learning, focus (a habit key o
 It also returns pattern (additive) and patternMissing. pattern is null or has key (after_kill, death_chain, no_payoff, danger_window), title, evidence, next, hits, cases, lastGame (hits in the newest game, or null) and games: up to six `{champ, seconds, marks: [{t, clock, hit}]}`, newest first. patternMissing is games (too few recorded), none (nothing stands out), error, or empty when there is a pattern.
 
 GET /api/focus returns learning, quiet and focus. focus is null or has key, title, goal, evidence, source (history or starter), state (good, watch or missed) and progress.
+
+### Enemy summoner spell timers (additive)
+
+GET /api/spell-timer returns settings, preview (boolean), running (the timer window reported within 15 seconds) and status: null or `{chat, message, lastPing}`. chat is ok, problem or empty.
+
+POST /api/spell-timer takes any of the settings, plus preview (true shows example timers for two minutes) and status (sent by the timer window). It returns the same structure. An unknown or invalid value is a 400 and changes nothing.
+
+Each player in GET /api/game also has spellIds (Data Dragon ids in slot order, null when unknown), treeIds (primary and secondary rune tree ids) spellHaste (summoner spell haste from items) and ultimateHaste (haste on ultimates from items).
 
 ### HTTP security
 
@@ -982,6 +996,10 @@ Existing user configuration must survive application updates.
 ### dashboard_window.json
 
 Optional file in user storage: `{"x", "y", "width", "height", "maximized"}` in physical pixels. A missing, invalid or off-screen value falls back to a centred default. Written by the desktop app only.
+
+### spell_timer.json
+
+Optional file in user storage, written by the server only. Fields: enabled (false), chat (true), ask (true), ultimates (false, test only), display (left or back), size (small, medium or large), locked (false), x and y (screen pixels or null), chatArea ([left, top, right, bottom] in screen pixels or null). Missing or invalid fields use the default.
 
 ### Desktop command line
 

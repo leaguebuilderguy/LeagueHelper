@@ -1,0 +1,212 @@
+{
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "volibear_jungle",
+  "champion": "Volibear",
+  "aliases": [],
+  "roles": [
+    "jungle"
+  ],
+  "patch": "NOT_PATCH_VERIFIED",
+  "retrieved": "2027-01-01",
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "sources": [
+    "https://mobalytics.gg/lol/champions/volibear/guide/jungle",
+    "https://wiki.leagueoflegends.com/en-us/Volibear",
+    "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231"
+  ],
+  "Mechanics": [
+    {
+      "name": "R",
+      "value": "tower off for 2/3/4s, +175/350/525 health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Volibear",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "second bite within 8s hits harder and heals by missing health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Volibear",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Dive a lane, best bot with your support, then take Dragon or Grubs.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up",
+        "allies near"
+      ],
+      "triggers": [
+        "level",
+        "dragon"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "rule": "Cannot reach the carry: stun whoever dives yours.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "rule": "Behind: no forced ganks. Clear and be ready for the counter-gank.",
+      "preconditions": [
+        "behind in gold"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "turn one early dive into objectives and end before 30-35 min; he falls off.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "keep passive stacked by walking camps toward the next one; Flash early if it gets a kill.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Sundered Sky, then Cosmic Drive. Spirit Visage vs AP, Frozen Heart or Thornmail vs AD.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "Derived_Maths": [],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Volibear change 26.19). Specialist guide updated April 2025; recheck items."
+    }
+  ],
+  "Abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "counters": [
+    {
+      "name": "Kindred, Lillia, Bel'Veth",
+      "note": "**FIGHT** them early — later you cannot reach them.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "name": "Graves",
+      "note": "**WAIT** for his dash — then your E lands.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "name": "Maokai, Shaco, Briar",
+      "note": "**PRESS** early fights — they cannot kite you.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    }
+  ],
+  "itemNotes": [],
+  "mechanics": [
+    {
+      "name": "R",
+      "value": "tower off for 2/3/4s, +175/350/525 health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Volibear",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "second bite within 8s hits harder and heals by missing health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Volibear",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Dive a lane, best bot with your support, then take Dragon or Grubs.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up",
+        "allies near"
+      ],
+      "triggers": [
+        "level",
+        "dragon"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "rule": "Cannot reach the carry: stun whoever dives yours.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "rule": "Behind: no forced ganks. Clear and be ready for the counter-gank.",
+      "preconditions": [
+        "behind in gold"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "turn one early dive into objectives and end before 30-35 min; he falls off.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "keep passive stacked by walking camps toward the next one; Flash early if it gets a kill.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Sundered Sky, then Cosmic Drive. Spirit Visage vs AP, Frozen Heart or Thornmail vs AD.",
+      "source": "https://www.mobafire.com/league-of-legends/build/cookiemanmans-challenger-volibear-jungle-guide-rank-1-na-14-9-updated-633231",
+      "verified": false
+    }
+  ],
+  "statistics": [],
+  "derived": [],
+  "abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ]
+}

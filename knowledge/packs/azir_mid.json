@@ -1,0 +1,220 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "azir_mid",
+  "champion": "Azir",
+  "roles": [
+    "middle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Azir",
+    "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+    "https://www.mobafire.com/league-of-legends/build/the-most-in-depth-azir-guide-ever-645628"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Mid template v1: three calls, two facts, three matchups, win plan, items. From self-described high-elo guides; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Irelia",
+      "note": "**HOLD** the wave your side — respect her level 2 and 6.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "name": "Yone, Zed, Fizz",
+      "note": "**BULLY** levels 1-2 — they turn dangerous at level 3.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "name": "Syndra, Viktor",
+      "note": "**DODGE** first, trade second — Mercury's early into Syndra.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "W",
+      "value": "2 stored soldiers, 10s each, half that under enemy tower.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Azir",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "pushes enemies, then blocks them 5s; allies walk through.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Azir",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "W",
+      "value": "2 stored soldiers, 10s each, half that under enemy tower.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Azir",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "pushes enemies, then blocks them 5s; allies walk through.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Azir",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Level 6+: W-E-Q-R an overextended mid toward your tower or jungler.",
+      "preconditions": [
+        "player saw their Flash used"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "rule": "Fight front to back and keep R to peel. Shuffle in only with Zhonya's or allies following.",
+      "preconditions": [
+        "a carry has no Flash"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "rule": "Reset about 1 min before Dragon to spend and heal.",
+      "preconditions": [
+        "Dragon timer known",
+        "gold to spend"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "rule": "Never spend the last W: it is your W-E escape.",
+      "preconditions": [
+        "enemy can reach you"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Level 6+: W-E-Q-R an overextended mid toward your tower or jungler.",
+      "preconditions": [
+        "player saw their Flash used"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "rule": "Fight front to back and keep R to peel. Shuffle in only with Zhonya's or allies following.",
+      "preconditions": [
+        "a carry has no Flash"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "rule": "Reset about 1 min before Dragon to spend and heal.",
+      "preconditions": [
+        "Dragon timer known",
+        "gold to spend"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "rule": "Never spend the last W: it is your W-E escape.",
+      "preconditions": [
+        "enemy can reach you"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "Nashor's first, then steady damage behind a frontline. No TP: group, do not split.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Mercury's vs double AP or heavy CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "Nashor's first, then steady damage behind a frontline. No TP: group, do not split.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Mercury's vs double AP or heavy CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-9-shoks-rank-1-challenger-azir-guide-636495",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Azir change 26.23). Main guide labelled 26.24."
+    }
+  ]
+}

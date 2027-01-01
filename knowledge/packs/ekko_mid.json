@@ -1,0 +1,216 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "ekko_mid",
+  "champion": "Ekko",
+  "roles": [
+    "middle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Ekko",
+    "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+    "https://www.mobafire.com/league-of-legends/build/ekko-guide-from-best-ekko-world-652552"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Akali, Yasuo",
+      "note": "**KEEP** trades short — win skirmishes, not the 1v1.",
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "name": "Sylas",
+      "note": "**GROUP** up — alone you lose once he has R.",
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "name": "Syndra, Fizz",
+      "note": "**BUFFER** Syndra's push with E2 — wait out Fizz's E.",
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "R",
+      "value": "returns you to where you were 4s ago; heals more the more you just lost.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ekko",
+      "verified": false
+    },
+    {
+      "name": "Passive",
+      "value": "third hit: burst and speed. Hit three, then run.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ekko",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "R",
+      "value": "returns you to where you were 4s ago; heals more the more you just lost.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ekko",
+      "verified": false
+    },
+    {
+      "name": "Passive",
+      "value": "third hit: burst and speed. Hit three, then run.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ekko",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Trade when their key spell is down. W on yourself for the shield, then walk out.",
+      "preconditions": [
+        "player saw it used"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "rule": "All-in only with a clear health lead or W already falling.",
+      "preconditions": [
+        "health lead"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "rule": "Clear the wave, then look for 2v2 and 3v3: he is better there than in lane.",
+      "preconditions": [
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "rule": "Go in after a tank or ally stun; keep R to dodge their ultimate.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/ekko-guide-from-best-ekko-world-652552",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Trade when their key spell is down. W on yourself for the shield, then walk out.",
+      "preconditions": [
+        "player saw it used"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "rule": "All-in only with a clear health lead or W already falling.",
+      "preconditions": [
+        "health lead"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "rule": "Clear the wave, then look for 2v2 and 3v3: he is better there than in lane.",
+      "preconditions": [
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "rule": "Go in after a tank or ally stun; keep R to dodge their ultimate.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/ekko-guide-from-best-ekko-world-652552",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "even lane, first item, then every small fight on the map.",
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Lich Bane or Dusk and Dawn first, then Shadowflame, Deathcap. Zhonya's vs burst.",
+      "source": "https://www.mobafire.com/league-of-legends/build/ekko-guide-from-best-ekko-world-652552",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "even lane, first item, then every small fight on the map.",
+      "source": "https://www.mobafire.com/league-of-legends/build/all-matchups-26-14-ekko-guide-2000lp-euw-challenger-615187",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Lich Bane or Dusk and Dawn first, then Shadowflame, Deathcap. Zhonya's vs burst.",
+      "source": "https://www.mobafire.com/league-of-legends/build/ekko-guide-from-best-ekko-world-652552",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (26.24 lowered Ekko mana and health regen). Guides: 26.14 with a Challenger claim and a diamond badge, and June 2026 with a high Challenger claim. They disagree on the first item."
+    }
+  ]
+}

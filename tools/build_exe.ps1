@@ -73,7 +73,10 @@ $arguments = @(
     '--hidden-import', 'ui.debugmode',
     '--hidden-import', 'ui.habits',
     '--hidden-import', 'ui.swing',
+    '--hidden-import', 'ui.spelltimer',
     '--hidden-import', 'tools.single_instance',
+    '--hidden-import', 'tools.spell_timer',
+    '--collect-all', 'winrt',
     '--hidden-import', 'tools.installer_updater',
     '--hidden-import', 'tools.generate_icon',
     '--hidden-import', 'clr',
@@ -157,6 +160,8 @@ $exe = Join-Path $appDist 'LeagueHelper.exe'
 if (-not (Test-Path -LiteralPath $exe)) { throw 'LeagueHelper.exe was not produced.' }
 & $exe --self-test --console
 if ($LASTEXITCODE -ne 0) { throw "Packaged executable self-test failed (exit $LASTEXITCODE)." }
+$spellTest = Start-Process -FilePath $exe -ArgumentList '--spell-timer', '--self-test' -Wait -PassThru
+if ($spellTest.ExitCode -ne 0) { throw "Packaged spell timer self-test failed (exit $($spellTest.ExitCode))." }
 
 if (-not $SkipInstaller) {
     $isccPath = $null

@@ -119,6 +119,10 @@ Actual execution on Windows, with the currently installed opencode, and in each 
 | OBS browser source (overlay) | OBS current version, 1280x720+ | Unverified rendering/sizing |
 | Ports | `LEAGUEHELPER_PORT` affects Python; launcher/AutoCoach default to 7777 | Declared; setting a different port requires the launcher and `AutoCoach.ps1` to be edited together |
 
+## Enemy summoner spell timers (optional)
+
+Off by default. Turn them on in Dashboard → Setup → **Enemy spell timers**. In a game, left click a spell on the small panel when it is used and right click to clear it. If you clicked late, use the −5 s or −10 s button that appears beside it; a click on a running timer brings them back. To start timers from teammates' pings, click **Set chat area** on the panel and drag a box around the chat (English client, League set to Borderless). Riot's rules do not say whether summoner spell timers are allowed. Riot bans timers for enemy ultimates: a test-only switch for them exists, is off by default and should not be used in ranked. Use them at your own risk.
+
 ## Setup
 
 1. Installed app: start LeagueHelper; the dashboard opens in its own window. Closing it keeps coaching running in the tray, and a left click on the tray icon brings it back. Without the desktop app, run `Start-Ui.cmd` to open the same dashboard in a browser at http://127.0.0.1:7777.
@@ -140,7 +144,7 @@ The numbers in both files are patch-scoped (currently patch 26.19, retrieved 202
 
 ### Using champion packs
 
-`knowledge/packs/*.json` are the curated, patch-scoped subsets that the live path actually injects into the inference prompt as a `=== CHAMPION PACK (versioned) ===` block (`AutoCoach.ps1` -> `ui/packs.py`, capped at 1800 characters). Packs use schema `leaguehelper.pack.v2` and separate **quoted mechanics**, **derived math**, **heuristics**, **statistics**, and **decision rules** so that derived/preference/statistical claims cannot be marked verified. The renderer budgets each section and truncates inside a section rather than dropping whole categories; callers can read the content manifest (pack id/patch, per-section bytes, truncation flags) to see exactly what reached the model. The dashboard shows the active pack name and patch in the build strip, and the server exposes `GET /api/packs` and `GET /api/pack?champ=&role=`. The long dossier above remains the reference source; promote lines into a pack when they are verified for the current patch. See `knowledge/packs/README.md` for the schema, the CLI/JSON contract, and the contribution rules.
+`knowledge/packs/*.json` are the curated, patch-scoped subsets that the live path actually injects into the inference prompt as a `=== CHAMPION PACK (versioned) ===` block (`AutoCoach.ps1` -> `ui/packs.py`, capped at 3000 characters). Packs use schema `leaguehelper.pack.v2` and separate **quoted mechanics**, **derived math**, **heuristics**, **statistics**, and **decision rules** so that derived/preference/statistical claims cannot be marked verified. The renderer budgets each section and truncates inside a section rather than dropping whole categories; callers can read the content manifest (pack id/patch, per-section bytes, truncation flags) to see exactly what reached the model. The dashboard shows the active pack name and patch in the build strip, and the server exposes `GET /api/packs` and `GET /api/pack?champ=&role=`. The long dossier above remains the reference source; promote lines into a pack when they are verified for the current patch. See `knowledge/packs/README.md` for the schema, the CLI/JSON contract, and the contribution rules.
 
 Packs can also declare `abstentions` - the missing-field conditions under which the agent must output `ABSTAIN: <missing field>` instead of guessing. Those lines form the start of the abstention ledger; the UI is expected to collect `ABSTAIN:` lines from coach and death output after the game rather than presenting them as another live warning.
 

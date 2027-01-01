@@ -26,8 +26,10 @@ SCHEMA = SCHEMA_V2
 SUPPORTED_SCHEMAS = (SCHEMA_V1, SCHEMA_V2)
 MANIFEST_SCHEMA = 'leaguehelper.pack.manifest.v1'
 CLI_SCHEMA = 'leaguehelper.pack.cli.v1'
-DEFAULT_MAX_CHARS = 1800
-UNVERIFIED_TAG = '[UNVERIFIED - do not quote as fact]'
+DEFAULT_MAX_CHARS = 3000
+# One short tag per line, explained once in the header. Spelled out it took a third of the text.
+UNVERIFIED_TAG = '[U]'
+UNVERIFIED_NOTE = '[U] = UNVERIFIED: use as advice, do not quote as fact.'
 GLOBAL_MARKER = '...[truncated]'
 MIN_ENTRY_BYTES = 120
 
@@ -607,7 +609,7 @@ def _render_pack(pack, max_chars, state):
     retrieved = _text(pack.get('retrieved'))
     if retrieved:
         meta.append('retrieved ' + retrieved)
-    header_text = '=== CHAMPION PACK (versioned) ===\n' + champion + ' | ' + ' | '.join(meta)
+    header_text = '=== CHAMPION PACK (versioned) ===\n' + champion + ' | ' + ' | '.join(meta) + '\n' + UNVERIFIED_NOTE
     specs = _section_plan(pack, state)
     if max_chars <= 0:
         return '', _manifest(pack, max_chars, state, '', specs, False)

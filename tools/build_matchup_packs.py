@@ -121,16 +121,15 @@ def compile_all(check_only=False):
             pack = read_json(path)
         else:
             template = find_template(record["champion"])
-            if template is None:
-                print("ERROR: no template for", pack_id)
-                return 1
-            pack = copy.deepcopy(template)
+            # A champion without any pack yet starts empty.
+            pack = copy.deepcopy(template) if template else {"aliases": [], "itemNotes": []}
         pack["schema"] = "leaguehelper.pack.v2"
         pack["authoringSchema"] = "leaguehelper.champion-role.v1"
         pack["packId"] = pack_id
         pack["champion"] = record["champion"]
         pack["roles"] = [record["role"]]
-        pack["retrieved"] = source.get("retrieved", "")
+        pack["retrieved"] = record.get("retrieved", source.get("retrieved", ""))
+        pack.setdefault("patch", "NOT_PATCH_VERIFIED")
         pack["sources"] = sorted(set(record.get("sources", [])))
         pack["review"] = {
             "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
@@ -158,7 +157,7 @@ def compile_all(check_only=False):
         pack["Patch_Validation"] = [{
             "status": "NOT_VALIDATED",
             "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-            "checkedOn": source.get("retrieved", ""),
+            "checkedOn": record.get("retrieved", source.get("retrieved", "")),
             "notes": record.get("patchValidationNotes", "Conditional strategy only; validate patch-sensitive claims before promoting.")
         }]
         if record.get("experimental"):

@@ -8,87 +8,218 @@
     "jungle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/shyvana/guide?_lang=en_us&lane=jungle",
     "https://mobalytics.gg/lol/guides/how-to-play-shyvana",
-    "https://www.skill-capped.com/lol/guides/builds/shyvana/jungle"
+    "https://wiki.leagueoflegends.com/en-us/Shyvana",
+    "https://www.mobafire.com/league-of-legends/build/26-17-the-half-dragon-beginner-to-master-guide-653462/discussion",
+    "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "R",
+      "value": "needs 100 Fury; dragon form drains about 6.6 per second, roughly 15s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Shyvana",
+      "verified": false
+    },
+    {
+      "name": "Passive",
+      "value": "permanent armor and MR per large monster, triple for champions and epics.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Shyvana",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Farm. Early fights without R are how she loses.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "level",
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-17-the-half-dragon-beginner-to-master-guide-653462/discussion",
+      "verified": false
+    },
+    {
+      "rule": "Dragon or fight only with 80-100 Fury. Less: farm or trade sides.",
+      "preconditions": [
+        "player confirms Fury"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    },
+    {
+      "rule": "R into a fight that has started, close to allies, never from max range alone.",
+      "preconditions": [
+        "level 6+",
+        "100 Fury"
+      ],
+      "triggers": [
+        "teamfight",
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    },
+    {
+      "rule": "Form almost over: leave, do not chase.",
+      "preconditions": [
+        "in dragon form"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "farm to 6, stack Dragons, peak at 2-3 items. Hit the nearest target you can stay on.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Kraken, boots, Dusk and Dawn; Riftmaker for long fights. Mercury's vs CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (reworked in 2026, last change 26.20). Main guide labelled 26.24 but its numbers say 26.10; second guide Emerald I, 26.18, prefers Trinity Force and Shojin."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Early-ganking junglers",
-      "note": "**FULL-CLEAR** away from pressure — reach six before forcing weak duels.",
-      "source": "https://mobalytics.gg/lol/champions/shyvana/guide?_lang=en_us&lane=jungle",
+      "name": "Warwick, Rek'Sai, Bel'Veth, Poppy",
+      "note": "**AVOID** early skirmishes — trade objectives across the map.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
       "verified": false
     },
     {
-      "name": "Enemy jungler shows opposite side",
-      "note": "**INVADE** the vacated quadrant — convert clear speed into resource denial.",
-      "source": "https://mobalytics.gg/lol/champions/shyvana/guide?_lang=en_us&lane=jungle",
+      "name": "Olaf, Xin Zhao, Briar",
+      "note": "**CHECK** entrances before camps — no blind duels.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
       "verified": false
     },
     {
-      "name": "Grouped carries",
-      "note": "**FLANK** with Dragon's Descent — land empowered E across clustered targets.",
-      "source": "https://mobalytics.gg/lol/champions/shyvana/guide?_lang=en_us&lane=jungle",
+      "name": "Karthus, Fiddlesticks, Talon",
+      "note": "**SPEED** up — win the early objectives against them.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "R",
+      "value": "needs 100 Fury; dragon form drains about 6.6 per second, roughly 15s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Shyvana",
+      "verified": false
+    },
+    {
+      "name": "Passive",
+      "value": "permanent armor and MR per large monster, triple for champions and epics.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Shyvana",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Farm. Early fights without R are how she loses.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "level",
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-17-the-half-dragon-beginner-to-master-guide-653462/discussion",
+      "verified": false
+    },
+    {
+      "rule": "Dragon or fight only with 80-100 Fury. Less: farm or trade sides.",
+      "preconditions": [
+        "player confirms Fury"
+      ],
+      "triggers": [
+        "dragon",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    },
+    {
+      "rule": "R into a fight that has started, close to allies, never from max range alone.",
+      "preconditions": [
+        "level 6+",
+        "100 Fury"
+      ],
+      "triggers": [
+        "teamfight",
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    },
+    {
+      "rule": "Form almost over: leave, do not chase.",
+      "preconditions": [
+        "in dragon form"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "farm to 6, stack Dragons, peak at 2-3 items. Hit the nearest target you can stay on.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Kraken, boots, Dusk and Dawn; Riftmaker for long fights. Mercury's vs CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-19-reworked-shyvana-jungle-guide-651433",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

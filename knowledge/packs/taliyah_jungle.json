@@ -8,86 +8,232 @@
     "jungle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/taliyah/guide/jungle",
-    "https://www.onetricks.gg/champions/builds/Taliyah"
+    "https://wiki.leagueoflegends.com/en-us/Taliyah",
+    "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+    "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+    "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "Boulder",
+      "value": "Q on Worked Ground: 10 mana, one big hit, stuns monsters 3s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "locked for 3s after champion or tower damage: cast it before the fight.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Gank: E down, then W throws them into it. Ally CC makes W land.",
+      "preconditions": [
+        "player confirms W and E up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "Use R to cut the escape or reach a far lane first.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level",
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+      "verified": false
+    },
+    {
+      "rule": "At Dragon or Baron, wall off the side they enter from.",
+      "preconditions": [
+        "level 6+",
+        "ally team near pit"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "W or E down: no duel, step back.",
+      "preconditions": [
+        "player says W or E down"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "arrive first and kill one target at a choke before the real fight.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "boulder only when normal Q, autos and pet do not finish the camp.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Fated Ashes, Dark Seal, Blackfire, Sorcerer's, Shadowflame (Liandry's vs tanks), then Zhonya's.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (Taliyah E buffed in 26.21). WEAK EVIDENCE: guides are by Platinum and Emerald/Gold players; the build page is 26.24."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Overextended lanes",
-      "note": "**DISPLACE** with W onto worked ground — E punishes their escape.",
-      "source": "https://mobalytics.gg/lol/champions/taliyah/guide/jungle",
+      "name": "Rengar, Lee Sin, Kha'Zix",
+      "note": "**DROP** E at your feet — their jump stuns them.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     },
     {
-      "name": "Chokepoint objective fights",
-      "note": "**FIGHT** around narrow entrances — multi-target W separates their formation.",
-      "source": "https://mobalytics.gg/lol/champions/taliyah/guide/jungle",
+      "name": "Rammus, Maokai, Skarner",
+      "note": "**BRING** allies — alone their CC kills you.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     },
     {
-      "name": "Side-lane picks",
-      "note": "**WALL** off escapes after W lands — isolate targets for conversion.",
-      "source": "https://mobalytics.gg/lol/champions/taliyah/guide/jungle",
+      "name": "Udyr",
+      "note": "**AVOID** early fights — win with faster map moves.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "Boulder",
+      "value": "Q on Worked Ground: 10 mana, one big hit, stuns monsters 3s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "locked for 3s after champion or tower damage: cast it before the fight.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Gank: E down, then W throws them into it. Ally CC makes W land.",
+      "preconditions": [
+        "player confirms W and E up"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "Use R to cut the escape or reach a far lane first.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level",
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089",
+      "verified": false
+    },
+    {
+      "rule": "At Dragon or Baron, wall off the side they enter from.",
+      "preconditions": [
+        "level 6+",
+        "ally team near pit"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "W or E down: no duel, step back.",
+      "preconditions": [
+        "player says W or E down"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "arrive first and kill one target at a choke before the real fight.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-1-shoks-rank-1-challenger-taliyah-guide-635673",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "boulder only when normal Q, autos and pet do not finish the camp.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Fated Ashes, Dark Seal, Blackfire, Sorcerer's, Shadowflame (Liandry's vs tanks), then Zhonya's.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/taliyah/jungle",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

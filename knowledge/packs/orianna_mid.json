@@ -1,0 +1,198 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "orianna_mid",
+  "champion": "Orianna",
+  "roles": [
+    "middle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Orianna",
+    "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+    "https://www.mobafire.com/league-of-legends/build/only-orianna-guide-for-2026-650915"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Mid template v1: three calls, two facts, three matchups, win plan, items. From self-described high-elo guides; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Irelia, Yasuo, Fizz",
+      "note": "**HOLD** the wave near your tower — shoving invites their all-in.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+      "verified": false
+    },
+    {
+      "name": "Syndra, Xerath",
+      "note": "**CONCEDE** poke trades — they outrange you, so scale instead.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+      "verified": false
+    },
+    {
+      "name": "LeBlanc, Akali, Zoe",
+      "note": "**SURVIVE** the early lane — you outscale them later.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "R",
+      "value": "hits 415 around the Ball after 0.5s, so Ball position is your real range.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Orianna",
+      "verified": false
+    },
+    {
+      "name": "E",
+      "value": "Ball carrier gains 6-30 armor and MR. Before E is learned you are easy to kill.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Orianna",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "R",
+      "value": "hits 415 around the Ball after 0.5s, so Ball position is your real range.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Orianna",
+      "verified": false
+    },
+    {
+      "name": "E",
+      "value": "Ball carrier gains 6-30 armor and MR. Before E is learned you are easy to kill.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Orianna",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "E a diving ally, then R from them. It is faster than walking in with Q.",
+      "preconditions": [
+        "player confirms R up",
+        "diver alive"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+      "verified": false
+    },
+    {
+      "rule": "Losing lane: spend R to chunk and win tempo, not only for kills.",
+      "preconditions": [
+        "level 6+",
+        "behind in CS or kills"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+      "verified": false
+    },
+    {
+      "rule": "No diver and no angle: do not start. Keep the Ball on your carry and peel.",
+      "preconditions": [
+        "fight not started"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/only-orianna-guide-for-2026-650915",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "E a diving ally, then R from them. It is faster than walking in with Q.",
+      "preconditions": [
+        "player confirms R up",
+        "diver alive"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+      "verified": false
+    },
+    {
+      "rule": "Losing lane: spend R to chunk and win tempo, not only for kills.",
+      "preconditions": [
+        "level 6+",
+        "behind in CS or kills"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-season-16-orianna-guide-trisend3-650146",
+      "verified": false
+    },
+    {
+      "rule": "No diver and no angle: do not start. Keep the Ball on your carry and peel.",
+      "preconditions": [
+        "fight not started"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/only-orianna-guide-for-2026-650915",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "reach 2-3 items without dying; one Shockwave then decides fights.",
+      "source": "https://www.mobafire.com/league-of-legends/build/only-orianna-guide-for-2026-650915",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Zhonya's vs divers, Banshee's vs heavy AP/CC. Otherwise damage first: early defense delays Deathcap.",
+      "source": "https://www.mobafire.com/league-of-legends/build/only-orianna-guide-for-2026-650915",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "reach 2-3 items without dying; one Shockwave then decides fights.",
+      "source": "https://www.mobafire.com/league-of-legends/build/only-orianna-guide-for-2026-650915",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Zhonya's vs divers, Banshee's vs heavy AP/CC. Otherwise damage first: early defense delays Deathcap.",
+      "source": "https://www.mobafire.com/league-of-legends/build/only-orianna-guide-for-2026-650915",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Orianna change 26.21). Main guide updated 2026-12-11."
+    }
+  ]
+}

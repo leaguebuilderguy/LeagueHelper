@@ -15,7 +15,7 @@ knowledge/packs/<champion>.json
   -> opencode agent (agent/lol-coach.md)
 ```
 
-`pack_prompt()` is section-budgeted: it caps the block at 1800 characters by
+`pack_prompt()` is section-budgeted: it caps the block at 3000 characters by
 default but keeps every section (rules, mechanics, counters, item notes,
 derived math, heuristics, statistics, abstentions) represented, truncating
 inside a section instead of dropping it. It also returns a content manifest

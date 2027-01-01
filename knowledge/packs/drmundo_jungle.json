@@ -8,86 +8,211 @@
     "jungle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/drmundo/guide/jungle",
-    "https://wiki.leagueoflegends.com/en-us/Dr._Mundo"
+    "https://wiki.leagueoflegends.com/en-us/Dr._Mundo",
+    "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+    "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "Passive",
+      "value": "blocks one CC every 60-15s; pick the canister up to heal and cut that by 15s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Dr._Mundo",
+      "verified": false
+    },
+    {
+      "name": "Q",
+      "value": "20-30% of current health: use it on the healthiest target. 40% slow for 2s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Dr._Mundo",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Farm first. Gank only when it is really easy.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "jungle",
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    },
+    {
+      "rule": "Start looking for fights now; Dead Man's Plate next is the biggest spike.",
+      "preconditions": [
+        "Heartsteel and boots owned"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle",
+      "verified": false
+    },
+    {
+      "rule": "Run at their carry only if few can peel. Strong frontline: kill it first.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    },
+    {
+      "rule": "Never 1v5 late, even when huge.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "be the highest level in the game, then outlast them at objectives.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Heartsteel, Swiftness, Dead Man's. Spirit Visage 4th, Randuin's vs crit. Mercury's is rarely needed.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Mundo change 26.08: weaker clear). Build page 26.24; the strategy guide is from Season 13."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Early-game invading junglers",
-      "note": "**POWERFARM** toward level six — avoid low-value duels before your durability spike.",
-      "source": "https://mobalytics.gg/lol/champions/drmundo/guide/jungle",
+      "name": "Vayne, Fiora, Camille",
+      "note": "**ADD** damage items — true damage ignores your armor.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle",
       "verified": false
     },
     {
-      "name": "Overextended lanes",
-      "note": "**LAND Q** before entering lane — the slow creates reliable allied follow-up.",
-      "source": "https://mobalytics.gg/lol/champions/drmundo/guide/jungle",
+      "name": "Jarvan IV, early gankers",
+      "note": "**COUNTER** their gank — do not race them to lanes.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle",
       "verified": false
     },
     {
-      "name": "Crowd-control compositions",
-      "note": "**COLLECT** safe canisters — sustain through the next contest.",
-      "source": "https://mobalytics.gg/lol/champions/drmundo/guide/jungle",
+      "name": "Kayn, Ivern",
+      "note": "**PRESS** them before their spike — later they shred you.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "Passive",
+      "value": "blocks one CC every 60-15s; pick the canister up to heal and cut that by 15s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Dr._Mundo",
+      "verified": false
+    },
+    {
+      "name": "Q",
+      "value": "20-30% of current health: use it on the healthiest target. 40% slow for 2s.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Dr._Mundo",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Farm first. Gank only when it is really easy.",
+      "preconditions": [
+        "level under 6"
+      ],
+      "triggers": [
+        "jungle",
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    },
+    {
+      "rule": "Start looking for fights now; Dead Man's Plate next is the biggest spike.",
+      "preconditions": [
+        "Heartsteel and boots owned"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle",
+      "verified": false
+    },
+    {
+      "rule": "Run at their carry only if few can peel. Strong frontline: kill it first.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    },
+    {
+      "rule": "Never 1v5 late, even when huge.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "be the highest level in the game, then outlast them at objectives.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-wildebobs-insane-smurf-1v9-dr-mundo-jungle-guide-589384",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Heartsteel, Swiftness, Dead Man's. Spirit Visage 4th, Randuin's vs crit. Mercury's is rarely needed.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/drmundo/jungle",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

@@ -162,7 +162,7 @@ This decision records the product's intended technical boundary. Current Riot th
 
 Status: Accepted
 
-The following features are explicitly excluded.
+The following features are explicitly excluded. ADR-029 allows one narrow, optional exception: enemy summoner spell timers.
 
 ### No enemy cooldown tracking
 
@@ -612,3 +612,33 @@ Decision:
 - The window must not cost the game anything: closed means its memory is freed, and during a match it is hidden and asleep.
 - The browser is only a fallback for when WebView2 cannot be used.
 - Window work follows ADR-022: native calls run on the GUI thread, and the JavaScript bridge has no public attributes.
+
+## ADR-029: Optional Enemy Summoner Spell Timers
+
+Status: Accepted (requested by the user, 2027-01-01). Narrow exception to ADR-007 and ADR-024.
+
+Decision:
+
+- LeagueHelper may time enemy summoner spells (Flash, Teleport and so on). The feature is off until the user turns it on in Setup.
+- A timer starts from a click by the player or from a teammate's spell ping in chat. Nothing is inferred from hidden state.
+- Enemy ultimate timers are a test-only option with their own switch, off by default and folded away in Setup. Riot's developer policy names "automatically or manually allowing tracking enemy ultimate cooldowns" as prohibited. The user knows this and asked for the option anyway, for testing (2027-01-01). Setup must keep saying that Riot bans it and that it can cost the account. Never switch it on by default, suggest it, or use its data elsewhere. Remove it before sharing the app or asking Riot for an API key.
+- While that switch is off, pings about ultimates are ignored and no ultimate data is downloaded.
+- Riot's policy does not mention summoner spells. Setup says so and says that use is at the player's own risk. Do not present the feature as allowed. Review the policy again before sharing the app.
+- Chat reading is the only permitted screen reading. It captures only the rectangle the player drew around the chat, only while League is the front window, and uses the text recognition built into Windows. Images and chat lines are not saved, logged or sent. Minimap, ward, champion and other pixel detection stay excluded, and so does reading game memory.
+- The window is never hidden from screenshots, recordings or streams. It sends no input to the game.
+- The timers are a display only. They must not feed the AI prompt, detectors or advice, because a missing click or ping would look like a fact.
+- When a ping is not fully recognised the app asks and offers the two most likely spells. It never guesses silently.
+- It runs in its own process (tools/spell_timer.py), so coaching and the overlay do not depend on it.
+- The code is LeagueHelper's own. Nothing was copied from the spell timer projects that inspired it.
+
+## ADR-030: The AI Reads the Game and the Champion, Not a Rulebook
+
+Status: Accepted (requested by the user, 2027-01-01)
+
+Decision:
+
+- General coaching text stays under half of a live prompt. It was about 85%: five overlapping documents repeated the same rules.
+- A rule is written once. Send only the current game phase and only the enemy champions in this game.
+- The safety rules stay complete in every prompt: unknowns, ABSTAIN, no cooldowns, no claimed camps, no "ult now" (ADR-007, ADR-024).
+- New general text must replace other general text. Freed room goes to champion packs and live facts.
+- Basis: Google advises short, direct prompts for Gemini 3, and research finds that irrelevant text lowers reasoning accuracy (arXiv 2505.18761, tested on other models and maths problems). That our advice improved is not proven until compared in real games.
