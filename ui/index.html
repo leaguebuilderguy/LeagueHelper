@@ -598,7 +598,7 @@
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 14px; flex: 1 1 auto; min-height: 0;
   }
-  #liveView.is-pregame .slab { display: none; }
+  #liveView.is-pregame :is(.slab, #actionSlot) { display: none; }
   .shell:has(#liveView.is-pregame) .topbar :is(#clock, .obj, #summoner) { display: none; }
   .eyebrow { font-size: 11.5px; font-weight: 600; color: var(--dim); }
   .homegoal, .homeprep {
