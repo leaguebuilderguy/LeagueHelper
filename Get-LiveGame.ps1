@@ -299,22 +299,18 @@ foreach ($e in $d.events.Events) {
     }
 }
 
+$rules = Get-ObjectiveRules -GameData $g
 $soulTeam = ''
-if ($orderElems -ge 4) { $soulTeam = 'ORDER' }
-elseif ($chaosElems -ge 4) { $soulTeam = 'CHAOS' }
-
-if ($lastDragon -ge 0) {
-    if ($lastDragonType -eq 'Elder') { $dSpawn = $lastDragon + 360; $dName = 'Elder' }
-    elseif ($soulTeam) { $dSpawn = $lastDragon + 360; $dName = 'Elder' }
-    else { $dSpawn = $lastDragon + 300; $dName = 'Dragon' }
-} else {
-    $dSpawn = 300
-    $dName = 'Dragon'
-}
+if ($orderElems -ge $rules.SoulDrakes) { $soulTeam = 'ORDER' }
+elseif ($chaosElems -ge $rules.SoulDrakes) { $soulTeam = 'CHAOS' }
+$schedule = Get-DragonSchedule -Rules $rules -LastDragon $lastDragon -LastType $lastDragonType -SoulTeam $soulTeam -GameTime $tNow
+$dSpawn = $schedule.Spawn
+$dName = 'Dragon'
+if ($schedule.Kind -eq 'elder') { $dName = 'Elder' }
 $dLeft = $dSpawn - $tNow
 if ($dLeft -le 0) { $dVal = "UP(" + (Fmt-Time $dSpawn) + ")" } else { $dVal = ("in {0}({1})" -f (Fmt-Time $dLeft), (Fmt-Time $dSpawn)) }
 
-if ($lastBaron -ge 0) { $bSpawn = $lastBaron + 360 } else { $bSpawn = 1200 }
+if ($lastBaron -ge 0) { $bSpawn = $lastBaron + 360 } else { $bSpawn = [double]$rules.Baron }
 $bLeft = $bSpawn - $tNow
 if ($bLeft -le 0) { $bVal = "UP(" + (Fmt-Time $bSpawn) + ")" } else { $bVal = ("in {0}({1})" -f (Fmt-Time $bLeft), (Fmt-Time $bSpawn)) }
 
@@ -323,7 +319,14 @@ if ($unknownElems -gt 0) { $drakeTxt += " U$unknownElems" }
 $soulTxt = 'none'
 if ($soulTeam) { $soulTxt = $soulTeam }
 elseif ($unknownElems -gt 0) { $soulTxt = 'unknown' }
-Write-Output ("TIMERS {0} {1} | drakes {2} soul {3} | Baron {4}" -f $dName, $dVal, $drakeTxt, $soulTxt, $bVal)
+if ($rules.Name -eq 'none') {
+    Write-Output 'TIMERS none: this mode has no tracked Dragon or Baron. Do not recommend them.'
+} else {
+    Write-Output ("TIMERS {0} {1} | drakes {2} soul {3} | Baron {4}" -f $dName, $dVal, $drakeTxt, $soulTxt, $bVal)
+}
+if ($rules.Name -eq 'swiftplay') {
+    Write-Output 'MODE RULES Swiftplay: soul at 2 drakes, Baron from 12:00, Elder from 15:00, no Void Grubs or Rift Herald. Ignore standard timers that conflict.'
+}
 
 $tail = $events | Select-Object -Last 8
 if ($tail) { Write-Output ("EV " + (($tail) -join ' | ')) }

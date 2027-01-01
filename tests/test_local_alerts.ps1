@@ -52,9 +52,11 @@ Assert-True ($tempo -match 'Lee Sin L9, CS88; observed delta over 30s: CS \+8') 
 
 $oldDeath = New-Snapshot -Time 700 -Kills @(, @(200.0, 'Me', 'Foe'))
 Assert-True (-not (Get-AlertText $oldDeath 'role_opponent_died')) 'an old enemy jungler death is not announced again'
-$newDeath = New-Snapshot -Time 700 -Kills @(@(200.0, 'Me', 'Foe'), @(695.0, 'Me', 'Foe')) -EnemyDead $true
+# 14:50 with a drake killed at 10:40: no epic monster is up, so the plain death alert is used.
+$newDeath = New-Snapshot -Time 890 -Kills @(@(200.0, 'Me', 'Foe'), @(885.0, 'Me', 'Foe')) -EnemyDead $true
+$newDeath.events.Events += [pscustomobject]@{ EventName = 'DragonKill'; EventTime = 640.0; DragonType = 'Fire'; KillerName = 'Me' }
 $text = Get-AlertText $newDeath 'role_opponent_died'
-Assert-True ($text -match 'Enemy jungler Lee Sin died at 11:35, back at 12:04') 'a new enemy jungler death gives the respawn clock'
+Assert-True ($text -match 'Enemy jungler Lee Sin died at 14:45, back at 15:14') 'a new enemy jungler death gives the respawn clock'
 
 $won = New-Snapshot -Time 700 -Kills @(@(693.0, 'Me', 'Foe'), @(695.0, 'Ally', 'Foe2'), @(697.0, 'Foe', 'Ally'))
 Assert-True ((Get-AlertText $won 'teamfight_burst') -match '2 enemies and 1 allies died in 10s: you have the numbers') 'a won fight suggests converting'
@@ -73,4 +75,122 @@ Assert-True (-not (Test-ForcedTickAllowed -GameTime 900)) 'a busy early game can
 Assert-True (Test-ForcedTickAllowed -GameTime 1800) 'saved requests are released later'
 $script:inferencesThisGame = 39
 Assert-True (Test-ForcedTickAllowed -GameTime 2400) 'the full budget is available after 35:00'
+
+# --- Situations built from death timers, objectives, gold and mode rules ---
+$ocExe = $null
+$script:dataDir = Join-Path ([System.IO.Path]::GetTempPath()) ('leaguehelper-alerts-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path $script:dataDir | Out-Null
+function New-Match {
+    # Dead: champion name -> respawn seconds. Events: extra Live Client events.
+    param([double]$Time, [hashtable]$Dead = @{}, $Events = @(), [double]$Gold = 200, [string]$Mode = 'CLASSIC', [int]$Map = 11, [int]$MyCs = 90, [int]$FoeCs = 90, [int]$FoeLevel = 10)
+    $players = @()
+    foreach ($row in @(@('Me', 'Neeko', 'JUNGLE', 'ORDER'), @('A2', 'Ahri', 'MIDDLE', 'ORDER'), @('A3', 'Garen', 'TOP', 'ORDER'), @('A4', 'Jinx', 'BOTTOM', 'ORDER'),
+                       @('E1', 'Lee Sin', 'JUNGLE', 'CHAOS'), @('E2', 'Zed', 'MIDDLE', 'CHAOS'), @('E3', 'Darius', 'TOP', 'CHAOS'), @('E4', 'Caitlyn', 'BOTTOM', 'CHAOS'))) {
+        $respawn = 0.0
+        if ($Dead.ContainsKey($row[1])) { $respawn = [double]$Dead[$row[1]] }
+        $cs = 90; if ($row[0] -eq 'Me') { $cs = $MyCs } elseif ($row[0] -eq 'E1') { $cs = $FoeCs }
+        $level = 10; if ($row[0] -eq 'E1') { $level = $FoeLevel }
+        $players += @{ riotId = ($row[0] + '#EUW'); riotIdGameName = $row[0]; championName = $row[1]; position = $row[2]; team = $row[3]; level = $level
+            isDead = ($respawn -gt 0); respawnTimer = $respawn; scores = @{ creepScore = $cs; deaths = 1 }; items = @() }
+    }
+    return (@{ gameData = @{ gameTime = $Time; gameMode = $Mode; mapNumber = $Map }
+        activePlayer = @{ riotId = 'Me#EUW'; riotIdGameName = 'Me'; riotIdTagLine = 'EUW'; currentGold = $Gold; level = 10 }
+        allPlayers = $players; events = @{ Events = @($Events) } } | ConvertTo-Json -Depth 10 | ConvertFrom-Json)
+}
+function Get-Alerts {
+    param($Data)
+    $t = [double]$Data.gameData.gameTime
+    $objective = Get-NextObjective -Data $Data -GameTime $t
+    return Get-LocalAlertCandidates -Data $Data -ActivePlayer $Data.activePlayer -Me $Data.allPlayers[0] -GameTime $t -NextObjective $objective
+}
+function Get-Names { param($Alerts) return @($Alerts | ForEach-Object { $_.Detector }) }
+function Get-Text { param($Alerts, [string]$Name) foreach ($a in $Alerts) { if ($a.Detector -eq $Name) { return $a.Text } } return '' }
+
+$ace = Get-Alerts (New-Match -Time 1500 -Dead @{ 'Zed' = 30; 'Darius' = 35; 'Caitlyn' = 40 })
+Assert-True ((Get-Text $ace 'numbers_advantage') -match '3 enemies down, first back at 25:30: Baron is up - take it now if you are close') 'a numbers advantage names Baron when it is up'
+$short = Get-Alerts (New-Match -Time 1500 -Dead @{ 'Zed' = 16; 'Darius' = 16 })
+Assert-True ((Get-Text $short 'numbers_advantage') -match 'nearest tower') 'a short window does not suggest Baron'
+$behind = Get-Alerts (New-Match -Time 1180 -Dead @{ 'Ahri' = 30; 'Garen' = 20 } -Gold 1500)
+Assert-True ((Get-Text $behind 'outnumbered') -match '2 allies down, all back at 20:10: do not contest Dragon') 'being outnumbered warns against the objective'
+Assert-True (-not ((Get-Names $behind) -contains 'baron_spawn')) 'outnumbered players are not told to set up for Baron'
+$dead = Get-Alerts (New-Match -Time 1180 -Dead @{ 'Neeko' = 40 })
+Assert-True (-not ((Get-Names $dead) -contains 'baron_spawn')) 'no setup call when the player respawns after the spawn'
+Assert-True (-not ((Get-Names (Get-Alerts (New-Match -Time 1500 -Dead @{ 'Neeko' = 30; 'Zed' = 30; 'Darius' = 30; 'Caitlyn' = 30 }))) -contains 'numbers_advantage')) 'a dead player is not told to take an objective'
+
+$smite = Get-Alerts (New-Match -Time 700 -Dead @{ 'Lee Sin' = 25 })
+Assert-True ((Get-Text $smite 'objective_uncontested_smite') -match 'Dragon is up and enemy jungler Lee Sin is dead until 12:05') 'enemy jungler death plus a live objective is one call'
+Assert-True (-not ((Get-Names (Get-Alerts (New-Match -Time 200 -Dead @{ 'Lee Sin' = 25 }))) -contains 'objective_uncontested_smite')) 'no objective call before anything has spawned'
+
+$prep = Get-Alerts (New-Match -Time 220 -Gold 1450)
+Assert-True ((Get-Text $prep 'objective_prep') -match 'Dragon spawns at 5:00 and you hold 1450g: recall now and be back by 4:45') 'gold before an objective becomes a timed recall'
+Assert-True (-not ((Get-Names $prep) -contains 'unspent_gold')) 'the generic gold alert is not added on top'
+
+$drake = { param($t, $killer) @{ EventName = 'DragonKill'; EventTime = [double]$t; DragonType = 'Fire'; KillerName = $killer } }
+$soul = Get-Alerts (New-Match -Time 1270 -Events @((& $drake 400 'E2'), (& $drake 700 'E2'), (& $drake 1000 'E2')))
+Assert-True ((Get-Text $soul 'dragon_spawn') -match 'Dragon spawns at 21:40 and would give the enemy Dragon Soul') 'soul point is named'
+$baron = Get-Alerts (New-Match -Time 1510 -Events @(@{ EventName = 'BaronKill'; EventTime = 1500.0; KillerName = 'E2' }))
+Assert-True ((Get-Text $baron 'baron_buff') -match 'Enemy has Baron until 28:00') 'enemy Baron gives its end time'
+$unknownBaron = Get-Alerts (New-Match -Time 1510 -Events @(@{ EventName = 'BaronKill'; EventTime = 1500.0; KillerName = 'Minion' }))
+Assert-True (-not (Get-Text $unknownBaron 'baron_buff')) 'an unknown Baron killer is not guessed'
+
+# Mode rules
+Assert-True ((Get-NextObjective -Data (New-Match -Time 690 -Mode 'SWIFTPLAY') -GameTime 690).Kind -eq 'baron') 'Swiftplay Baron is expected at 12:00'
+Assert-True ($null -eq (Get-NextObjective -Data (New-Match -Time 470 -Mode 'SWIFTPLAY') -GameTime 470)) 'Swiftplay has no Void Grubs'
+$swift = Get-DragonObjectiveState -Data (New-Match -Time 800 -Mode 'SWIFTPLAY' -Events @((& $drake 400 'Me'), (& $drake 710 'Me')))
+Assert-True (($swift.Soul -eq 'ORDER') -and ($swift.DragonKind -eq 'elder') -and ($swift.DragonSpawn -eq 900)) 'Swiftplay soul is two drakes and Elder is at 15:00'
+Assert-True ($null -eq (Get-NextObjective -Data (New-Match -Time 290 -Mode 'ARAM' -Map 12) -GameTime 290)) 'ARAM has no Dragon reminders'
+Assert-True ((Get-Alerts (New-Match -Time 1500 -Mode 'ARAM' -Map 12 -Dead @{ 'Zed' = 30; 'Darius' = 30 })).Count -eq 0) 'ARAM gets no objective calls'
+
+# Noise
+Assert-True (-not (Get-Text (Get-Alerts (New-Match -Time 600 -MyCs 80 -FoeCs 90)) 'cs_behind_opponent')) 'two camps behind is not an alert'
+Assert-True ((Get-Text (Get-Alerts (New-Match -Time 600 -MyCs 70 -FoeCs 90)) 'cs_behind_opponent') -match '20 behind - clear your next camps') 'a real CS gap gives an action'
+$script:lastAlertLevel = 9
+Assert-True (-not (Get-Text (Get-Alerts (New-Match -Time 600 -FoeLevel 10)) 'level_spike')) 'no level alert when the opponent is level'
+$script:lastAlertLevel = 8
+$lead = New-Match -Time 600 -FoeLevel 8
+$lead.allPlayers[0].level = 9
+Assert-True ((Get-Text (Get-Alerts $lead) 'level_spike') -match 'You are level 9 and Lee Sin is level 8') 'a level lead names both levels'
+
+# Selection: hold, cooldown and quiet mode
+$script:fakeNow = 1000.0
+function Get-ElapsedSeconds { return $script:fakeNow }
+function Reset-Alerts { $script:alertHistory = New-Object 'System.Collections.Generic.List[object]'; $script:lastAlertAtSec = -100000.0; $script:lastAlertScore = 0.0 }
+$script:AlertCooldownSeconds = 300.0
+$script:AlertHistoryLimit = 20
+function New-Candidate { param($Name, $Base, $Category = 'objectives', $Text = 'x') return [pscustomobject]@{ Detector = $Name; BasePriority = $Base; Category = $Category; Text = $Text } }
+Reset-Alerts
+Assert-True ((Select-LocalAlert -Candidates @((New-Candidate 'baron_spawn' 88)) -GameTime 1500).Detector -eq 'baron_spawn') 'the first alert is shown'
+$script:fakeNow = 1005.0
+Assert-True ($null -eq (Select-LocalAlert -Candidates @((New-Candidate 'unspent_gold' 75 'reset_timing')) -GameTime 1505)) 'a weaker alert does not replace one that is 5 seconds old'
+Assert-True ((Select-LocalAlert -Candidates @((New-Candidate 'outnumbered' 112)) -GameTime 1505).Detector -eq 'outnumbered') 'a more important alert replaces it at once'
+$script:fakeNow = 1030.0
+Assert-True ((Select-LocalAlert -Candidates @((New-Candidate 'unspent_gold' 75 'reset_timing')) -GameTime 1530).Detector -eq 'unspent_gold') 'the held alert was not used up'
+Reset-Alerts
+Assert-True ($null -eq (Select-LocalAlert -Candidates @((New-Candidate 'cs_behind_opponent' 45 'wave_management')) -GameTime 600 -Quiet)) 'quiet mode drops low-value alerts'
+Assert-True ($null -ne (Select-LocalAlert -Candidates @((New-Candidate 'numbers_advantage' 110)) -GameTime 600 -Quiet)) 'quiet mode keeps decisive calls'
+
+# Settings, provider and the death report without AI
+$settings = Get-CoachSettings
+Assert-True ((-not $settings.Quiet) -and ($settings.Learning -eq 'auto')) 'missing settings use safe defaults'
+Set-Content -LiteralPath (Join-Path $script:dataDir 'coach_modes.json') -Value '{"quiet":true,"learning":"off"}' -Encoding UTF8
+$settings = Get-CoachSettings
+Assert-True ($settings.Quiet -and ($settings.Learning -eq 'off')) 'quiet and learning settings are read'
+Set-Content -LiteralPath (Join-Path $script:dataDir 'coach_modes.json') -Value 'not json' -Encoding UTF8
+Assert-True (-not (Get-CoachSettings).Quiet) 'a broken settings file does not stop coaching'
+Assert-True (-not (Test-InferenceProvider)) 'no key and no OpenCode means local coaching'
+Set-Content -LiteralPath (Join-Path $script:dataDir 'gemini_api_key.dpapi') -Value 'x'
+Assert-True (Test-InferenceProvider) 'a key saved later is noticed'
+
+$match = New-Match -Time 285 -Dead @{ 'Neeko' = 12 } -Gold 900
+$context = Get-DeathContext -Data $match -Me $match.allPlayers[0] -ActivePlayer $match.activePlayer -DeathTime 280 -GameTime 285
+Assert-True (($context.gold -eq 900) -and ($context.objective -eq 'Dragon') -and ($context.objectiveIn -eq 20) -and ($context.backAt -eq 297)) 'a death records gold, respawn and the next objective'
+$script:published = $null
+function Publish-Record { param($JsonPath, $TextPath, $Kind, $Status, $Text, $ErrorText, $ObservedGameTime, $Seq, $Extra, $SourceAgeSec) $script:published = @{ Kind = $Kind; Status = $Status; Text = $Text; Extra = $Extra } }
+$script:processedDeathKeys = @{}
+$script:lastDeathT = -1.0
+$script:activeDeath = [pscustomobject]@{ Key = 'k'; Clock = '4:40'; Killer = 'E1'; KilledByChampion = $true; Time = 280.0; GameTime = 285.0; Seq = 4; DetectedAtUtc = '' }
+Publish-LocalDeathReport -Death $script:activeDeath -Context $context
+Assert-True (($script:published.Status -eq 'ok') -and ($script:published.Extra.doNow -match 'Spend your 900g now. Then go toward Dragon \(5:00\)')) 'the local death report gives the next step'
+Assert-True (($script:published.Extra.hypotheses.Count -eq 0) -and ($null -eq $script:activeDeath) -and $script:processedDeathKeys['k']) 'the local death report never guesses a cause and is not repeated'
+Remove-Item -LiteralPath $script:dataDir -Recurse -Force
 Write-Host 'Local alert tests passed.'
