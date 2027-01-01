@@ -766,3 +766,9 @@ Next action:
 Related PR:
 
 Related decisions:
+
+[BUG] [PRIORITY 3]
+The dashboard cost panel queried the OpenCode SQLite session database even when Gemini was the active provider, producing a misleading schema error. Gemini token/cost usage is not currently collected by the application.
+
+[FIX]
+The cost endpoint now reports Gemini usage as not tracked instead of querying the unrelated OpenCode database; the dashboard explains this state. Automated regression tests cover the Gemini and no-game paths. Physical Windows verification remains pending; do not mark [DONE] until checked in the installed app.
