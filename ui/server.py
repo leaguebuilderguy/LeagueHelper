@@ -1414,6 +1414,14 @@ def build_cost():
     end = int(_num(ctx.get('end')) or (time.time() * 1000))
     if end < start:
         end = start
+    # The cost database belongs to OpenCode. When Gemini is configured it is
+    # the active provider, so querying OpenCode would report unrelated or
+    # misleading schema errors instead of Gemini usage.
+    if gemini.has_key():
+        return {'ok': False, 'status': 'provider_untracked', 'provider': 'gemini',
+                'error': 'Gemini usage is not recorded by the OpenCode session database.',
+                'cost': 0, 'lastTick': 0, 'ticks': 0, 'exact': False, 'estimate': True,
+                'sessionId': ctx.get('session'), 'window': {'start': start, 'end': end}}
     try:
         con = _db_connect()
     except sqlite3.Error as ex:

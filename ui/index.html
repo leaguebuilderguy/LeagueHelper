@@ -3924,6 +3924,13 @@ async function pollCost(){
     if (!j.ok) {
       const st = typeof j.status === 'string' ? j.status : 'no_game';
       if (st === 'no_game') { markPanel('cost', 'no_game', ''); setSourceAge('cost', null); setCost('$—', 'no game'); setPanelAge('costAge', 'idle', ''); return; }
+      if (st === 'provider_untracked' && j.provider === 'gemini') {
+        markPanel('cost', 'untracked', 'Gemini is active; usage is not currently collected.');
+        setSourceAge('cost', null);
+        setCost('$—', 'Gemini usage not tracked');
+        setPanelAge('costAge', 'not tracked', 'idle');
+        return;
+      }
       const err = typeof j.error === 'string' && j.error ? ': ' + j.error : '';
       markPanel('cost', st, err.replace(/^: /, ''));
       setSourceAge('cost', null);
