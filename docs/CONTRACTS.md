@@ -64,9 +64,11 @@ Status values written by AutoCoach:
 
 | Kind | Values |
 |---|---|
-| coach | starting, ok, failed, disconnected, no_game |
+| coach | starting, ok, failed, disconnected, no_game, local_only |
 | death | idle, pending, ok, failed, no_game |
 | alert | idle, ok, no_game |
+
+local_only means AutoCoach is running without AI requests (no provider, or Quiet Climb Mode). Its text is empty.
 
 Do not remove the session, sequence, timestamp, status or source-age information.
 
@@ -129,6 +131,7 @@ Additional information may include:
 - role
 - raw
 - pendingUntil (pending reports)
+- source: "local" when the report was made without AI. It has no hypotheses.
 
 Which of these appear depends on the status. The parsed report fields (facts, hypotheses, now, next, doNow, died, raw) are written only for status ok.
 
@@ -158,7 +161,7 @@ Local detector metadata includes:
 - priorityScore
 
 Values:
-- detector: teamfight_burst, baron_spawn, dragon_spawn, unspent_gold, level_spike, enemy_item_completed, role_opponent_died, cs_behind_opponent.
+- detector: teamfight_burst, baron_spawn, dragon_spawn, unspent_gold, level_spike, enemy_item_completed, role_opponent_died, cs_behind_opponent, numbers_advantage, outnumbered, objective_uncontested_smite, objective_prep, baron_buff.
 - category: macro, objectives, reset_timing, trading, wave_management.
 - phase: Early (before 14:00), Mid (14:00 to 25:00), Late (25:00 onward).
 
@@ -587,6 +590,8 @@ Example (matches the shipped default):
   "triage": false,
   "experimental": false,
   "pressure": false,
+  "quiet": false,
+  "learning": "auto",
   "scoutNotes": ""
 }
 ```
@@ -596,6 +601,8 @@ Fields:
 - triage: boolean
 - experimental: boolean
 - pressure: boolean
+- quiet: boolean. Quiet Climb Mode: no AI requests, and only the most valuable local alerts
+- learning: "auto" (goal only from a measured habit), "on" (also a starter goal) or "off"
 - scoutNotes: string (up to 4000 characters through the API)
 
 The file lives in the user-data directory. It overrides the legacy coach_modes.txt flags in the application resources.
@@ -648,6 +655,8 @@ The server uses Python's standard-library HTTP implementation.
 
 Important GET endpoints include:
 
+- /api/habits
+- /api/focus
 - /api/health
 - /api/debug
 - /api/version
@@ -710,6 +719,17 @@ The server keeps one session while the champion is the same and either the compu
 ### Dragon kill team (additive)
 
 Each GET /api/game dragonKills entry also has team: ORDER, CHAOS, or null when the killer is not a known player. Consumers use it to tell when a team has soul and the next dragon is Elder (6:00 instead of 5:00).
+
+### Game summary and objective timers (additive)
+
+GET /api/game also returns:
+- objectives: rules (standard, swiftplay or none), dragonNext, elderNext, baronNext (game seconds or null) and soulDrakes.
+- summary: kills, itemGoldDiff, down (players dead per team), enemyBackAt, meDead, and opponent (champ, csDiff, levelDiff, itemGoldDiff) or null when there is no single direct opponent. Unknown values are null.
+- dead and respawn on each player.
+
+GET /api/habits returns games, skipped, minGames, learning, focus (a habit key or null) and habits (key, title, goal, games, hits, cleanStreak, recurring, enough, evidence, recent).
+
+GET /api/focus returns learning, quiet and focus. focus is null or has key, title, goal, evidence, source (history or starter), state (good, watch or missed) and progress.
 
 ### HTTP security
 
@@ -862,6 +882,8 @@ Stored values:
 - event kind: game_start, game_end, death, item, objective, heartbeat, error, status, coverage_start, coverage_stop. Any other kind is stored as status. This currently includes the kill, objective_taken, structure_taken, level_up and gold_spike events that AutoCoach sends.
 - advice kind: coach, death, note.
 - inference status: started, ok, failed, timeout, skipped, cancelled, superseded.
+
+Heartbeat events labelled progress_sample carry cs, deaths, level, gold and role once per game minute. They are left out of GET /api/timeline. Death events may also carry gold, objective and objectiveIn (seconds to the next spawn).
 
 Records whose session matches no game go to quarantine (coverage records are kept in intervals). Long text and JSON values are truncated.
 

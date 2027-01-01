@@ -457,6 +457,7 @@ A transparent click-through overlay must never trap the player behind an immovab
 
 The Windows desktop app provides redundant access to overlay visibility and edit mode:
 - System tray menu.
+- Ctrl+Shift+F9 to fold/unfold the game summary.
 - Ctrl+Shift+F10 to show/hide.
 - Ctrl+Shift+F11 to enter/exit edit mode.
 
@@ -560,3 +561,16 @@ Decision:
 - The tray icon and its static menu appear before any server, network or WebView2 work.
 - The overlay window covers a whole display. Cards are placed and sized individually by direct manipulation; there is no shared card container and there are no size sliders. Font size remains a separate setting.
 - Game state, coach availability and advice freshness are three separate facts. No interface may derive "not in a game" from a silent coach or old advice.
+
+## ADR-026: Coaching Works Without AI, and Habits Need Evidence
+
+Status: Accepted (requested by the user, 2027-01-01)
+
+Decision:
+
+- AutoCoach must run without an AI provider. Local alerts, the timeline and a factual death report stay available.
+- Quiet Climb Mode makes no AI requests and shows only a short list of local alerts plus one goal.
+- A habit is reported only from fully recorded games, with its sample size, after at least 3 judged games. Missing data is unknown, not clean. Habits describe what happened and never claim a cause or a player's state of mind.
+- Only one goal is active at a time. A starter goal must be labelled as not based on history.
+- Objective timers come from one rule set per game mode. Modes without known timers show none.
+- Builds from a beta/ branch carry a beta version and offer only the portable ZIP, so they cannot replace the installed release.
