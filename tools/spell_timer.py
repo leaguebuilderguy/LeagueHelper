@@ -704,6 +704,9 @@ class SpellTimerApp:
             self.panel.move((self.settings["x"], self.settings["y"]))
             return
         if event in ("up", "lost") and self._grab:
+            if event == "up":
+                left, top = self.panel.position
+                self.panel.move((left + x - self._grab[0], top + y - self._grab[1]))
             self._grab = None
             self.save(x=self.panel.position[0], y=self.panel.position[1])
             if event == "up":
@@ -718,8 +721,8 @@ class SpellTimerApp:
             if action == "spell":
                 self.timers.reset((enemy["key"], spell))
         elif action == "drag":
-            cx, cy = self._cursor()
-            self._grab = (cx - self.panel.position[0], cy - self.panel.position[1])
+            # Where the press happened, not where a fast mouse is by now.
+            self._grab = (x, y)
             self.panel.capture()
         elif action == "spell":
             self.timers.start(enemy, spell, now)

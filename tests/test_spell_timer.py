@@ -96,11 +96,13 @@ class AppTests(unittest.TestCase):
         self.assertIsNone(self.app.prompt)
 
     def test_dragging_saves_the_place(self):
-        self.cursor = (self.app.panel.position[0] + 5, self.app.panel.position[1] + 5)
+        # A fast mouse has already left the spot when the press is handled.
+        self.cursor = (self.app.panel.position[0] + 40, self.app.panel.position[1] + 40)
         self.press('drag')
-        self.cursor = (305, 205)
-        self.app.panel.on_mouse('move', 0, 0)
-        self.app.panel.on_mouse('up', 0, 0)
+        self.cursor = (303, 203)
+        self.app.panel.on_mouse('move', 43, 43)
+        self.assertEqual(self.app.panel.position, (300, 200))
+        self.app.panel.on_mouse('up', 3, 3)
         self.assertEqual(self.app.outbox.get_nowait(), {'x': 300, 'y': 200})
 
     def test_choosing_the_chat_area(self):

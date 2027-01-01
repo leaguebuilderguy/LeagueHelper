@@ -152,7 +152,8 @@ def main():
                 user32.SetCursorPos(box[0] + 20 + step * 10, box[1] + 8 + step * 10)
                 time.sleep(0.05)
             user32.mouse_event(0x0004, 0, 0, 0, 0)
-            wait_for(lambda: {"x": 550, "y": 250} in posts, "dragging saves the new place")
+            places = wait_for(lambda: [p for p in posts if "x" in p], "dragging saves a place")
+            check(places == [{"x": 550, "y": 250}], "the drag saves where it was dropped: %s, window at %s" % (places, rect(panel)[:2]))
             check(rect(panel)[:2] == (550, 250), "dragging moves the panel and saves its place")
 
             button = next(h for h in hits if h[1] == "area")
@@ -182,6 +183,8 @@ def main():
             if shown.is_file():
                 print(shown.read_text(encoding="utf-8", errors="replace"), flush=True)
 
+
+def check_reading():
     enemies = [{**spell_timer.DEMO[1]}] + [{**spell_timer.DEMO[0], "key": c, "champ": c} for c in ("Pantheon", "Kayle")]
     clock = time.perf_counter()
     try:
@@ -200,10 +203,11 @@ def main():
 
 if __name__ == "__main__":
     failed = False
-    try:
-        main()
-    except BaseException:
-        failed = True
-        results.append(traceback.format_exc())
+    for part in (main, check_reading):
+        try:
+            part()
+        except BaseException:
+            failed = True
+            results.append(traceback.format_exc())
     print("::%s title=Spell timer::%s" % ("error" if failed else "notice", "\n".join(results).replace("%", "%25").replace("\r", "").replace("\n", "%0A")))
     sys.exit(1 if failed else 0)
