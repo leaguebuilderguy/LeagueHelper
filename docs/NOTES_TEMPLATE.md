@@ -787,3 +787,23 @@ The dashboard cost panel queried the OpenCode SQLite session database even when 
 
 [FIX]
 The cost endpoint now reports Gemini usage as not tracked instead of querying the unrelated OpenCode database; the dashboard explains this state. Automated regression tests cover the Gemini and no-game paths. Physical Windows verification remains pending; do not mark [DONE] until checked in the installed app.
+
+## 2027-01-01 - Overlay reliability, provider status and Windows distribution
+
+[CHANGELOG]
+PR #17 merged: 2K overlay and Windows desktop reliability work, including single-instance launch protection, native UI lifecycle handling, independent overlay layout behavior and expanded regression coverage. Its CI passed. Physical Windows/WebView2 and real-game acceptance remain outstanding; do not treat automated checks as proof of in-game behavior.
+
+[CHANGELOG]
+PR #18 merged: dashboard cost status now respects the configured provider. When Gemini is active, the UI reports that Gemini usage is not tracked instead of querying the unrelated OpenCode session database. The existing cost response contract and no-game behavior are preserved. Automated regression CI passed.
+
+[CHANGELOG]
+PR #19 merged: Windows distribution now produces a versioned `LeagueHelper-Setup-X.Y.Z.exe` as the default installer and a separate `LeagueHelper-Portable-X.Y.Z.zip`. GitHub Actions exposes these as separate artifacts; stable releases include both plus `SHA256SUMS.txt`. The portable marker prevents portable copies from using the installed-app installer updater. Package CI verifies portable extraction, required runtime files/workers, champion-pack loading, server startup, version consistency, user-data isolation, and an installed upgrade preserving user data.
+
+[FIX]
+The package verification exposed and corrected the frozen champion-pack worker's data-root lookup. Without the correction, packaged coaching prompts could omit champion-role knowledge. The worker now resolves the bundled knowledge directory correctly.
+
+Release status:
+- Current published stable release before this version bump: v1.0.5.
+- This PR bumps the source version to 1.0.6 so the existing Windows release workflow can publish the new installer and portable ZIP from the merged main branch.
+- CI and package acceptance on the merged main commit must pass before the release is considered ready.
+- Physical Windows/WebView2 and in-game acceptance remain required after installation.
