@@ -76,6 +76,7 @@ $arguments = @(
     '--hidden-import', 'ui.habits',
     '--hidden-import', 'tools.single_instance',
     '--hidden-import', 'tools.installer_updater',
+    '--hidden-import', 'tools.generate_icon',
     '--hidden-import', 'clr',
     '--hidden-import', 'pythonnet',
     '--paths', $repoRoot,

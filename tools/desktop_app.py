@@ -739,21 +739,58 @@ class DesktopSupervisor:
 
 
 def create_tray_image(resources: Path):
-    """Load a shipped icon or draw a simple LeagueHelper fallback with Pillow."""
-    from PIL import Image, ImageDraw
+    """Load the shipped icon, or draw the same mark when running from source."""
+    from PIL import Image
     for candidate in (resources / "LeagueHelper.ico", resources / "assets" / "LeagueHelper.ico"):
         if candidate.is_file():
             try:
                 return Image.open(candidate).convert("RGBA")
             except OSError:
                 pass
-    image = Image.new("RGBA", (64, 64), (18, 24, 34, 255))
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((3, 3, 61, 61), radius=13, fill=(26, 40, 58, 255),
-                           outline=(214, 174, 88, 255), width=3)
-    draw.line((16, 45, 28, 17, 39, 45, 48, 25), fill=(245, 241, 230, 255), width=5)
-    draw.ellipse((41, 12, 52, 23), fill=(111, 227, 160, 255))
-    return image
+    from tools.generate_icon import make_icon
+    return make_icon(256)
+
+
+def use_dark_menus(logger=None):
+    """Ask Windows to draw this process's menus dark, whatever the Windows theme.
+
+    uxtheme exports these two functions by number only (135 SetPreferredAppMode,
+    136 FlushMenuThemes). They exist from Windows 10 version 1903 (build 18362);
+    on build 17763 number 135 is a different function, so older builds keep the
+    standard light menu. Returns True when dark menus were requested.
+    """
+    if os.name != "nt" or sys.getwindowsversion().build < 18362:
+        return False
+    try:
+        uxtheme = ctypes.WinDLL("uxtheme")
+        set_preferred_app_mode = uxtheme[135]
+        set_preferred_app_mode.argtypes = [ctypes.c_int]
+        set_preferred_app_mode.restype = ctypes.c_int
+        set_preferred_app_mode(2)  # ForceDark
+        flush_menu_themes = uxtheme[136]
+        flush_menu_themes.argtypes = []
+        flush_menu_themes.restype = None
+        flush_menu_themes()
+        return True
+    except (OSError, AttributeError):
+        if logger is not None:
+            logger.warning("Dark tray menu is unavailable on this Windows version", exc_info=True)
+        return False
+
+
+def tray_icon_class(base):
+    """Extend pystray's icon so check marks are current each time the menu opens.
+
+    pystray builds the menu once and only rebuilds it after a tray click, but the
+    overlay also changes through hotkeys and matches. Rebuilding here happens on
+    the tray thread just before the menu is shown, never while it is open.
+    """
+    class TrayIcon(base):
+        def _on_notify(self, wparam, lparam):
+            if lparam == 0x0205:  # WM_RBUTTONUP
+                self.update_menu()
+            return super()._on_notify(wparam, lparam)
+    return TrayIcon
 
 
 def find_overlay_hwnd(title=OVERLAY_TITLE, pid=None):
@@ -997,7 +1034,7 @@ class DesktopApplication:
                         self._overlay_wanted = not getattr(self, "_overlay_wanted", False)
                         self.supervisor.logger.info(
                             "Overlay will %s when a match starts "
-                            "(use Edit Overlay Layout to preview)",
+                            "(use Edit overlay layout to preview)",
                             "appear" if self._overlay_wanted else "stay hidden"
                         )
                         self._record_debug_event("overlay_show_blocked_no_game")
@@ -1300,22 +1337,33 @@ class DesktopApplication:
             )
             for check_id, label in desktop_diagnostics.VERIFICATION_CHECKS
         ]
+        separator = pystray.Menu.SEPARATOR
+        # Windows right-aligns the text after a tab, as in any menu with shortcuts.
         menu = pystray.Menu(
-            pystray.MenuItem("Open Dashboard", self._in_background(self._request_dashboard)),
-            pystray.MenuItem("Check for Updates", self._in_background(self._check_for_updates)),
-            pystray.MenuItem("Start Debugging Run", self._in_background(self._start_debug_run)),
-            pystray.MenuItem("Record Test Result", pystray.Menu(*verification_items)),
-            pystray.MenuItem("Export Debug Bundle", self._in_background(self._export_debug_bundle)),
-            pystray.MenuItem("Toggle Borderless Overlay", self._toggle_overlay),
-            pystray.MenuItem("Fold/Unfold Game Summary", self._toggle_overlay_info),
-            pystray.MenuItem("Edit Overlay Layout", self._toggle_overlay_edit_mode),
-            pystray.MenuItem("Reset Overlay Layout", self._reset_overlay_layout),
+            pystray.MenuItem("Open dashboard", self._in_background(self._request_dashboard)),
+            separator,
+            pystray.MenuItem("Show overlay\tCtrl+Shift+F10", self._toggle_overlay,
+                             checked=lambda item: self._overlay_visible or self._overlay_wanted),
+            pystray.MenuItem("Edit overlay layout\tCtrl+Shift+F11", self._toggle_overlay_edit_mode,
+                             checked=lambda item: self._overlay_edit_mode),
+            pystray.MenuItem("Fold game summary\tCtrl+Shift+F9", self._toggle_overlay_info),
+            pystray.MenuItem("Reset overlay layout", self._reset_overlay_layout),
+            separator,
             pystray.MenuItem("Restart AutoCoach", self._in_background(self._restart_from_tray)),
-            pystray.MenuItem("Open Logs Folder", self._in_background(self._open_logs_folder)),
+            pystray.MenuItem("Troubleshooting", pystray.Menu(
+                pystray.MenuItem("Start Debugging Run", self._in_background(self._start_debug_run)),
+                pystray.MenuItem("Record Test Result", pystray.Menu(*verification_items)),
+                pystray.MenuItem("Export Debug Bundle", self._in_background(self._export_debug_bundle)),
+                pystray.MenuItem("Open logs folder", self._in_background(self._open_logs_folder)),
+            )),
+            separator,
+            pystray.MenuItem("%s %s" % (APP_NAME, self._app_version()), None, enabled=False),
+            pystray.MenuItem("Check for Updates", self._in_background(self._check_for_updates)),
             pystray.MenuItem("Quit", self._in_background(self._on_quit))
         )
-        return pystray.Icon(APP_NAME, create_tray_image(self.supervisor.resources),
-                            "LeagueHelper - starting", menu)
+        use_dark_menus(self.supervisor.logger)
+        return tray_icon_class(pystray.Icon)(
+            APP_NAME, create_tray_image(self.supervisor.resources), "LeagueHelper - starting", menu)
 
     def _open_logs_folder(self):
         self.supervisor.open_logs()
@@ -1414,7 +1462,7 @@ class DesktopApplication:
             self.supervisor.logger.info("Opt-in debugging run started")
             ctypes.windll.user32.MessageBoxW(
                 None, "Debugging run started. Perform the acceptance checks, "
-                "record their results from the tray, then choose Export Debug Bundle.",
+                "record their results under Troubleshooting in the tray menu, then choose Export Debug Bundle.",
                 APP_NAME, 0x40
             )
         else:
@@ -1850,7 +1898,8 @@ def _self_test():
 
     # Construct the complete tray menu and let pystray validate every action.
     probe = DesktopApplication.__new__(DesktopApplication)
-    probe.supervisor = type("SelfTestSupervisor", (), {"resources": root})()
+    probe.supervisor = type("SelfTestSupervisor", (), {"resources": root, "logger": logger})()
+    probe._overlay_visible = probe._overlay_wanted = probe._overlay_edit_mode = False
     probe._make_tray()
 
     ok = bool(root.is_dir() and data_dir.is_dir())

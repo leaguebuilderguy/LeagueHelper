@@ -1,0 +1,46 @@
+name: tray preview (temporary)
+on:
+  push:
+    branches: ["claude/project-thread-a3ocha"]
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pystray Pillow
+      - shell: python
+        run: |
+          import ctypes, logging, sys, threading, time, types
+          from pathlib import Path
+          sys.path.insert(0, ".")
+          ctypes.windll.user32.SetProcessDPIAware()
+          from PIL import ImageGrab
+          from tools import desktop_app as d
+          print(sys.getwindowsversion())
+          app = d.DesktopApplication.__new__(d.DesktopApplication)
+          app.supervisor = types.SimpleNamespace(resources=Path(".").resolve(), logger=logging.getLogger())
+          app._overlay_visible = app._overlay_wanted = app._overlay_edit_mode = False
+          icon = app._make_tray()
+          threading.Thread(target=icon.run, daemon=True).start()
+          time.sleep(3)
+          app._overlay_wanted = True
+          u = ctypes.windll.user32
+          u.SetCursorPos(600, 560)
+          u.PostMessageW(ctypes.c_void_p(icon._hwnd), 0x400 + 11, 0, 0x0205)
+          time.sleep(2)
+          ImageGrab.grab().save("menu.png")
+          for key in (0x54,):
+              u.keybd_event(key, 0, 0, 0); u.keybd_event(key, 0, 2, 0)
+          time.sleep(2)
+          ImageGrab.grab().save("sub.png")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.os }}", path: "*.png"}
