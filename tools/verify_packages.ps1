@@ -9,14 +9,13 @@
     account's LeagueHelper installation, so it only runs on a CI machine.
 #>
 [CmdletBinding()]
-param([switch]$TestInstall, [string]$Version)
+param([switch]$TestInstall)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $repoRoot 'dist'
-# A beta build passes its own version, for example 1.0.7-beta.42.
-if (-not $Version) { $Version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw).Trim() }
+$version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw).Trim()
 $system32 = Join-Path $env:SystemRoot 'System32'
 $work = Join-Path ([IO.Path]::GetTempPath()) 'LeagueHelper package check'
 if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }

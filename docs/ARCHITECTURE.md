@@ -315,7 +315,7 @@ alert_latest.json
 
 These detectors are separate from the AI inference worker and never consume an inference slot. AutoCoach keeps running without an inference provider, and in Quiet Climb Mode: detectors, timeline events and a factual local death report work, and no AI request is made (coach status `local_only`).
 
-Objective timers depend on the game mode. `Get-ObjectiveRules` (common.ps1) and `objective_timers` (ui/server.py) must stay in step: standard Summoner's Rift, Swiftplay, or none. Both interfaces use the server's result.
+Objective timers are the ranked Summoner's Rift timers. `Get-DragonSchedule` (common.ps1) and `objective_timers` (ui/server.py) must stay in step. Both interfaces use the server's result.
 
 Before the winner is chosen, `Remove-ConflictingAlerts` drops alerts that contradict or repeat a stronger one in the same poll. Quiet Climb Mode then allows only a short list of detectors, at most one every 40 seconds.
 
@@ -544,7 +544,7 @@ Do not treat runtime JSON files as a replacement for the historical database.
 ui/habits.py
 ```
 
-Reads recorded games and answers one yes/no question per habit and game. Missing data gives "unknown", never "clean". Partly recorded games, games joined after 5:00, ARAM and games under 10 minutes are left out. A habit needs at least 3 judged games and a rate of 50%, and retires after 3 clean games in a row. AutoCoach supplies the data: one `progress_sample` heartbeat per game minute, and gold and the next objective on each death.
+Reads recorded games and answers one yes/no question per habit and game. Missing data gives "unknown", never "clean". Partly recorded games, games joined after 5:00, games outside Classic Summoner's Rift and games under 10 minutes are left out. A habit needs at least 3 judged games and a rate of 50%, and retires after 3 clean games in a row. AutoCoach supplies the data: one `progress_sample` heartbeat per game minute, and gold and the next objective on each death.
 
 GET /api/habits feeds the Review page. GET /api/focus returns the one current goal, which the overlay shows and AutoCoach adds to the AI prompt when it comes from history.
 

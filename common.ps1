@@ -164,30 +164,12 @@ function Get-ChampName {
     return "#$Id"
 }
 
-function Get-ObjectiveRules {
-    # Which epic-monster timers apply. Swiftplay values: Riot's Swiftplay support page
-    # (Baron 12:00, Elder 15:00 then every 6:00, soul at 2 drakes, no Grubs or Herald).
-    # Riot does not list a normal drake timer for Swiftplay, so the standard 5:00 is kept.
-    param($GameData)
-    $mode = "$($GameData.gameMode)".ToUpperInvariant()
-    $map = "$($GameData.mapNumber)"
-    $standard = @{ Name = 'standard'; Baron = 1200.0; SoulDrakes = 4; ElderAt = $null; SideMonsters = $true }
-    if ($map -and ($map -ne '11')) { return @{ Name = 'none'; Baron = $null; SoulDrakes = 4; ElderAt = $null; SideMonsters = $false } }
-    if ($mode -eq 'SWIFTPLAY') { return @{ Name = 'swiftplay'; Baron = 720.0; SoulDrakes = 2; ElderAt = 900.0; SideMonsters = $false } }
-    if ((-not $mode) -or ($mode -in @('CLASSIC', 'PRACTICETOOL', 'TUTORIAL'))) { return $standard }
-    return @{ Name = 'none'; Baron = $null; SoulDrakes = 4; ElderAt = $null; SideMonsters = $false }
-}
-
 function Get-DragonSchedule {
-    # LastDragon is -1 when none has died.
-    param($Rules, [double]$LastDragon, [string]$LastType, [string]$SoulTeam, [double]$GameTime)
-    if (($LastDragon -ge 0) -and ($LastType -eq 'Elder')) { return @{ Kind = 'elder'; Spawn = $LastDragon + 360.0 } }
-    $spawn = 300.0
-    if ($LastDragon -ge 0) { $spawn = $LastDragon + 300.0 }
-    if ($null -ne $Rules.ElderAt) {
-        if ($SoulTeam -or ($spawn -ge $Rules.ElderAt) -or ($GameTime -ge $Rules.ElderAt)) { return @{ Kind = 'elder'; Spawn = [double]$Rules.ElderAt } }
-    } elseif ($SoulTeam) { return @{ Kind = 'elder'; Spawn = $LastDragon + 360.0 } }
-    return @{ Kind = 'dragon'; Spawn = $spawn }
+    # Next Dragon or Elder. LastDragon is -1 when none has died.
+    param([double]$LastDragon, [string]$LastType, [string]$SoulTeam)
+    if ($LastDragon -lt 0) { return @{ Kind = 'dragon'; Spawn = 300.0 } }
+    if (($LastType -eq 'Elder') -or $SoulTeam) { return @{ Kind = 'elder'; Spawn = $LastDragon + 360.0 } }
+    return @{ Kind = 'dragon'; Spawn = $LastDragon + 300.0 }
 }
 
 function Get-PStat {

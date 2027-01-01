@@ -723,7 +723,7 @@ Each GET /api/game dragonKills entry also has team: ORDER, CHAOS, or null when t
 ### Game summary and objective timers (additive)
 
 GET /api/game also returns:
-- objectives: rules (standard, swiftplay or none), dragonNext, elderNext, baronNext (game seconds or null) and soulDrakes.
+- objectives: dragonNext and baronNext (game seconds) and elderNext (boolean).
 - summary: kills, itemGoldDiff, down (players dead per team), enemyBackAt, meDead, and opponent (champ, csDiff, levelDiff, itemGoldDiff) or null when there is no single direct opponent. Unknown values are null.
 - dead and respawn on each player.
 

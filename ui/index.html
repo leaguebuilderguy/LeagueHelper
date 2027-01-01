@@ -2700,7 +2700,7 @@ function dragonTiming(s){
     const mySide = me ? normalizeTeam(me.team) : null;
     soulText = 'soul: ' + (mySide ? (owner === mySide ? 'your team' : 'enemy team') : owner);
   }
-  // The server applies the timers of the current game mode; the lines above are for older servers.
+  // The server works out the next spawns; the lines above are for older servers.
   if (isObj(s.objectives)) { next = num(s.objectives.dragonNext); elderNext = s.objectives.elderNext === true; }
   return { next, total: kills.length, soulText, countsText, elderNext };
 }

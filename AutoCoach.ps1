@@ -502,23 +502,19 @@ function Get-DragonObjectiveState {
             }
         }
     }
-    $rules = Get-ObjectiveRules -GameData $Data.gameData
-    $soulNeed = [int]$rules.SoulDrakes
     $soulTeam = ''
-    if ($orderElems -ge $soulNeed) { $soulTeam = 'ORDER' }
-    elseif ($chaosElems -ge $soulNeed) { $soulTeam = 'CHAOS' }
+    if ($orderElems -ge 4) { $soulTeam = 'ORDER' }
+    elseif ($chaosElems -ge 4) { $soulTeam = 'CHAOS' }
     $soulState = 'none'
     if ($soulTeam) {
         $soulState = $soulTeam
     } elseif ($unknownElems -gt 0) {
-        if ((($orderElems + $unknownElems) -ge $soulNeed) -or (($chaosElems + $unknownElems) -ge $soulNeed)) { $soulState = 'unknown' }
+        if ((($orderElems + $unknownElems) -ge 4) -or (($chaosElems + $unknownElems) -ge 4)) { $soulState = 'unknown' }
     }
-    $gameTime = 0.0
-    try { $gameTime = [double]$Data.gameData.gameTime } catch { }
-    $schedule = Get-DragonSchedule -Rules $rules -LastDragon $lastDragon -LastType $lastDragonType -SoulTeam $soulTeam -GameTime $gameTime
+    $schedule = Get-DragonSchedule -LastDragon $lastDragon -LastType $lastDragonType -SoulTeam $soulTeam
     $spawn = $schedule.Spawn
     $kind = $schedule.Kind
-    $baronSpawn = $rules.Baron
+    $baronSpawn = 1200.0
     if ($lastBaron -ge 0) { $baronSpawn = $lastBaron + 360.0 }
     return [pscustomobject]@{
         DragonSpawn = $spawn
@@ -528,16 +524,12 @@ function Get-DragonObjectiveState {
         ChaosElems = $chaosElems
         UnknownElems = $unknownElems
         BaronSpawn = $baronSpawn
-        Rules = $rules.Name
-        SoulDrakes = $soulNeed
     }
 }
 
 function Get-ObjectiveSchedule {
     # Every tracked epic monster that can still be taken, with its spawn time.
     param($Data, [double]$GameTime)
-    $rules = Get-ObjectiveRules -GameData $Data.gameData
-    if ($rules.Name -eq 'none') { return ,@() }
     $ds = Get-DragonObjectiveState -Data $Data
     $hordeKills = 0
     $heraldKilled = $false
@@ -553,10 +545,8 @@ function Get-ObjectiveSchedule {
         [pscustomobject]@{ Key = ("dragon:{0}:{1}" -f $ds.DragonKind, [int]$ds.DragonSpawn); Name = $dragonLabel; Spawn = [double]$ds.DragonSpawn; Kind = $ds.DragonKind; Soul = $ds.Soul },
         [pscustomobject]@{ Key = ("baron:{0}" -f [int]$ds.BaronSpawn); Name = 'Baron'; Spawn = [double]$ds.BaronSpawn; Kind = 'baron'; Soul = $ds.Soul }
     )
-    if ($rules.SideMonsters) {
-        if (($GameTime -lt 885) -and ($hordeKills -lt 3)) { $list += [pscustomobject]@{ Key = 'grubs:480'; Name = 'Void Grubs'; Spawn = 480.0; Kind = 'grubs'; Soul = $ds.Soul } }
-        if (($GameTime -lt 1185) -and (-not $heraldKilled)) { $list += [pscustomobject]@{ Key = 'herald:900'; Name = 'Rift Herald'; Spawn = 900.0; Kind = 'herald'; Soul = $ds.Soul } }
-    }
+    if (($GameTime -lt 885) -and ($hordeKills -lt 3)) { $list += [pscustomobject]@{ Key = 'grubs:480'; Name = 'Void Grubs'; Spawn = 480.0; Kind = 'grubs'; Soul = $ds.Soul } }
+    if (($GameTime -lt 1185) -and (-not $heraldKilled)) { $list += [pscustomobject]@{ Key = 'herald:900'; Name = 'Rift Herald'; Spawn = 900.0; Kind = 'herald'; Soul = $ds.Soul } }
     return ,$list
 }
 
@@ -650,8 +640,6 @@ function Get-SituationCandidates {
     param($Data, $ActivePlayer, $Me, [double]$GameTime)
     $out = New-Object 'System.Collections.Generic.List[object]'
     if (-not $Me -or -not "$($Me.team)") { return ,($out.ToArray()) }
-    $rules = Get-ObjectiveRules -GameData $Data.gameData
-    if ($rules.Name -eq 'none') { return ,($out.ToArray()) }
     $myTeam = "$($Me.team)"
     $meDead = ($Me.isDead -eq $true)
     $enemyDown = @()
@@ -716,8 +704,8 @@ function Get-SituationCandidates {
         }
     }
 
-    # Baron buff lasts 180s. Only standard rules have a confirmed duration.
-    if (($rules.Name -eq 'standard') -and $Data.events -and $Data.events.Events) {
+    # Baron buff lasts 180s.
+    if ($Data.events -and $Data.events.Events) {
         foreach ($event in $Data.events.Events) {
             if ("$($event.EventName)" -ne 'BaronKill') { continue }
             try { $t = [double]$event.EventTime } catch { continue }
@@ -917,7 +905,7 @@ function Get-LocalAlertCandidates {
                 $drakes = Get-DragonObjectiveState -Data $Data
                 $mine = $drakes.OrderElems; $theirs = $drakes.ChaosElems
                 if ($myTeam -eq 'CHAOS') { $mine = $drakes.ChaosElems; $theirs = $drakes.OrderElems }
-                $point = $drakes.SoulDrakes - 1
+                $point = 3
                 if (($mine -eq $point) -and ($theirs -eq $point)) { $soulNote = ' and gives Dragon Soul to either team' }
                 elseif ($theirs -eq $point) { $soulNote = ' and would give the enemy Dragon Soul' }
                 elseif ($mine -eq $point) { $soulNote = ' and would give your team Dragon Soul' }

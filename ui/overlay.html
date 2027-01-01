@@ -150,7 +150,6 @@
   #infoCard .igoal small.missed { color: var(--rose); }
   #infoCard .igoal .ievidence { display: none; }
   #infoCard.open .igoal .ievidence { display: block; }
-  body.no-epic:not(.layout-edit) .obj { display: none; }
   .diagText { font-size: 12px; color: var(--dim); }
   .diagText .notice { display: block; color: #FFC2CC; font-size: 14px; }
   .diagText .notice:empty { display: none; }
@@ -346,7 +345,7 @@ var inGame = false;
 var gameSession = null;
 var anchor = { t: 0, at: 0 };
 var lastGoodAt = 0;
-var dragonNext = null, baronNext = null, elderNext = false, epicTimers = true;
+var dragonNext = null, baronNext = null, elderNext = false;
 var summaryState = null, focusState = null, infoOverride = null, infoAutoOpen = false, renderedInfoKey = '';
 
 var coachState = null;
@@ -470,12 +469,11 @@ function safeKills(value){
 }
 
 function objectives(s){
-  // The server knows the timers of each game mode. The rest is for older servers.
+  // The server works out the next spawns. The rest is for older servers.
   var timers = isObj(s && s.objectives) ? s.objectives : null;
   if (timers) return {
     dragonNext: num(timers.dragonNext), elderNext: timers.elderNext === true,
-    dragonCount: safeKills(s.dragonKills).length, baronNext: num(timers.baronNext),
-    epic: timers.rules !== 'none'
+    dragonCount: safeKills(s.dragonKills).length, baronNext: num(timers.baronNext)
   };
   var kills = safeKills(s && s.dragonKills);
   var last = kills.length ? kills[kills.length - 1] : null;
@@ -489,8 +487,7 @@ function objectives(s){
     dragonNext: last ? last.t + (elder ? 360 : 300) : 300,
     elderNext: elder,
     dragonCount: kills.length,
-    baronNext: baronLast ? baronLast.t + 360 : 1200,
-    epic: true
+    baronNext: baronLast ? baronLast.t + 360 : 1200
   };
 }
 
@@ -1007,7 +1004,6 @@ function applyGame(j){
     dragonNext = o.dragonNext;
     elderNext = o.elderNext;
     baronNext = o.baronNext;
-    epicTimers = o.epic;
     summaryState = isObj(j.summary) ? j.summary : null;
     if (sessionChanged) infoOverride = null;
     if (!wasInGame || sessionChanged) {
@@ -1027,7 +1023,6 @@ function applyGame(j){
     dragonNext = null;
     baronNext = null;
     elderNext = false;
-    epicTimers = true;
     summaryState = null;
     focusState = null;
     infoOverride = null;
@@ -1200,7 +1195,6 @@ function applyPreset(name){
 function renderOverlayVisibility(){
   if (!document.body) return;
   document.body.classList.toggle('idle', !inGame);
-  document.body.classList.toggle('no-epic', inGame && !epicTimers);
   document.body.classList.toggle('hide-no-game',
     !!overlayPrefs.hideWhenIdle && !inGame && !layoutEditMode);
 }

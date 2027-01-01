@@ -473,19 +473,18 @@ Status: automated tests added. Not verified in a real League game.
 [BACKLOG]
 Evidence needed before changing: the CS alert fires at 3 CS behind, less than one jungle camp; enemy_item_completed depends on whether the Live Client item price is the full or the combine cost; objective reminders outrank a fresher coach call for up to 60 seconds.
 
-## Beta: live intelligence, habits and quiet mode (2027-01-01)
+## v1.0.8: live situation alerts, habits and quiet mode (2027-01-01)
 
 [HEAVY TASK] [RESEARCH]
-Compared with LoL_stats, Beacon and cassiopeia (MIT), LOL-AI-Intelligence (AGPL) and lol-coach-overlay (no licence). Ideas only; no code was copied. Swiftplay timers come from Riot's Swiftplay support page. Riot does not list a normal Swiftplay drake timer there, so 5:00 is an assumption.
+Compared with LoL_stats, Beacon and cassiopeia (MIT), LOL-AI-Intelligence (AGPL) and lol-coach-overlay (no licence). Ideas only; no code was copied.
 
 [BUG]
-- Ranked timers were used in every mode, so Swiftplay had the wrong Baron and Elder times, and ARAM had Dragon and Baron reminders.
 - AutoCoach stopped at startup without an AI provider, which also stopped the local alerts.
 - Item and champion data were downloaded once and never replaced after a patch.
 - The CS alert fired at 3 CS behind, less than one jungle camp.
 
 [FIX]
-Mode rules, five new situation alerts (numbers advantage, outnumbered, objective without enemy Smite, spend before objective, Baron buff), removal of conflicting alerts, Quiet Climb Mode, habit tracking with one goal, a folding game summary and a 6-hourly patch check.
+Five new situation alerts (numbers advantage, outnumbered, objective without enemy Smite, spend before objective, Baron buff), removal of conflicting alerts, Quiet Climb Mode, habit tracking with one goal, a folding game summary and a 6-hourly patch check.
 
 Status: automated tests, and a run of the real server and AutoCoach against a simulated Live Client. NOT calibrated and NOT verified in a real League game. Alert thresholds (1,300 gold, 10 CS, respawn lengths, cooldowns) are reasoned starting values.
 

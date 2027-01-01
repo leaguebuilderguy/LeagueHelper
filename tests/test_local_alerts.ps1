@@ -76,13 +76,13 @@ Assert-True (Test-ForcedTickAllowed -GameTime 1800) 'saved requests are released
 $script:inferencesThisGame = 39
 Assert-True (Test-ForcedTickAllowed -GameTime 2400) 'the full budget is available after 35:00'
 
-# --- Situations built from death timers, objectives, gold and mode rules ---
+# --- Situations built from death timers, objectives, and gold ---
 $ocExe = $null
 $script:dataDir = Join-Path ([System.IO.Path]::GetTempPath()) ('leaguehelper-alerts-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $script:dataDir | Out-Null
 function New-Match {
     # Dead: champion name -> respawn seconds. Events: extra Live Client events.
-    param([double]$Time, [hashtable]$Dead = @{}, $Events = @(), [double]$Gold = 200, [string]$Mode = 'CLASSIC', [int]$Map = 11, [int]$MyCs = 90, [int]$FoeCs = 90, [int]$FoeLevel = 10)
+    param([double]$Time, [hashtable]$Dead = @{}, $Events = @(), [double]$Gold = 200, [int]$MyCs = 90, [int]$FoeCs = 90, [int]$FoeLevel = 10)
     $players = @()
     foreach ($row in @(@('Me', 'Neeko', 'JUNGLE', 'ORDER'), @('A2', 'Ahri', 'MIDDLE', 'ORDER'), @('A3', 'Garen', 'TOP', 'ORDER'), @('A4', 'Jinx', 'BOTTOM', 'ORDER'),
                        @('E1', 'Lee Sin', 'JUNGLE', 'CHAOS'), @('E2', 'Zed', 'MIDDLE', 'CHAOS'), @('E3', 'Darius', 'TOP', 'CHAOS'), @('E4', 'Caitlyn', 'BOTTOM', 'CHAOS'))) {
@@ -93,7 +93,7 @@ function New-Match {
         $players += @{ riotId = ($row[0] + '#EUW'); riotIdGameName = $row[0]; championName = $row[1]; position = $row[2]; team = $row[3]; level = $level
             isDead = ($respawn -gt 0); respawnTimer = $respawn; scores = @{ creepScore = $cs; deaths = 1 }; items = @() }
     }
-    return (@{ gameData = @{ gameTime = $Time; gameMode = $Mode; mapNumber = $Map }
+    return (@{ gameData = @{ gameTime = $Time; gameMode = 'CLASSIC'; mapNumber = 11 }
         activePlayer = @{ riotId = 'Me#EUW'; riotIdGameName = 'Me'; riotIdTagLine = 'EUW'; currentGold = $Gold; level = 10 }
         allPlayers = $players; events = @{ Events = @($Events) } } | ConvertTo-Json -Depth 10 | ConvertFrom-Json)
 }
@@ -132,14 +132,6 @@ $baron = Get-Alerts (New-Match -Time 1510 -Events @(@{ EventName = 'BaronKill'; 
 Assert-True ((Get-Text $baron 'baron_buff') -match 'Enemy has Baron until 28:00') 'enemy Baron gives its end time'
 $unknownBaron = Get-Alerts (New-Match -Time 1510 -Events @(@{ EventName = 'BaronKill'; EventTime = 1500.0; KillerName = 'Minion' }))
 Assert-True (-not (Get-Text $unknownBaron 'baron_buff')) 'an unknown Baron killer is not guessed'
-
-# Mode rules
-Assert-True ((Get-NextObjective -Data (New-Match -Time 690 -Mode 'SWIFTPLAY') -GameTime 690).Kind -eq 'baron') 'Swiftplay Baron is expected at 12:00'
-Assert-True ($null -eq (Get-NextObjective -Data (New-Match -Time 470 -Mode 'SWIFTPLAY') -GameTime 470)) 'Swiftplay has no Void Grubs'
-$swift = Get-DragonObjectiveState -Data (New-Match -Time 800 -Mode 'SWIFTPLAY' -Events @((& $drake 400 'Me'), (& $drake 710 'Me')))
-Assert-True (($swift.Soul -eq 'ORDER') -and ($swift.DragonKind -eq 'elder') -and ($swift.DragonSpawn -eq 900)) 'Swiftplay soul is two drakes and Elder is at 15:00'
-Assert-True ($null -eq (Get-NextObjective -Data (New-Match -Time 290 -Mode 'ARAM' -Map 12) -GameTime 290)) 'ARAM has no Dragon reminders'
-Assert-True ((Get-Alerts (New-Match -Time 1500 -Mode 'ARAM' -Map 12 -Dead @{ 'Zed' = 30; 'Darius' = 30 })).Count -eq 0) 'ARAM gets no objective calls'
 
 # Noise
 Assert-True (-not (Get-Text (Get-Alerts (New-Match -Time 600 -MyCs 80 -FoeCs 90)) 'cs_behind_opponent')) 'two camps behind is not an alert'

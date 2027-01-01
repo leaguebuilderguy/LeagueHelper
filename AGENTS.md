@@ -51,6 +51,8 @@ Make better game decisions through useful, contextual and timely recommendations
 
 The application should identify situations that actually affect the outcome of games.
 
+The target is a skilled ranked solo-queue player with specialties, climbing up to Diamond. Ranked Summoner's Rift only, and an AI key is expected. See ADR-001 in docs/DECISIONS.md.
+
 Prioritize:
 - Game-state understanding.
 - Strategic opportunities.

@@ -94,28 +94,14 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup -y --no-progress
-      # Builds from a beta/ branch get their own version, so they can never be
-      # mistaken for the release that has the same number.
-      - name: Choose the build version
-        id: build
-        shell: pwsh
-        env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
-          $beta = $env:BRANCH -like 'beta/*'
-          if ($beta) { $version = "$version-beta.$env:GITHUB_RUN_NUMBER" }
-          "version=$version" >> $env:GITHUB_OUTPUT
-          "beta=$($beta.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-          Write-Host "Building LeagueHelper $version"
       - name: Build onedir EXE and installer
         shell: pwsh
-        run: ./tools/build_exe.ps1 -Version '${{ steps.build.outputs.version }}'
+        run: ./tools/build_exe.ps1
       - name: Verify the portable ZIP, a real install and an upgrade
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./tools/verify_packages.ps1 -TestInstall -Version '${{ steps.build.outputs.version }}'
+        run: ./tools/verify_packages.ps1 -TestInstall
       - name: Verify tray callbacks and downloaded-runtime recovery
         shell: pwsh
         run: |
@@ -192,9 +178,7 @@ jobs:
             }
           }
       # archive: false offers each file as it is, without another ZIP around it.
-      # A beta offers only the portable ZIP: its installer would replace the installed release.
       - name: Upload installer (default download)
-        if: steps.build.outputs.beta != 'true'
         uses: actions/upload-artifact@v7
         with:
           path: dist/LeagueHelper-Setup-*.exe

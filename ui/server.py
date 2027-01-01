@@ -886,38 +886,21 @@ def player_obj(p, mine, ap):
     return obj
 
 
-def objective_timers(mode, map_number, now, dragon_kills, baron_kills):
-    """Next Dragon/Elder and Baron spawn for this mode, used by both interfaces.
+def objective_timers(dragon_kills, baron_kills):
+    """Next Dragon/Elder and Baron spawn, used by both interfaces.
 
-    Mirrors Get-ObjectiveRules and Get-DragonSchedule in common.ps1. Swiftplay
-    values are from Riot's Swiftplay support page.
+    Mirrors Get-DragonSchedule in common.ps1.
     """
-    mode = str(mode or '').upper()
-    swift = mode == 'SWIFTPLAY'
-    if map_number not in (None, 0, 11) or (mode and not swift and mode not in ('CLASSIC', 'PRACTICETOOL', 'TUTORIAL')):
-        return {'rules': 'none', 'dragonNext': None, 'elderNext': False, 'baronNext': None, 'soulDrakes': None}
-    need = 2 if swift else 4
     drakes = {}
     last = None
     for kill in sorted(dragon_kills, key=lambda k: k['t']):
         last = kill
         if kill.get('type') != 'Elder' and kill.get('team'):
             drakes[kill['team']] = drakes.get(kill['team'], 0) + 1
-    soul = any(count >= need for count in drakes.values())
-    if last and last.get('type') == 'Elder':
-        elder, dragon = True, last['t'] + 360
-    else:
-        dragon = last['t'] + 300 if last else 300
-        elder = soul
-        if swift:
-            elder = soul or dragon >= 900 or (now or 0) >= 900
-            dragon = 900 if elder else dragon
-        elif soul:
-            dragon = last['t'] + 360
+    elder = bool(last) and (last.get('type') == 'Elder' or any(count >= 4 for count in drakes.values()))
     baron = max((k['t'] for k in baron_kills), default=None)
-    return {'rules': 'swiftplay' if swift else 'standard', 'dragonNext': dragon, 'elderNext': elder,
-            'baronNext': baron + 360 if baron is not None else (720 if swift else 1200),
-            'soulDrakes': need}
+    return {'dragonNext': last['t'] + (360 if elder else 300) if last else 300, 'elderNext': elder,
+            'baronNext': baron + 360 if baron is not None else 1200}
 
 
 def game_summary(me, my_team, enemy_team, now):
@@ -1058,8 +1041,7 @@ def build_state():
         'events': events[-10:],
         'dragonKills': dragon_kills,
         'baronKills': baron_kills,
-        'objectives': objective_timers(g.get('gameMode'), _num(g.get('mapNumber')), _num(g.get('gameTime')),
-                                       dragon_kills, baron_kills),
+        'objectives': objective_timers(dragon_kills, baron_kills),
         'summary': game_summary(next((p for p in my_team if p['me']), None), my_team, enemy_team,
                                 _num(g.get('gameTime'))),
     }
@@ -2430,7 +2412,7 @@ def build_focus(state=None):
     if modes['learning'] == 'off':
         return result
     state = build_state() if state is None else state
-    if state.get('status') != 'live' or (state.get('objectives') or {}).get('rules') == 'none':
+    if state.get('status') != 'live':
         return result
     focus = habits.choose_focus(build_habits(), modes['learning'])
     if not focus:

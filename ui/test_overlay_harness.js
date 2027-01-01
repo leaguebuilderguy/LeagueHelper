@@ -496,7 +496,7 @@ assert(sep.els.diagCard.style.display === 'none', 'troubleshooting hides when de
 // Game summary: slim while playing, open while dead and at the start.
 const info = loadOverlay('');
 const infoGame = extra => Object.assign({ status: 'live', inGame: true, time: 700, sessionId: 's1',
-  objectives: { rules: 'standard', dragonNext: 800, elderNext: false, baronNext: 1200 },
+  objectives: { dragonNext: 800, elderNext: false, baronNext: 1200 },
   summary: { kills: { mine: 5, enemy: 7 }, itemGoldDiff: -2100, down: { mine: 0, enemy: 1 }, meDead: false,
     opponent: { champ: '<b>Zed', csDiff: -12, levelDiff: 1, itemGoldDiff: null } } }, extra);
 const isOpen = () => info.els.infoCard.classList.contains('open');
@@ -518,10 +518,9 @@ info.T.applyFocus({ ok: true, focus: { goal: 'Recall earlier', progress: 'You ho
 assert(/Recall earlier/.test(info.els.infoGoal.innerHTML) && /class="watch"/.test(info.els.infoGoal.innerHTML), 'the goal and its warning are shown');
 info.T.applyGame(infoGame({ sessionId: 's2' }));
 assert(info.els.infoGoal.innerHTML === '', 'a goal from another game is not shown');
-info.T.applyGame(infoGame({ sessionId: 's2', objectives: { rules: 'none', dragonNext: null, elderNext: false, baronNext: null } }));
-assert(info.body.classList.contains('no-epic') && info.els.dragonVal.textContent === '--:--', 'modes without epic monsters hide the timers');
+assert(info.els.dragonVal.textContent === '1:40' && info.els.baronVal.textContent === '8:20', 'timers use the spawn times from the server');
 info.T.applyGame({ status: 'no_game', inGame: false });
-assert(info.els.infoCard.style.display === 'none' && !info.body.classList.contains('no-epic'), 'summary disappears after the game');
+assert(info.els.infoCard.style.display === 'none', 'summary disappears after the game');
 const offPref = loadOverlay('', { 'leaguehelper.overlay.preferences.v1': JSON.stringify({ infoMode: 'off' }) });
 offPref.T.applyGame(infoGame({ time: 20 }));
 assert(offPref.els.infoCard.style.display === 'none', 'the summary can be turned off');

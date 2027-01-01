@@ -72,9 +72,10 @@ class HabitTests(unittest.TestCase):
         self.assertEqual(rows['gold_on_death']['cleanStreak'], 3)
         self.assertNotEqual(report['focus'], 'gold_on_death')
 
-    def test_aram_short_and_open_games_are_ignored(self):
+    def test_other_modes_short_and_open_games_are_ignored(self):
         play(1, [(200, 1800, None)], mode='ARAM', map_number=12)
         play(2, [(200, 1800, None)], minutes=7)
+        play(4, [(200, 1800, None)], mode='URF')
         play(3, [(200, 1800, None)], end=False)
         self.assertEqual(self.report()[0]['games'], 0)
 
@@ -120,7 +121,7 @@ class HabitTests(unittest.TestCase):
         for n in range(1, 4):
             play(n, [(700, 1800, None)])
         session = play(9, [(300, 1500, None)], minutes=6, end=False)
-        state = {'status': 'live', 'sessionId': session, 'time': 400, 'objectives': {'rules': 'standard'},
+        state = {'status': 'live', 'sessionId': session, 'time': 400,
                  'myTeam': [{'me': True, 'gold': 100, 'dead': False, 'd': 1}]}
         focus = server.build_focus(state)['focus']
         self.assertEqual((focus['key'], focus['source'], focus['state']), ('gold_on_death', 'history', 'missed'))
@@ -150,30 +151,20 @@ class HabitTests(unittest.TestCase):
                 server.write_coach_modes(bad)
 
 
-class ModeRulesTests(unittest.TestCase):
-    def timers(self, mode='CLASSIC', now=0, drakes=(), barons=(), map_number=11):
-        return server.objective_timers(mode, map_number, now, list(drakes), list(barons))
+class GameSummaryTests(unittest.TestCase):
+    def timers(self, drakes=(), barons=()):
+        return server.objective_timers(list(drakes), list(barons))
 
     def drake(self, t, team='ORDER', kind='Fire'):
         return {'t': t, 'team': team, 'type': kind}
 
-    def test_standard(self):
+    def test_objective_timers(self):
         got = self.timers()
         self.assertEqual((got['dragonNext'], got['baronNext']), (300, 1200))
         soul = self.timers(drakes=[self.drake(t) for t in (300, 600, 900, 1200)])
         self.assertEqual((soul['elderNext'], soul['dragonNext']), (True, 1560))
-
-    def test_swiftplay(self):
-        self.assertEqual(self.timers('SWIFTPLAY')['baronNext'], 720)
-        soul = self.timers('SWIFTPLAY', 800, [self.drake(400), self.drake(710)])
-        self.assertEqual((soul['elderNext'], soul['dragonNext']), (True, 900))
-        elder = self.timers('SWIFTPLAY', 1000, [self.drake(950, kind='Elder')])
-        self.assertEqual(elder['dragonNext'], 1310)
-
-    def test_modes_without_epic_monsters(self):
-        for mode, number in (('ARAM', 12), ('CHERRY', 30), ('CLASSIC', 12)):
-            got = self.timers(mode, map_number=number)
-            self.assertEqual((got['rules'], got['dragonNext'], got['baronNext']), ('none', None, None))
+        elder = self.timers([self.drake(1600, kind='Elder')], [{'t': 1300}])
+        self.assertEqual((elder['dragonNext'], elder['baronNext']), (1960, 1660))
 
     def player(self, **extra):
         row = {'champ': 'Ahri', 'pos': 'MIDDLE', 'k': 1, 'd': 0, 'cs': 50, 'level': 6, 'value': 1000,
