@@ -163,6 +163,18 @@ The LeagueHelper window. It shows the same page that the local server gives a br
 
 tests/check_dashboard_window.py drives the real window on Windows in CI, from source and packaged.
 
+### tools/spell_timer.py
+
+Optional enemy summoner spell timers (ADR-029), off by default. desktop_app.py starts it as its own process (`--spell-timer`) while `enabled` is true in spell_timer.json, checks every 3 seconds, and stops trying after three early exits until the setting is switched off and on again. Output goes to logs/spelltimer.log.
+
+- It draws with Pillow into layered Win32 windows that are always on top and never activate, so clicks work without taking focus from League. The coaching overlay stays click-through.
+- ui/spelltimer.py holds the logic without a window: settings, cooldowns, ping reading, timers in game time. The server uses it too.
+- It polls GET /api/spell-timer and GET /api/game. Haste from boots comes from the current item texts. The Cosmic Insight tick (CI) appears only for enemies whose rune trees include Inspiration.
+- Unleashed Teleport (from 10:00) depends on level. For top laners the finished role quest is assumed because it cannot be seen. Smite and the extra Teleport from the top quest are not timed.
+- Chat reading captures the chosen area once a second while League is in front, and ignores lines whose chat time is more than 15 seconds old.
+
+tests/check_spell_timer.py clicks the real window in CI.
+
 ### tools/desktop_diagnostics.py
 
 Installed-app verification capture, started automatically in debug mode and otherwise opt-in. It persists a test session across app restarts, records selected desktop events and Pass/Fail/Blocked acceptance results, and exports a ZIP containing the run event log plus desktop.log and update.log rotations. It excludes credentials, user configuration, SQLite history, runtime game snapshots and screenshots. The user explicitly confirms before starting and exporting; desktop logs should be reviewed before sharing because child-process output may contain game-context details.
@@ -732,6 +744,7 @@ Contains user-specific configuration and runtime information, including:
 - timeline.db
 - overlay_layout.json
 - dashboard_window.json (place and size of the dashboard window)
+- spell_timer.json (optional spell timer settings) and spell_icons/ (Riot icons, one folder per patch)
 - debug.json (optional debug-mode override)
 - desktop_instance.json (PID of the running desktop instance)
 - webview/ (WebView2 profile data)
@@ -773,6 +786,8 @@ When investigating architecture, inspect these files first:
 - ui/swing.py
 - ui/packs.py
 - ui/gemini.py
+- ui/spelltimer.py
+- tools/spell_timer.py
 - tools/desktop_app.py
 - tools/dashboard_window.py
 - tools/build_matchup_packs.py

@@ -29,13 +29,14 @@ try:
 except ImportError:
     msvcrt = None
 if __package__:  # package context: keep one module identity (ui.*)
-    from . import debugmode, habits, packs, purchase, review, swing, timeline, trends, updater, gemini
+    from . import debugmode, habits, packs, purchase, review, spelltimer, swing, timeline, trends, updater, gemini
 else:  # direct script (python3 ui/server.py)
     import debugmode
     import habits
     import packs
     import purchase
     import review
+    import spelltimer
     import swing
     import timeline
     import trends
@@ -205,6 +206,7 @@ ITEM_DISPLAY = {}
 ITEM_COSTS = {}
 ITEM_INTO = {}
 PURCHASE_CATALOG = {}
+SPELL_HASTE = {}
 
 _UNSET = object()
 
@@ -473,7 +475,7 @@ def load_item_data(catalog=None):
 
 def refresh_asset_state():
     global CHAMPS, ITEMS, ITEM_NAMES, ITEM_DISPLAY, ITEM_COSTS, ITEM_INTO
-    global PURCHASE_CATALOG
+    global PURCHASE_CATALOG, SPELL_HASTE
     champ_obj = _try_catalog(CHAMP_FILE, 'champion')
     item_obj = _try_catalog(ITEM_FILE, 'item')
     if champ_obj:
@@ -491,6 +493,7 @@ def refresh_asset_state():
         ASSETS['itemVersion'] = None
         ASSETS['itemCount'] = 0
     ITEMS, ITEM_NAMES, ITEM_DISPLAY, ITEM_COSTS, ITEM_INTO = load_item_data(item_obj)
+    SPELL_HASTE = spelltimer.item_haste(item_obj)
     try:
         PURCHASE_CATALOG = purchase.load_catalog(item_obj) if item_obj else {}
     except Exception:
@@ -563,6 +566,45 @@ def write_coach_modes(payload):
         current['scoutNotes'] = payload['scoutNotes']
     _atomic_write_bytes(COACH_MODES_FILE, json.dumps(current, ensure_ascii=False, indent=2).encode('utf-8'))
     return {'ok': True, 'modes': current}
+
+
+_SPELL_TIMER_LOCK = threading.Lock()
+_SPELL_TIMER = {'previewUntil': 0.0, 'status': None, 'statusAt': 0.0}
+SPELL_TIMER_PREVIEW_SEC = 120.0
+SPELL_TIMER_SILENT_SEC = 15.0
+
+
+def build_spell_timer():
+    """Settings and state of the optional enemy summoner spell timers."""
+    now = time.monotonic()
+    with _SPELL_TIMER_LOCK:
+        running = _SPELL_TIMER['status'] is not None and now - _SPELL_TIMER['statusAt'] <= SPELL_TIMER_SILENT_SEC
+        return {'ok': True, 'settings': spelltimer.read_settings(DATA_DIR),
+                'preview': now < _SPELL_TIMER['previewUntil'],
+                'running': running, 'status': _SPELL_TIMER['status'] if running else None}
+
+
+def write_spell_timer(payload):
+    """Change settings, start or stop the preview, or take the window's status."""
+    if not isinstance(payload, dict):
+        raise ValueError('settings must be an object')
+    changes = dict(payload)
+    preview, status = changes.pop('preview', None), changes.pop('status', None)
+    if preview is not None and not isinstance(preview, bool):
+        raise ValueError('preview must be boolean')
+    if status is not None and not isinstance(status, dict):
+        raise ValueError('status must be an object')
+    with _SPELL_TIMER_LOCK:
+        if changes:
+            merged = spelltimer.merge_settings(spelltimer.read_settings(DATA_DIR), changes)
+            _atomic_write_bytes(os.path.join(DATA_DIR, spelltimer.SETTINGS_FILE),
+                                json.dumps(merged, indent=2).encode('utf-8'))
+        if preview is not None:
+            _SPELL_TIMER['previewUntil'] = time.monotonic() + SPELL_TIMER_PREVIEW_SEC if preview else 0.0
+        if status is not None:
+            _SPELL_TIMER['status'] = {key: str(status.get(key) or '')[:200] for key in ('chat', 'message', 'lastPing')}
+            _SPELL_TIMER['statusAt'] = time.monotonic()
+    return build_spell_timer()
 
 
 def load_pack(champ, role=None):
@@ -857,6 +899,8 @@ def player_obj(p, mine, ap):
             if isinstance(slot_value, dict) and slot_value.get('displayName'):
                 spells.append(slot_value['displayName'])
     champ = p.get('championName')
+    raw_spells = ss if isinstance(ss, dict) else {}
+    runes = p.get('runes') if isinstance(p.get('runes'), dict) else {}
     obj = {
         'champ': champ,
         'key': CHAMPS.get(champ, (champ or '').replace(' ', '')),
@@ -871,6 +915,12 @@ def player_obj(p, mine, ap):
         'value': value,
         'valueKind': 'inventory_catalog_value',
         'spells': spells,
+        'spellIds': [spelltimer.spell_id((raw_spells.get(slot) or {}).get('rawDisplayName')
+                                         or (raw_spells.get(slot) or {}).get('displayName'))
+                     for slot in ('summonerSpellOne', 'summonerSpellTwo') if isinstance(raw_spells.get(slot), dict)],
+        'treeIds': [runes[key].get('id') for key in ('primaryRuneTree', 'secondaryRuneTree')
+                    if isinstance(runes.get(key), dict)],
+        'spellHaste': max([SPELL_HASTE.get(i['id'], 0) for i in items or []], default=0),
         'team': p.get('team'),
         'me': mine,
         'dead': p.get('isDead') if isinstance(p.get('isDead'), bool) else None,
@@ -2789,6 +2839,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(list_packs())
         elif path == '/api/coach-modes':
             self._send(read_coach_modes())
+        elif path == '/api/spell-timer':
+            self._send(build_spell_timer())
         elif path == '/api/pack':
             query = urllib.parse.parse_qs(self.path.split('?', 1)[1]) if '?' in self.path else {}
             champ = (query.get('champ') or [''])[0]
@@ -2920,7 +2972,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0].rstrip('/')
         if path not in ('/api/plan/edit', '/api/events', '/api/coach-modes', '/api/update/check',
                         '/api/update/download', '/api/update/apply', '/api/gemini/key', '/api/gemini/test',
-                        '/api/advice/explain', '/api/game-review'):
+                        '/api/advice/explain', '/api/game-review', '/api/spell-timer'):
             self._send({'ok': False, 'error': 'not_found'}, code=404)
             return
         denial = check_write_request(self.headers)
@@ -2980,6 +3032,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 message = str(ex).replace('\\n', ' ')[:500]
                 self._send({'ok': False, 'error': 'gemini_connection_failed',
                             'message': message}, code=503)
+            return
+        if path == '/api/spell-timer':
+            try:
+                self._send(write_spell_timer(self._read_json_body(8192)))
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'invalid_settings', 'message': str(ex)}, code=400)
             return
         if path == '/api/coach-modes':
             try:

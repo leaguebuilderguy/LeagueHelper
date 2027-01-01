@@ -119,6 +119,10 @@ Actual execution on Windows, with the currently installed opencode, and in each 
 | OBS browser source (overlay) | OBS current version, 1280x720+ | Unverified rendering/sizing |
 | Ports | `LEAGUEHELPER_PORT` affects Python; launcher/AutoCoach default to 7777 | Declared; setting a different port requires the launcher and `AutoCoach.ps1` to be edited together |
 
+## Enemy summoner spell timers (optional)
+
+Off by default. Turn them on in Dashboard → Setup → **Enemy spell timers**. In a game, left click a spell on the small panel when it is used and right click to clear it. To start timers from teammates' pings, click **Set chat area** on the panel and drag a box around the chat (English client, League set to Borderless). Riot bans timers for enemy ultimates, so they are not included, and its rules do not say whether summoner spell timers are allowed. Use them at your own risk.
+
 ## Setup
 
 1. Installed app: start LeagueHelper; the dashboard opens in its own window. Closing it keeps coaching running in the tray, and a left click on the tray icon brings it back. Without the desktop app, run `Start-Ui.cmd` to open the same dashboard in a browser at http://127.0.0.1:7777.

@@ -31,7 +31,7 @@ if not getattr(sys, "frozen", False):
         sys.path.insert(0, _SOURCE_ROOT)
 
 from tools import dashboard_window, desktop_diagnostics, installer_updater, single_instance
-from ui import debugmode
+from ui import debugmode, spelltimer
 
 APP_NAME = "LeagueHelper"
 DEFAULT_PORT = 7777
@@ -43,6 +43,7 @@ QUIT_LIMIT_SECONDS = 45.0
 GAME_STATE_POLL_SECONDS = 3.0
 OVERLAY_DESTROY_TIMEOUT_SECONDS = 3.0
 CHILD_CLEANUP_NAMES = ("msedgewebview2.exe", "gemini_worker.exe", "leaguehelper_packs.exe")
+SPELL_TIMER_MAX_STARTS = 3  # then it stays off until it is switched on again
 AUTO_UPDATE_START_DELAY = 60.0
 AUTO_UPDATE_INTERVAL = 6 * 60 * 60.0
 AUTO_UPDATE_GAME_RETRY = 15 * 60.0
@@ -578,6 +579,9 @@ class DesktopSupervisor:
         self.server_job = None
         self.coach_process = None
         self.coach_job = None
+        self.spell_process = None
+        self.spell_job = None
+        self._spell_starts = 0
         self._lock = threading.RLock()
         self._shutdown = False
 
@@ -690,6 +694,36 @@ class DesktopSupervisor:
                 self.coach_job = None
             return self.start_autocoach()
 
+    def sync_spell_timer(self):
+        """Run the optional spell timer window exactly while its setting is on."""
+        with self._lock:
+            wanted = not self._shutdown and spelltimer.read_settings(self.data_dir)["enabled"]
+            running = self.spell_process is not None and self.spell_process.poll() is None
+            if not wanted:
+                self._spell_starts = 0
+                if self.spell_process is not None:
+                    self.stop_spell_timer()
+                return
+            if running or self._spell_starts >= SPELL_TIMER_MAX_STARTS:
+                return
+            self._spell_starts += 1
+            if self.spell_process is not None:
+                self.logger.warning("Spell timer ended by itself (exit %s)", self.spell_process.poll())
+                self.stop_spell_timer()
+            self.logger.info("Starting the spell timer")
+            entry = [] if getattr(sys, "frozen", False) else [str(Path(__file__).resolve())]
+            self.spell_process = self._spawn([sys.executable, *entry, "--spell-timer"], "spelltimer")
+            self.spell_job = self._assign_job(self.spell_process, "Spell timer")
+
+    def stop_spell_timer(self):
+        with self._lock:
+            process, job = self.spell_process, self.spell_job
+            self.spell_process = self.spell_job = None
+            if process is not None and process.poll() is None:
+                terminate_process_tree(process, self.logger)
+            if job is not None:
+                job.close()
+
     def start(self, health_timeout=SERVER_START_TIMEOUT):
         self.data_dir.mkdir(parents=True, exist_ok=True)
         seed_user_config(self.resources, self.data_dir)
@@ -718,6 +752,10 @@ class DesktopSupervisor:
                 return
             self._shutdown = True
             self.logger.info("Shutting down LeagueHelper")
+            try:
+                self.stop_spell_timer()
+            except Exception:
+                self.logger.exception("The spell timer could not be stopped")
             try:
                 if self.coach_process is not None:
                     stopped = terminate_process_tree(self.coach_process, self.logger)
@@ -1110,6 +1148,10 @@ class DesktopApplication:
             )
             self._sync_overlay_visibility_for_game(active)
             self.dashboard.game_changed(active)
+            try:
+                self.supervisor.sync_spell_timer()
+            except Exception:
+                self.supervisor.logger.exception("The spell timer could not be started or stopped")
 
     def _show_overlay_ui(self):
         """Show the overlay transparent and covering its display (GUI thread)."""
@@ -1892,14 +1934,11 @@ class DesktopApplication:
                 self._hotkey_thread.join(timeout=3)
 
 
-def _run_server_mode():
-    root = resource_root()
-    if str(root) not in sys.path:
-        sys.path.insert(0, str(root))
+def _prepare_child_output(label):
     if sys.stdout is None or sys.stderr is None:
         logs = resolve_data_dir() / "logs"
         logs.mkdir(parents=True, exist_ok=True)
-        handle = open(logs / "server.log", "a", encoding="utf-8", buffering=1)
+        handle = open(logs / (label + ".log"), "a", encoding="utf-8", buffering=1)
         if sys.stdout is None:
             sys.stdout = handle
         if sys.stderr is None:
@@ -1909,8 +1948,24 @@ def _run_server_mode():
             stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
         except (AttributeError, ValueError, OSError):
             pass
+
+
+def _run_server_mode():
+    root = resource_root()
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    _prepare_child_output("server")
     from ui import server
     server.main()
+
+
+def _run_spell_timer(self_test=False):
+    from tools import spell_timer
+    _prepare_child_output("spelltimer")
+    if self_test:
+        return spell_timer.self_test()
+    spell_timer.main(resolve_data_dir(), resolve_port())
+    return True
 
 
 def _self_test():
@@ -2006,6 +2061,7 @@ def main(argv=None):
     parser.add_argument("--disable-clickthrough", action="store_true",
                         help="debug overlay interaction without native click-through")
     parser.add_argument("--server", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--spell-timer", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.console and os.name == "nt" and sys.stdout is None:
@@ -2018,6 +2074,8 @@ def main(argv=None):
     if args.server:
         _run_server_mode()
         return 0
+    if args.spell_timer:
+        return 0 if _run_spell_timer(args.self_test) else 1
     if args.self_test:
         return 0 if _self_test() else 1
     try:

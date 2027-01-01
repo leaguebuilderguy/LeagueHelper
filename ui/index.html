@@ -793,6 +793,8 @@
   .setupcard .checkrow { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
   .setupcard .checkrow input { accent-color: var(--strong); }
   .updatecard .healthbig .hrow b { min-width: 84px; }
+  .spellopts { display: flex; flex-direction: column; gap: 8px; }
+  .spellopts[hidden] { display: none; }
 
   /* ─── MODAL ───────────────────────────────────────────────── */
   .modal { position: fixed; inset: 0; background: rgba(8,8,8,.78); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
@@ -1279,6 +1281,41 @@
           <div class="hrow"><b>overlay</b><a class="ovlbtn" id="overlayBtnSetup" href="/overlay" target="_blank" rel="noopener">open overlay preview</a></div>
         </div>
         <p class="note">Browser preview is read-only. Desktop overlay shortcuts: Ctrl+Shift+F9 fold/unfold the game summary, Ctrl+Shift+F10 show/hide, Ctrl+Shift+F11 edit/lock. In edit mode, move the whole overlay, move/scale cards, set opacity and choose a layout. Coaching prompts go to your selected model provider; the cost estimate covers OpenCode sessions only, not direct Gemini usage.</p>
+      </section>
+
+      <!-- Enemy summoner spell timers (optional, ADR-029) -->
+      <section class="setupcard" aria-labelledby="setupSpellTitle">
+        <h2 id="setupSpellTitle"><i class="ph-fill ph-timer" aria-hidden="true"></i>Enemy spell timers</h2>
+        <p>A small panel in the game for enemy Flash, Teleport and other summoner spells. Left click a spell when it is used, right click to clear it.</p>
+        <label class="checkrow"><input type="checkbox" id="spellEnabled" data-spell="enabled"> Use enemy spell timers</label>
+        <p class="note" id="spellRisk"><b>Use at your own risk.</b> Riot bans timers for enemy ultimates, so those are left out. Its rules do not say whether summoner spell timers are allowed.</p>
+        <div id="spellOptions" class="spellopts" hidden>
+          <label class="checkrow"><input type="checkbox" data-spell="chat"> Start timers from chat pings</label>
+          <p class="note">Reads only the chat area you choose, and only while League is in front. Nothing is saved or sent. Works with English chat and League set to Borderless.</p>
+          <label class="checkrow"><input type="checkbox" data-spell="ask"> Ask me when a ping is unclear</label>
+          <label class="checkrow"><input type="checkbox" data-spell="locked"> Lock the panel in place</label>
+          <div class="healthbig">
+            <div class="hrow"><b>show</b>
+              <select class="updatesel" data-spell="display" aria-label="what a running timer shows">
+                <option value="left">time left (4:12)</option>
+                <option value="back">game time it is back (18:40)</option>
+              </select>
+            </div>
+            <div class="hrow"><b>size</b>
+              <select class="updatesel" data-spell="size" aria-label="spell timer size">
+                <option value="small">small</option>
+                <option value="medium">medium</option>
+                <option value="large">large</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">Boots are counted automatically. <b>CI</b> appears only beside enemies who can have Cosmic Insight. Click it once if they do.</p>
+          <div class="btnrow">
+            <button class="mbtn" id="spellPreview">Show preview</button>
+            <button class="mbtn" id="spellArea" hidden>Choose chat area again</button>
+          </div>
+        </div>
+        <div class="statusline" id="spellStatus" role="status" aria-live="polite"></div>
       </section>
 
       <!-- Updates card -->
@@ -4488,6 +4525,61 @@ function updateBannerLater(){
   updateDismissedVersion = (isObj(info) && typeof info.latest === 'string' && info.latest) ? info.latest : 'update';
   renderUpdateBanner();
 }
+// ── enemy spell timers (Setup) ──
+let spellState = null;
+function renderSpellTimer(note){
+  const status = document.getElementById('spellStatus');
+  if (!status) return;
+  const s = spellState && spellState.settings;
+  document.querySelectorAll('[data-spell]').forEach(el => {
+    el.disabled = !s;
+    if (!s) return;
+    const value = s[el.getAttribute('data-spell')];
+    if (el.type === 'checkbox') el.checked = value === true;
+    else if (document.activeElement !== el) el.value = value;
+  });
+  document.getElementById('spellOptions').hidden = !(s && s.enabled);
+  document.getElementById('spellPreview').textContent = spellState && spellState.preview ? 'Hide preview' : 'Show preview';
+  document.getElementById('spellArea').hidden = !(s && s.chat && s.chatArea);
+  let text = '', cls = '';
+  const live = spellState && spellState.status;
+  if (note) { text = note; cls = 'err'; }
+  else if (!s) text = 'Checking…';
+  else if (!s.enabled) text = 'Off';
+  else if (!spellState.running) { text = 'Starting… It needs the LeagueHelper desktop app.'; cls = 'warn'; }
+  else if (live && live.message) { text = live.message; cls = 'warn'; }
+  else if (s.chat && !s.chatArea) { text = 'On. In your next game, click Set chat area on the panel and drag a box around the chat.'; }
+  else { text = live && live.chat === 'ok' ? 'On, reading chat.' : 'On.'; cls = 'ok'; }
+  if (live && live.lastPing && s && s.enabled) text += ' Last ping: ' + live.lastPing + '.';
+  status.textContent = text;
+  status.className = 'statusline ' + cls;
+}
+async function loadSpellTimer(){
+  try {
+    const r = await fetchJson('/api/spell-timer');
+    if (r.ok && isObj(r.json) && isObj(r.json.settings)) spellState = r.json;
+    renderSpellTimer();
+  } catch (e) { renderSpellTimer('Could not reach the local server.'); }
+}
+async function saveSpellTimer(change){
+  let failed = '';
+  try {
+    const r = await postJson('/api/spell-timer', change);
+    if (r.ok && isObj(r.json)) spellState = r.json;
+    else failed = 'Not saved' + (isObj(r.json) && r.json.message ? ': ' + r.json.message : '.');
+  } catch (e) { failed = 'Not saved. The local server did not answer.'; }
+  renderSpellTimer(failed);
+}
+document.querySelectorAll('[data-spell]').forEach(el => el.addEventListener('change', () =>
+  saveSpellTimer({ [el.getAttribute('data-spell')]: el.type === 'checkbox' ? el.checked : el.value })));
+document.getElementById('spellPreview').addEventListener('click', () => saveSpellTimer({ preview: !(spellState && spellState.preview) }));
+document.getElementById('spellArea').addEventListener('click', () => saveSpellTimer({ chatArea: null }));
+loadSpellTimer();
+setInterval(() => {
+  const view = document.getElementById('setupView');
+  if (view && !view.hidden && document.visibilityState === 'visible') loadSpellTimer();
+}, 3000);
+
 const updateChannelEl = document.getElementById('updateChannel');
 if (updateChannelEl) {
   updateChannelEl.value = updatePrefs.channel;

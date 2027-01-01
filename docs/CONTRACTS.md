@@ -677,6 +677,7 @@ Important GET endpoints include:
 - /api/packs
 - /api/pack
 - /api/coach-modes
+- /api/spell-timer
 - /api/gemini/status
 - /api/update
 - /api/update/log
@@ -706,6 +707,7 @@ Supported POST endpoints:
 - /api/gemini/test
 - /api/advice/explain
 - /api/game-review
+- /api/spell-timer
 
 Do not silently rename endpoints or change request and response structures.
 
@@ -753,6 +755,14 @@ GET /api/habits returns games, skipped, minGames, learning, focus (a habit key o
 It also returns pattern (additive) and patternMissing. pattern is null or has key (after_kill, death_chain, no_payoff, danger_window), title, evidence, next, hits, cases, lastGame (hits in the newest game, or null) and games: up to six `{champ, seconds, marks: [{t, clock, hit}]}`, newest first. patternMissing is games (too few recorded), none (nothing stands out), error, or empty when there is a pattern.
 
 GET /api/focus returns learning, quiet and focus. focus is null or has key, title, goal, evidence, source (history or starter), state (good, watch or missed) and progress.
+
+### Enemy summoner spell timers (additive)
+
+GET /api/spell-timer returns settings, preview (boolean), running (the timer window reported within 15 seconds) and status: null or `{chat, message, lastPing}`. chat is ok, problem or empty.
+
+POST /api/spell-timer takes any of the settings, plus preview (true shows example timers for two minutes) and status (sent by the timer window). It returns the same structure. An unknown or invalid value is a 400 and changes nothing.
+
+Each player in GET /api/game also has spellIds (Data Dragon ids in slot order, null when unknown), treeIds (primary and secondary rune tree ids) and spellHaste (summoner spell haste from items).
 
 ### HTTP security
 
@@ -981,6 +991,10 @@ Existing user configuration must survive application updates.
 ### dashboard_window.json
 
 Optional file in user storage: `{"x", "y", "width", "height", "maximized"}` in physical pixels. A missing, invalid or off-screen value falls back to a centred default. Written by the desktop app only.
+
+### spell_timer.json
+
+Optional file in user storage, written by the server only. Fields: enabled (false), chat (true), ask (true), display (left or back), size (small, medium or large), locked (false), x and y (screen pixels or null), chatArea ([left, top, right, bottom] in screen pixels or null). Missing or invalid fields use the default.
 
 ### Desktop command line
 
