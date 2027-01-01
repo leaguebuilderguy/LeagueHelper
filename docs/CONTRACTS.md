@@ -642,7 +642,7 @@ opencode-go/deepseek-v4.1-flash
 
 The environment variable LEAGUEHELPER_MODEL can override the file. A missing or invalid value falls back to the current configured value, which is also built into AutoCoach.
 
-This setting affects only the OpenCode path. The Gemini model is fixed in ui/gemini.py.
+A model saved in Setup (ai_provider.json) wins over both. This setting affects only the OpenCode path. The Gemini model is fixed in ui/gemini.py.
 
 Do not hardcode a model into unrelated components.
 
@@ -685,6 +685,7 @@ Important GET endpoints include:
 - /api/coach-modes
 - /api/spell-timer
 - /api/gemini/status
+- /api/ai-provider
 - /api/update
 - /api/update/log
 - /api/token
@@ -711,6 +712,8 @@ Supported POST endpoints:
 - /api/update/apply
 - /api/gemini/key
 - /api/gemini/test
+- /api/ai-provider
+- /api/ai-provider/test
 - /api/advice/explain
 - /api/game-review
 - /api/spell-timer
@@ -762,6 +765,12 @@ GET /api/habits returns games, skipped, minGames, learning, focus (a habit key o
 It also returns pattern (additive) and patternMissing. pattern is null or has key (after_kill, death_chain, no_payoff, danger_window), title, evidence, next, hits, cases, lastGame (hits in the newest game, or null) and games: up to six `{champ, seconds, marks: [{t, clock, hit}]}`, newest first. patternMissing is games (too few recorded), none (nothing stands out), error, or empty when there is a pattern.
 
 GET /api/focus returns learning, quiet and focus. focus is null or has key, title, goal, evidence, source (history or starter), state (good, watch or missed) and progress.
+
+### AI provider (additive)
+
+GET /api/ai-provider returns provider (auto, gemini or opencode), model (for OpenCode), active (gemini, opencode or null), opencodeFound and geminiKey (booleans). POST /api/ai-provider with `{"provider", "model"}` saves the choice and returns the same structure; an invalid value is a 400 and changes nothing. POST /api/ai-provider/test sends one short question through OpenCode and returns model, answer and latencyMs, or 503 with a message.
+
+GET /api/cost reports provider_untracked with provider opencode when OpenCode was picked in Setup.
 
 ### Enemy summoner spell timers (additive)
 
@@ -1002,6 +1011,10 @@ Optional file in user storage: `{"x", "y", "width", "height", "maximized"}` in p
 ### spell_timer.json
 
 Optional file in user storage, written by the server only. Fields: enabled (false), chat (true), ask (true), ultimates (false, test only), display (left or back), size (small, medium or large), locked (false), x and y (screen pixels or null), chatArea ([left, top, right, bottom] in screen pixels or null). Missing or invalid fields use the default.
+
+### ai_provider.json
+
+Optional file in user storage, written by the server: `{"provider": "opencode", "model": "claude-agent/haiku"}`. A missing or invalid file means auto. AutoCoach.ps1 reads provider with the same rule as ui/ai.py. It holds no login data.
 
 ### Desktop command line
 

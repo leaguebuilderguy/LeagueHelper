@@ -513,6 +513,10 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
+## v1.2.2: coach through OpenCode (2027-01-01)
+
+Setup can switch coaching to OpenCode 2 while the Gemini key stays saved. Status: tested with the real OpenCode 2.7.0 on Linux and a fake model. Check on Windows: the Claude Agent sign-in, the model name claude-agent/haiku, the time of one answer in Setup, and that no console window flashes in a game.
+
 ## v1.2.1: three window choices (2027-01-01)
 
 After a game Review opens behind other windows with a flashing taskbar button. AI advice shows "likely" or "guess" when the AI states medium or low confidence. That is the AI's own estimate; compare it with recorded games before trusting it. Check in a real game that the taskbar button flashes and League's end screen keeps the focus.

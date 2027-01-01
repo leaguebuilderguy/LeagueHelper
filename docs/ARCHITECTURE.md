@@ -16,7 +16,7 @@ It combines:
 - Local deterministic tactical detectors.
 - Champion, role and matchup knowledge.
 - Gemini-based AI coaching.
-- Optional OpenCode inference fallback.
+- Optional OpenCode inference, chosen in Setup or used when no Gemini key is saved.
 - A local Python dashboard and tactical interface.
 - A transparent, click-through Windows overlay.
 - Persistent coaching history and action delivery.
@@ -76,12 +76,10 @@ AutoCoach.ps1
     |       v
     |   Inference provider (one is chosen per request)
     |       |
-    |       +--> Gemini Interactions API (when a Gemini key file exists)
-    |       |       tools/gemini_worker.py
-    |       |       ui/gemini.py
+    |       +--> Gemini Interactions API (ui/gemini.py)
     |       |
-    |       +--> OpenCode CLI (when no Gemini key file exists)
-    |               agent/lol-coach.md (OpenCode agent instructions)
+    |       +--> OpenCode 2 CLI (chosen in Setup, or no Gemini key)
+    |       Both start through tools/gemini_worker.py and ui/ai.py
     |
     +--> coach_latest.json / death_latest.json / alert_latest.json
     |       |
@@ -429,7 +427,7 @@ AutoCoach assembles the coaching prompt from the following, in this order:
 - Current build intent (the matching PLAN line plus the non-PLAN notes).
 - Previous coaching readout.
 
-agent/lol-coach.md is not part of this prompt. OpenCode applies it as agent instructions, so the Gemini path does not receive it.
+agent/lol-coach.md is not part of this prompt and no provider receives it. Both providers get the same prompt.
 
 The champion pack is requested by champion and role. When the role is unknown, a pack for any role of that champion may be selected.
 
@@ -461,17 +459,17 @@ The API key is stored locally, protected with Windows DPAPI, in:
 gemini_api_key.dpapi
 ```
 
-The direct Gemini worker is used when that key file exists.
+Second provider: the OpenCode 2 command line program (`opencode`; the OpenCode desktop app alone is not enough).
 
-Fallback:
+ui/ai.py chooses the provider and is the only place that calls one. AutoCoach (through tools/gemini_worker.py, a name kept for packaging), the game review and advice explanations all use it.
 
-OpenCode CLI.
+- ai_provider.json, written by Setup, picks auto, gemini or opencode. auto means Gemini when a key is saved, else OpenCode when it is installed. A saved Gemini key stays saved when OpenCode is picked.
+- A failed request is not retried through the other provider.
+- Model: the choice in Setup, then LEAGUEHELPER_MODEL, then coach_model.txt, then a built-in default. `provider/model#variant` is allowed.
+- OpenCode gets the prompt through standard input, so its length is not limited by the Windows command line. It runs with `--standalone` in the user-data folder opencode/, where ui/ai.py writes a small agent that may use no tools. `--title` is always set; without it OpenCode makes a second AI call to name the session.
+- OpenCode does its own sign-in. LeagueHelper never reads or stores its logins.
 
-The fallback is chosen by configuration, not by failure. OpenCode is used only when no Gemini key file exists. A failed Gemini request, or a saved key with no usable Gemini worker, is not retried through OpenCode.
-
-On the OpenCode path, AutoCoach uses the model from LEAGUEHELPER_MODEL, then coach_model.txt, then a built-in default, and runs the lol-coach agent. The agent file must be available to OpenCode (install.ps1 asks the user to copy it into the OpenCode agent folder).
-
-The OpenCode path passes the whole prompt on the command line, capped at 28,000 characters (MaxCommandLineChars). Until 2027-01-01 the fixed text alone was larger than that. A simulated prompt is now about 11,000 characters, so it should fit. This was measured, not tried with OpenCode.
+Tested with the real OpenCode 2.7.0 for Linux and a fake local model. Not yet tested: OpenCode on Windows, and the Claude Agent provider.
 
 The provider boundary must remain independent of the coaching decision and output contracts.
 
@@ -746,6 +744,7 @@ Contains user-specific configuration and runtime information, including:
 - timeline.db
 - overlay_layout.json
 - dashboard_window.json (place and size of the dashboard window)
+- ai_provider.json (which AI answers) and opencode/ (working folder for OpenCode calls)
 - spell_timer.json (optional spell timer settings) and spell_icons/ (Riot icons, one folder per patch)
 - debug.json (optional debug-mode override)
 - desktop_instance.json (PID of the running desktop instance)
@@ -787,6 +786,7 @@ When investigating architecture, inspect these files first:
 - ui/habits.py
 - ui/swing.py
 - ui/packs.py
+- ui/ai.py
 - ui/gemini.py
 - ui/spelltimer.py
 - tools/spell_timer.py

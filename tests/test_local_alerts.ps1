@@ -238,6 +238,10 @@ Assert-True (-not (Get-CoachSettings).Quiet) 'a broken settings file does not st
 Assert-True (-not (Test-InferenceProvider)) 'no key and no OpenCode means local coaching'
 Set-Content -LiteralPath (Join-Path $script:dataDir 'gemini_api_key.dpapi') -Value 'x'
 Assert-True (Test-InferenceProvider) 'a key saved later is noticed'
+Assert-True ((Get-AiProviderChoice) -eq 'auto') 'no saved choice means automatic'
+Set-Content -LiteralPath (Join-Path $script:dataDir 'ai_provider.json') -Value '{"provider":"opencode","model":"claude-agent/haiku"}' -Encoding UTF8
+Assert-True (((Get-AiProviderChoice) -eq 'opencode') -and (Test-InferenceProvider)) 'OpenCode can be chosen while a Gemini key is saved'
+Remove-Item -LiteralPath (Join-Path $script:dataDir 'ai_provider.json')
 
 $match = New-Match -Time 285 -Dead @{ 'Neeko' = 12 } -Gold 900
 $context = Get-DeathContext -Data $match -Me $match.allPlayers[0] -ActivePlayer $match.activePlayer -DeathTime 280 -GameTime 285

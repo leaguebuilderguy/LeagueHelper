@@ -172,7 +172,7 @@ try {
     Write-Host "LeagueHelper $newVersion installed to $InstallDir"
     Write-Host ''
     Write-Host 'Next steps:'
-    Write-Host "  1. Copy the coach agent into opencode: $InstallDir\agent\lol-coach.md  ->  $env:USERPROFILE\.config\opencode\agent\lol-coach.md"
+    Write-Host "  1. Choose the AI in the dashboard under Setup: a Gemini key, or the OpenCode program (version 2)"
     Write-Host "  2. Start the dashboard:  $InstallDir\Start-Ui.cmd"
     Write-Host "  3. Start coaching:       $InstallDir\Start-AutoCoach.cmd"
     Write-Host '  Updates: re-run this installer, or use the dashboard update check between games.'

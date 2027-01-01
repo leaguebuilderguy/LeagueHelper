@@ -245,11 +245,11 @@ The current provider arrangement is:
 - Primary: Gemini Interactions API.
 - Fallback: OpenCode CLI.
 
-Fallback means OpenCode is used when no Gemini key is saved. There is currently no automatic switch after a failed Gemini request.
+OpenCode is used when the user picks it in Setup (ADR-031), or when no Gemini key is saved. There is currently no automatic switch after a failed Gemini request.
 
 Gemini API keys are protected locally using Windows DPAPI.
 
-The OpenCode model is controlled by coach_model.txt or the LEAGUEHELPER_MODEL environment variable. The Gemini model is fixed in ui/gemini.py.
+The OpenCode model is controlled by Setup, coach_model.txt or the LEAGUEHELPER_MODEL environment variable. The Gemini model is fixed in ui/gemini.py.
 
 The coaching engine must not become tightly coupled to one inference provider.
 
@@ -643,3 +643,14 @@ Decision:
 - The safety rules stay complete in every prompt: unknowns, ABSTAIN, no cooldowns, no claimed camps, no "ult now" (ADR-007, ADR-024).
 - New general text must replace other general text. Freed room goes to champion packs and live facts.
 - Basis: Google advises short, direct prompts for Gemini 3, and research finds that irrelevant text lowers reasoning accuracy (arXiv 2505.18761, tested on other models and maths problems). That our advice improved is not proven until compared in real games.
+
+## ADR-031: OpenCode Can Be Picked, With the User's Own Login
+
+Status: Accepted (requested by the user, 2027-01-01)
+
+Decision:
+
+- Setup has one choice for which AI answers. Picking OpenCode does not delete the Gemini key.
+- OpenCode may use the user's Claude plan only through its own Claude Agent provider, which runs the user's unmodified Claude Code. LeagueHelper has no Claude sign-in and never reads, stores or passes on its tokens.
+- Coaching through a Claude plan uses that plan's limits and is a grey area in Anthropic's terms. The user knows this. Review the terms again before sharing the app.
+- OpenCode version 2 is required.

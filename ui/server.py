@@ -29,8 +29,9 @@ try:
 except ImportError:
     msvcrt = None
 if __package__:  # package context: keep one module identity (ui.*)
-    from . import debugmode, habits, packs, purchase, review, spelltimer, swing, timeline, trends, updater, gemini
+    from . import ai, debugmode, habits, packs, purchase, review, spelltimer, swing, timeline, trends, updater, gemini
 else:  # direct script (python3 ui/server.py)
+    import ai
     import debugmode
     import habits
     import packs
@@ -619,8 +620,8 @@ def load_pack(champ, role=None):
 
 
 def opencode_active():
-    """Same rule as AutoCoach: OpenCode runs only without a Gemini key."""
-    return not gemini.has_key() and bool(shutil.which('opencode'))
+    """True when OpenCode answers because nothing else is set up (see ai.active)."""
+    return ai.read_settings()['provider'] != 'opencode' and ai.active() == 'opencode'
 
 
 def db_health():
@@ -1685,9 +1686,11 @@ def build_cost():
     # The cost database belongs to OpenCode. When Gemini is configured it is
     # the active provider, so querying OpenCode would report unrelated or
     # misleading schema errors instead of Gemini usage.
-    if gemini.has_key():
-        return {'ok': False, 'status': 'provider_untracked', 'provider': 'gemini',
-                'error': 'Gemini usage is not recorded by the OpenCode session database.',
+    # OpenCode 2, which the dashboard choice uses, keeps its usage elsewhere.
+    provider = ai.active()
+    if provider == 'gemini' or ai.read_settings()['provider'] == 'opencode':
+        return {'ok': False, 'status': 'provider_untracked', 'provider': provider,
+                'error': 'Usage is not recorded by the OpenCode session database.',
                 'cost': 0, 'lastTick': 0, 'ticks': 0, 'exact': False, 'estimate': True,
                 'sessionId': ctx.get('session'), 'window': {'start': start, 'end': end}}
     if not opencode_active():
@@ -2522,7 +2525,7 @@ def _start_game_review(result, data):
     # Only real endings. Restarting AutoCoach also closes a game, but it is still being played.
     if data.get('reason') not in ('game_over', 'no_game_timeout') or not result.get('gameId'):
         return
-    if gemini.has_key() and not read_coach_modes()['modes']['quiet']:
+    if ai.active() and not read_coach_modes()['modes']['quiet']:
         swing.review_in_background(result['gameId'])
 
 
@@ -2616,15 +2619,16 @@ def explain_advice(advice_id, question):
         'could change the recommendation. If the record cannot support a conclusion, say so. Do not reveal '
         'private chain-of-thought; provide only a brief evidence-based explanation.'
     )
-    answer = gemini.generate(prompt, timeout=90)
+    model = ai.model_name()
+    answer = ai.generate(prompt, timeout=90)
     answer = str(answer or '').strip()[:4000]
     if not answer:
-        raise RuntimeError('Gemini returned an empty explanation.')
-    saved = timeline.record_explanation(advice_id, question, answer, model=gemini.MODEL)
+        raise RuntimeError('The AI returned an empty explanation.')
+    saved = timeline.record_explanation(advice_id, question, answer, model=model)
     if not saved.get('ok'):
         raise RuntimeError('The explanation was generated but could not be saved to history.')
     return {'ok': True, 'status': 'explained', 'adviceId': int(record['id']),
-            'question': question, 'answer': answer, 'model': gemini.MODEL,
+            'question': question, 'answer': answer, 'model': model,
             'explanationId': saved.get('id')}
 
 
@@ -2843,6 +2847,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(build_health())
         elif path == '/api/debug':
             self._send(build_debug())
+        elif path == '/api/ai-provider':
+            self._send(ai.status())
         elif path == '/api/gemini/status':
             self._send({'ok': True, 'configured': gemini.has_key(), 'model': gemini.MODEL,
                         'provider': 'gemini'})
@@ -3039,7 +3045,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0].rstrip('/')
         if path not in ('/api/plan/edit', '/api/events', '/api/coach-modes', '/api/update/check',
                         '/api/update/download', '/api/update/apply', '/api/gemini/key', '/api/gemini/test',
-                        '/api/advice/explain', '/api/game-review', '/api/spell-timer'):
+                        '/api/advice/explain', '/api/game-review', '/api/spell-timer',
+                        '/api/ai-provider', '/api/ai-provider/test'):
             self._send({'ok': False, 'error': 'not_found'}, code=404)
             return
         denial = check_write_request(self.headers)
@@ -3099,6 +3106,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 message = str(ex).replace('\\n', ' ')[:500]
                 self._send({'ok': False, 'error': 'gemini_connection_failed',
                             'message': message}, code=503)
+            return
+        if path == '/api/ai-provider':
+            try:
+                self._send(ai.write_settings(self._read_json_body(4096)))
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'invalid_settings', 'message': str(ex)}, code=400)
+            return
+        if path == '/api/ai-provider/test':
+            try:
+                self._read_json_body(4096)
+                self._send(ai.test_opencode())
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'opencode_test_failed', 'message': str(ex)[:600]}, code=503)
             return
         if path == '/api/spell-timer':
             try:

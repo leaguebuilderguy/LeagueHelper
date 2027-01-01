@@ -62,8 +62,8 @@ LeagueHelper has two update paths, depending on how it was installed:
 
 ## Architecture
 
-- `AutoCoach.ps1` - PowerShell loop that polls the Live Client Data API, detects your deaths, and sends the game-state prompt directly to Gemini when a key is connected; OpenCode is the optional fallback.
-- `agent/lol-coach.md` - the coach agent (system prompt, output format, patch-scoped timers/numbers).
+- `AutoCoach.ps1` - PowerShell loop that polls the Live Client Data API, detects your deaths, and sends the game-state prompt to the AI chosen in Setup: Gemini directly, or OpenCode.
+- `agent/lol-coach.md` - older coach instructions, kept for reference; live coaching no longer sends them.
 - `Get-LiveGame.ps1` - compact game-state formatter (players, items, gold, timers, events).
 - `ui/server.py` + `ui/index.html` - small stdlib-only Python server + dashboard (no build step, no npm).
 - `build_intent.txt` - per-champion build plans (`PLAN[Warwick]: ...`). AutoCoach matches `PLAN[Champion]` and `PLAN[default]`; the UI parser also tolerates a legacy bare `PLAN: ...` default line, but the PowerShell path does not - keep using the bracketed form for parity.
@@ -80,7 +80,6 @@ Coaching is optional and provider-based. When `AutoCoach.ps1` runs, it sends the
 - The build-intent block read from `build_intent.txt`.
 - The champion-pack block when a reviewed pack exists for your champion and role: a section-budgeted subset of `knowledge/packs/*.json` (patch-scoped mechanics, decision rules, counters, item notes, derived math, heuristics, statistics and abstention conditions). The content manifest records the pack id/version and the bytes actually injected.
 - The previous coach readout (`coach_latest.txt`), so the model can build on it.
-- The coach agent instructions from `agent/lol-coach.md`.
 
 Nothing else from this repository is sent. If you do not want provider-bound prompts, do not run `AutoCoach.ps1`; the dashboard and local data collection still work (the coach and death panels stay empty). This version has no deterministic local-model mode.
 
@@ -100,7 +99,7 @@ Everything LeagueHelper stores is local and has no automatic expiry - delete the
 ## Requirements
 
 - Windows, League of Legends (the game must be running for data)
-- A Gemini API key entered in Dashboard → Setup (recommended), or [OpenCode](https://opencode.ai) configured as a fallback provider
+- A Gemini API key entered in Dashboard → Setup (recommended), or [OpenCode](https://opencode.ai) 2 (command line program) signed in to your own account
 - Python 3.10+ (standard library only)
 - PowerShell 5.1+ (uses `curl.exe`, present on Windows 10+)
 
@@ -113,7 +112,7 @@ Actual execution on Windows, with the currently installed opencode, and in each 
 | OS | Windows 10/11 | Declared; Linux/macOS unsupported (PowerShell collectors use `curl.exe`, `taskkill.exe`, `$env:TEMP`) |
 | PowerShell | 5.1+ | Declared; 7.x untested |
 | Gemini API | `gemini-3.8-flash` through the Interactions API | Implemented; live account access is verified when you save/test your own key |
-| opencode | optional fallback CLI with `run --agent --variant` and a configured provider | External assumption; CLI flags/model availability can change - unverified |
+| opencode | version 2 command line program with a signed-in provider | Tested with 2.7.0 on Linux and a fake model; Windows unverified |
 | Python | 3.10+ (stdlib only) | Declared |
 | Browsers (dashboard) | Chromium-family and Firefox current versions | Unverified rendering/behavior |
 | OBS browser source (overlay) | OBS current version, 1280x720+ | Unverified rendering/sizing |
@@ -128,19 +127,16 @@ Off by default. Turn them on in Dashboard → Setup → **Enemy spell timers**. 
 1. Installed app: start LeagueHelper; the dashboard opens in its own window. Closing it keeps coaching running in the tray, and a left click on the tray icon brings it back. Without the desktop app, run `Start-Ui.cmd` to open the same dashboard in a browser at http://127.0.0.1:7777.
 2. Open the **Setup** tab, paste your Gemini API key from Google AI Studio, and click **Save key & test**. LeagueHelper sends a real test request before saving; the dashboard reports success only after Gemini responds.
 3. On Windows, the key is encrypted for your Windows user with DPAPI and stored under `%LOCALAPPDATA%\LeagueHelper`. It is never displayed again or committed to the repository.
-4. Run `Start-AutoCoach.cmd`. AutoCoach uses Gemini directly when the key is present; OpenCode is an optional fallback when no Gemini key is configured.
+4. Run `Start-AutoCoach.cmd`. It uses the AI chosen in Dashboard > Setup.
 5. Optional: edit `build_intent.txt` to set per-champion plans. Use `PLAN[Champion]: Item -> Item ...` at the start of the line. AutoCoach matches `PLAN[Champion]` and falls back to `PLAN[default]`.
 
-Champion and item data are downloaded automatically from Data Dragon on first run. You do not need to copy the coach agent into an OpenCode config when using Gemini directly.
+Champion and item data are downloaded automatically from Data Dragon on first run.
 
 ### Using the Nunu dossier
 
-`knowledge/nunu-modern.md` is a reference document, not a runtime dependency. The live path (AutoCoach -> opencode -> agent) never reads it, so editing the dossier alone does not change coaching. To make its content affect live advice, copy the relevant lines where the model will actually see them:
+`knowledge/nunu-modern.md` is a reference document, not a runtime dependency. The live path never reads it. To make its content affect live advice, add the relevant lines to the champion pack.
 
-1. Paste the facts you care about into the `## Numbers` and rules sections of `agent/lol-coach.md` (or add a short "Nunu dossier excerpt" section to that file).
-2. Re-copy the updated agent into your opencode config (`~/.config/opencode/agent/lol-coach.md`).
-
-The numbers in both files are patch-scoped (currently patch 26.19, retrieved 2026-09-23). Nothing re-validates them at runtime; re-check them after every Riot patch before relying on them.
+Its numbers are patch-scoped (currently patch 26.19, retrieved 2026-09-23). Nothing re-validates them at runtime; re-check them after every Riot patch before relying on them.
 
 ### Using champion packs
 

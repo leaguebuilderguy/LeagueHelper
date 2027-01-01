@@ -1243,7 +1243,24 @@
           <button class="mbtn" id="geminiTestBtn" hidden>Test saved key</button>
         </div>
         <div class="statusline" id="geminiStatus" role="status" aria-live="polite">Checking Gemini setup…</div>
-        <p class="note">AutoCoach uses Gemini when a key is connected. The key is never displayed again or sent to LeagueHelper servers.</p>
+        <p class="note">The key is never displayed again or sent to LeagueHelper servers. Which AI answers is chosen in the next card.</p>
+      </section>
+
+      <!-- Which AI answers -->
+      <section class="setupcard" aria-labelledby="setupAiTitle">
+        <h2 id="setupAiTitle"><i class="ph-fill ph-plugs-connected" aria-hidden="true"></i>Which AI coaches you</h2>
+        <p>Use your Gemini key, or the OpenCode program signed in to your own account. Your Gemini key stays saved either way.</p>
+        <div class="btnrow">
+          <select id="aiProvider" class="updatesel" aria-label="which AI coaches you">
+            <option value="auto">Automatic (Gemini if a key is saved)</option>
+            <option value="gemini">Gemini</option>
+            <option value="opencode">OpenCode</option>
+          </select>
+          <input id="aiModel" type="text" autocomplete="off" spellcheck="false" aria-label="OpenCode model" placeholder="claude-agent/haiku" style="background:#0F0F0F;color:var(--text);border:1px solid var(--line-m);border-radius:var(--r-sm);padding:6px 10px;font-size:12px;" hidden>
+          <button class="mbtn primary" id="aiSaveBtn">Save</button>
+        </div>
+        <div class="statusline" id="aiStatus" role="status" aria-live="polite">Checking…</div>
+        <p class="note">With OpenCode, saving also sends one short test question and shows how long the answer took. It uses your plan's normal limit.</p>
       </section>
 
       <!-- Health card -->
@@ -1915,8 +1932,8 @@ function safeDiag(value){
 function localOnlyMessage(reason){
   const local = ' Local alerts still work.';
   if (reason === 'quiet') return 'AI coaching is off because Quiet Climb Mode is on.' + local + ' Turn it off in Tactics to get AI advice.';
-  if (reason === 'no_provider') return 'AI coaching is off because no Gemini key is connected.' + local + ' Open Setup and paste your key. AI advice then starts by itself.';
-  return 'AI coaching is off.' + local + ' Connect Gemini in Setup, or turn off Quiet Climb Mode in Tactics, to get AI advice.';
+  if (reason === 'no_provider') return 'AI coaching is off because no AI is connected.' + local + ' Open Setup and connect Gemini or OpenCode. AI advice then starts by itself.';
+  return 'AI coaching is off.' + local + ' Connect an AI in Setup, or turn off Quiet Climb Mode in Tactics, to get AI advice.';
 }
 function coachIdleMessage(liveNow, worker){
   if (!liveNow && state.inGame) return 'Live game data is delayed \u2014 waiting for the game client to answer.';
@@ -2594,6 +2611,49 @@ async function runGeminiCheck(useSaved){
 if (geminiConnectBtn) geminiConnectBtn.addEventListener('click', () => runGeminiCheck(false));
 if (geminiTestBtn) geminiTestBtn.addEventListener('click', () => runGeminiCheck(true));
 refreshGeminiStatus();
+
+const aiProvider = document.getElementById('aiProvider');
+const aiModel = document.getElementById('aiModel');
+const aiSaveBtn = document.getElementById('aiSaveBtn');
+const aiStatus = document.getElementById('aiStatus');
+
+function aiSummary(j){
+  if (j.active === 'opencode') return 'OpenCode answers now, with ' + j.model + '.' + (j.opencodeFound ? '' : ' But the OpenCode command line program was not found.');
+  if (j.active === 'gemini') return 'Gemini answers now.';
+  return 'No AI is connected.';
+}
+async function refreshAiProvider(){
+  try {
+    const j = await (await fetch('/api/ai-provider', { cache: 'no-store' })).json();
+    aiProvider.value = j.provider;
+    aiModel.value = j.model;
+    aiModel.hidden = j.provider !== 'opencode';
+    aiStatus.textContent = aiSummary(j);
+  } catch (e) {
+    aiStatus.textContent = 'Could not check which AI is active.';
+  }
+}
+async function saveAiProvider(){
+  aiSaveBtn.disabled = true;
+  aiStatus.textContent = 'Saving…';
+  try {
+    const saved = await postJson('/api/ai-provider', { provider: aiProvider.value, model: aiModel.value.trim() }, 10000);
+    if (!saved.ok || !saved.json || !saved.json.ok) throw new Error(saved.json && saved.json.message || 'not saved');
+    aiStatus.textContent = aiSummary(saved.json);
+    if (aiProvider.value !== 'opencode') return;
+    aiStatus.textContent = 'Saved. Asking OpenCode a test question…';
+    const test = await postJson('/api/ai-provider/test', {}, 130000);
+    if (!test.ok || !test.json || !test.json.ok) throw new Error(test.json && test.json.message || 'the test failed');
+    aiStatus.textContent = 'OpenCode works. ' + test.json.model + ' answered in ' + (test.json.latencyMs / 1000).toFixed(1) + ' seconds.';
+  } catch (e) {
+    aiStatus.textContent = 'Problem: ' + String(e && e.message ? e.message : e);
+  } finally {
+    aiSaveBtn.disabled = false;
+  }
+}
+aiProvider.addEventListener('change', () => { aiModel.hidden = aiProvider.value !== 'opencode'; });
+aiSaveBtn.addEventListener('click', saveAiProvider);
+refreshAiProvider();
 
 function setCdnVersion(v){
   if (!validVersion(v) || v === cdnVersion) return;
@@ -4026,7 +4086,7 @@ function renderSwing(j){
   const notes = {
     working: 'The AI is reviewing this game.',
     ready: 'Times are recorded, the explanation is the AI\'s',
-    basic: 'The largest recorded swing. ' + (j.canAsk ? '' : 'Connect Gemini in Setup for an explanation.'),
+    basic: 'The largest recorded swing. ' + (j.canAsk ? '' : 'Connect an AI in Setup for an explanation.'),
     not_enough_data: 'Too little of this game was recorded to find a deciding play.'
   };
   document.getElementById('swingTitle').textContent = `Last game: ${j.champ || 'unknown champion'}${result}`;
@@ -4227,10 +4287,11 @@ async function pollCost(){
     if (!j.ok) {
       const st = typeof j.status === 'string' ? j.status : 'no_game';
       if (st === 'no_game') { markPanel('cost', 'no_game', ''); setSourceAge('cost', null); setCost('$—', 'no game'); setPanelAge('costAge', 'idle', ''); return; }
-      if (st === 'provider_untracked' && j.provider === 'gemini') {
-        markPanel('cost', 'untracked', 'Gemini is active; usage is not currently collected.');
+      if (st === 'provider_untracked') {
+        const who = j.provider === 'opencode' ? 'OpenCode' : 'Gemini';
+        markPanel('cost', 'untracked', who + ' is active; usage is not currently collected.');
         setSourceAge('cost', null);
-        setCost('$—', 'Gemini usage not tracked');
+        setCost('$—', who + ' usage not tracked');
         setPanelAge('costAge', 'not tracked', 'idle');
         return;
       }
