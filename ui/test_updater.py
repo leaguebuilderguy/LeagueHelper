@@ -678,8 +678,8 @@ class StagedExtractionTests(unittest.TestCase):
             f.write('# fake helper')
         helper_dir = os.path.join(self.tmp.name, 'leaguehelper-apply-launch-failure')
         os.mkdir(helper_dir)
-        with mock.patch.object(updater, 'app_version', return_value='1.0.0'), \\
-                mock.patch.object(updater.tempfile, 'mkdtemp', return_value=helper_dir), \\
+        with mock.patch.object(updater, 'app_version', return_value='1.0.0'), \
+                mock.patch.object(updater.tempfile, 'mkdtemp', return_value=helper_dir), \
                 mock.patch.object(updater.subprocess, 'Popen', side_effect=OSError('launch failed')):
             with self.assertRaises(OSError):
                 updater._apply(payload)
