@@ -2,7 +2,7 @@
 
 Use this workflow for every off-meta or high-expression champion-role module. Research is manual and source-led; this repository does not scrape sites, ingest raw match datasets, or pretend that a public anecdote is a verified mechanic.
 
-For mid laners use the shorter `MID_CHAMPION_TEMPLATE.md` on top of these rules.
+For mid and jungle champions use the shorter `CHAMPION_TEMPLATE.md` on top of these rules.
 
 ## 1. Research identity
 

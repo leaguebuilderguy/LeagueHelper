@@ -23,7 +23,7 @@ jobs:
       - name: Test desktop supervisor (does not require GUI packages)
         run: python -m unittest discover -s tests -v
       - name: Test curated matchup compiler
-        run: python -m unittest tools.test_build_matchup_packs -v
+        run: python -m unittest tools.test_build_matchup_packs tools.test_champion_queue -v
       - name: Enforce curated matchup pack budgets
         run: python tools/build_matchup_packs.py --check
       - name: Validate champion packs

@@ -221,10 +221,15 @@ class SelectPackTests(unittest.TestCase):
             self.assertEqual(section['entries'], section['entries_total'], section['id'])
         self.assertIn('575+ suggests 4+ marks', text)
 
-    def test_mid_template_packs_reach_the_prompt_in_full(self):
-        for champion in ('Orianna', 'Azir', 'Akali', 'Katarina', 'Kayle'):
-            with self.subTest(champion=champion):
-                pack = packs.select_pack(champion, 'middle', require_role=True)
+    def test_template_packs_reach_the_prompt_in_full(self):
+        mids = ('Orianna', 'Azir', 'Akali', 'Katarina', 'Kayle', 'Ahri', 'Taliyah', 'Ekko',
+                'Sylas', 'Ezreal', 'Volibear', 'Renekton', 'Qiyana')
+        junglers = ('Rengar', 'Shaco', 'Dr. Mundo', 'Darius', 'Olaf', 'Volibear', 'Graves',
+                    'Kayn', 'Sylas', 'Zyra', 'Taliyah', 'Shyvana', 'Talon', 'Qiyana')
+        sheets = [(name, 'middle') for name in mids] + [(name, 'jungle') for name in junglers]
+        for champion, role in sheets:
+            with self.subTest(champion=champion, role=role):
+                pack = packs.select_pack(champion, role, require_role=True)
                 self.assertEqual(pack['champion'], champion)
                 self.assertEqual(pack['_violations'], [])
                 text, manifest = packs.pack_prompt(pack, with_manifest=True)

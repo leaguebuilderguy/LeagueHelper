@@ -1,0 +1,220 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "qiyana_jungle",
+  "champion": "Qiyana",
+  "roles": [
+    "jungle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Qiyana",
+    "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+    "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Jarvan IV, Rek'Sai, Xin Zhao",
+      "note": "**REFUSE** fair 1v1s — start when they are low.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    },
+    {
+      "name": "Two squishies near terrain",
+      "note": "**ENGAGE** E, Flash, R — the wall stuns both.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    },
+    {
+      "name": "Pantheon",
+      "note": "**STAY** out of melee — enter only to finish.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "Elements",
+      "value": "river Q roots, brush Q hides you 3s, wall Q hits 60% harder below half health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "resets Q. On camps wait for W before the second Q.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "Elements",
+      "value": "river Q roots, brush Q hides you 3s, wall Q hits 60% harder below half health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "resets Q. On camps wait for W before the second Q.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Gank with river Q first, then wall Q once they are under half.",
+      "preconditions": [
+        "level 3+"
+      ],
+      "triggers": [
+        "gank",
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Flank from outside vision; being seen first wastes the burst.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    },
+    {
+      "rule": "R only near wall, river or brush, on 2+ or a carry.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Fight on a finished item, never while holding its gold.",
+      "preconditions": [
+        "gold for an item"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Gank with river Q first, then wall Q once they are under half.",
+      "preconditions": [
+        "level 3+"
+      ],
+      "triggers": [
+        "gank",
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Flank from outside vision; being seen first wastes the burst.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    },
+    {
+      "rule": "R only near wall, river or brush, on 2+ or a carry.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Fight on a finished item, never while holding its gold.",
+      "preconditions": [
+        "gold for an item"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "unfair fights only: ambush, kill, use the gold at once.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "two lethality items before boots (Bastionbreaker, Cyclosword), then Edge of Night; Serylda's 5th.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "unfair fights only: ambush, kill, use the gold at once.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "two lethality items before boots (Bastionbreaker, Cyclosword), then Edge of Night; Serylda's 5th.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/qiyana/jungle",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2026-12-31. WEAK EVIDENCE: a 26.24 build page with some play advice plus a guide by a Gold player; the Grandmaster-claimed jungle build explains nothing."
+    }
+  ]
+}

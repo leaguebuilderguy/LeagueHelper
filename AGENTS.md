@@ -547,7 +547,7 @@ python -m unittest discover -s tests -v
 ## Curated matchup compiler tests
 
 ```powershell
-python -m unittest tools.test_build_matchup_packs -v
+python -m unittest tools.test_build_matchup_packs tools.test_champion_queue -v
 ```
 
 ## Curated pack budget validation

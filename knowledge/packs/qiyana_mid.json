@@ -1,0 +1,222 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "qiyana_mid",
+  "champion": "Qiyana",
+  "roles": [
+    "middle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Qiyana",
+    "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+    "https://www.mobafire.com/league-of-legends/build/s16-26-16-challenger-qiyana-mid-guide-yt-guides-at-end-622886"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Diana, Zoe",
+      "note": "**SURVIVE** near tower — dodge their first spell, no early trade.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-26-16-challenger-qiyana-mid-guide-yt-guides-at-end-622886",
+      "verified": false
+    },
+    {
+      "name": "LeBlanc",
+      "note": "**THROW** river Q, not brush Q — dodge W and E.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-26-16-challenger-qiyana-mid-guide-yt-guides-at-end-622886",
+      "verified": false
+    },
+    {
+      "name": "Zed, Yasuo",
+      "note": "**WAIT** for Zed R or Windwall — then use yours.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-26-16-challenger-qiyana-mid-guide-yt-guides-at-end-622886",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "Elements",
+      "value": "river Q roots, brush Q hides you 3s, wall Q hits 60% harder below half health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "resets Q: every full trade is Q, W, Q.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "Elements",
+      "value": "river Q roots, brush Q hides you 3s, wall Q hits 60% harder below half health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "resets Q: every full trade is Q, W, Q.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Qiyana",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Trade E, auto, brush Q, W, river Q: hidden then rooted, they cannot answer.",
+      "preconditions": [
+        "level 3+",
+        "brush and river near"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Poke first. Commit only when they are in kill range.",
+      "preconditions": [
+        "enemy above half health"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Clear the wave, then roam: fights near walls or river suit R.",
+      "preconditions": [
+        "level 6+",
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "E, Flash, R when two squishies stand near terrain.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Trade E, auto, brush Q, W, river Q: hidden then rooted, they cannot answer.",
+      "preconditions": [
+        "level 3+",
+        "brush and river near"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Poke first. Commit only when they are in kill range.",
+      "preconditions": [
+        "enemy above half health"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "Clear the wave, then roam: fights near walls or river suit R.",
+      "preconditions": [
+        "level 6+",
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "rule": "E, Flash, R when two squishies stand near terrain.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "one or two kills from river fights, then big ultimates; late she cannot one-shot everyone.",
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Profane Hydra, Cyclosword, Axiom Arc, Serylda's. Long game: Muramana, Death's Dance.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-26-16-challenger-qiyana-mid-guide-yt-guides-at-end-622886",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "one or two kills from river fights, then big ultimates; late she cannot one-shot everyone.",
+      "source": "https://www.mobafire.com/league-of-legends/build/im-not-arrogant-im-right-qiyana-26-16-guide-mid-jng-640016",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Profane Hydra, Cyclosword, Axiom Arc, Serylda's. Long game: Muramana, Death's Dance.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s16-26-16-challenger-qiyana-mid-guide-yt-guides-at-end-622886",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2026-12-31. Matchups and items: Challenger one-trick claim, 26.16. His written guide leaves trades and R to a video, so those calls lean on a Gold player's guide (26.16)."
+    }
+  ]
+}

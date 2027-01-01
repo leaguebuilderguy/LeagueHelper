@@ -8,87 +8,213 @@
     "jungle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://tdcoach.gg/en/guides/zyra",
-    "https://www.mobafire.com/league-of-legends/build/26-23-putting-the-jungle-in-jungle-zyra-632424",
-    "https://www.skill-capped.com/lol/guides/builds/zyra/jungle"
+    "https://wiki.leagueoflegends.com/en-us/Zyra",
+    "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+    "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "Seeds",
+      "value": "2 charges, last 60s and give vision; a large monster kill refunds one.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Zyra",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "knocks up after 2s; plants inside heal and gain health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Zyra",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "As one camp dies, place seeds on the next.",
+      "preconditions": [
+        "clearing"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "verified": false
+    },
+    {
+      "rule": "Gank: let ally CC land first, then E. Alone: Q plus plant to force the dash, then E.",
+      "preconditions": [
+        "lane has CC or enemy dash seen used"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "verified": false
+    },
+    {
+      "rule": "Arrive first and seed the entrances: you control space, you do not chase.",
+      "preconditions": [
+        "Dragon or Baron within 60s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "verified": false
+    },
+    {
+      "rule": "No frontline: no long fight. One E, then back off.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "fast clears, then make every objective entrance cost them health.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Liandry's first (Fated Ashes early), Sorcerer's. Zhonya's vs dive, Cryptbloom over Void Staff.",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Zyra change 26.21). WEAK EVIDENCE: no Challenger specialist found; guides are by a Diamond player (16.19) and by an author who says the guide is not high elo (26.23)."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "First clear",
-      "note": "**SEED** your starting camp before spawn — plants accelerate the opening clear.",
-      "source": "https://www.mobafire.com/league-of-legends/build/26-23-putting-the-jungle-in-jungle-zyra-632424",
+      "name": "Nocturne, Hecarim, Rengar",
+      "note": "**KEEP** E for their dive — plants at your own feet.",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
       "verified": false
     },
     {
-      "name": "Overextended lanes",
-      "note": "**SLOW** before rooting with E — improve catch reliability and allied follow-up.",
-      "source": "https://www.mobafire.com/league-of-legends/build/26-23-putting-the-jungle-in-jungle-zyra-632424",
+      "name": "Dr. Mundo, Kha'Zix",
+      "note": "**BLOCK** with plants — they stop cleavers and isolation.",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
       "verified": false
     },
     {
-      "name": "Dragon and Baron setups",
-      "note": "**PRE-PLANT** pit entrances before starting — zone approaches and protect objective access.",
-      "source": "https://www.mobafire.com/league-of-legends/build/26-23-putting-the-jungle-in-jungle-zyra-632424",
+      "name": "Rammus, Sejuani, Skarner",
+      "note": "**OUTCLEAR** them — you cannot duel tanks early.",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "Seeds",
+      "value": "2 charges, last 60s and give vision; a large monster kill refunds one.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Zyra",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "knocks up after 2s; plants inside heal and gain health.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Zyra",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "As one camp dies, place seeds on the next.",
+      "preconditions": [
+        "clearing"
+      ],
+      "triggers": [
+        "jungle"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "verified": false
+    },
+    {
+      "rule": "Gank: let ally CC land first, then E. Alone: Q plus plant to force the dash, then E.",
+      "preconditions": [
+        "lane has CC or enemy dash seen used"
+      ],
+      "triggers": [
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "verified": false
+    },
+    {
+      "rule": "Arrive first and seed the entrances: you control space, you do not chase.",
+      "preconditions": [
+        "Dragon or Baron within 60s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "verified": false
+    },
+    {
+      "rule": "No frontline: no long fight. One E, then back off.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "fast clears, then make every objective entrance cost them health.",
+      "source": "https://www.mobafire.com/league-of-legends/build/14-24-putting-the-jungle-in-jungle-zyra-632424",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Liandry's first (Fated Ashes early), Sorcerer's. Zhonya's vs dive, Cryptbloom over Void Staff.",
+      "source": "https://www.mobafire.com/league-of-legends/build/zyra-jungle-16-4-651093",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

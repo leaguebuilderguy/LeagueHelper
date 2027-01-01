@@ -1,0 +1,220 @@
+{
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "taliyah_mid",
+  "champion": "Taliyah",
+  "aliases": [],
+  "roles": [
+    "middle"
+  ],
+  "patch": "NOT_PATCH_VERIFIED",
+  "retrieved": "2027-01-01",
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Taliyah",
+    "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+    "https://www.mobafire.com/league-of-legends/build/patch-v25-18-taliyah-guide-emerald-mid-jungler-613089"
+  ],
+  "Mechanics": [
+    {
+      "name": "Boulder",
+      "value": "Q on Worked Ground: 10 mana and short cooldown, slows.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "locked for 3s after champion or tower damage: cast it before the fight.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Save mana: Q last hits, E only with W ready or to stop a dash.",
+      "preconditions": [
+        "no Lost Chapter"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "W when they stop to last-hit, into your E.",
+      "preconditions": [
+        "level 3+",
+        "player confirms W and E up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "Shove, then R or walk walls to a side lane. Strongest from level 9.",
+      "preconditions": [
+        "level 6+",
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "Fights: stay back, punish whoever steps too far. Watch the flank.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "survive lane, then out-rotate their mid; after item one do not sit idle.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Blackfire or Luden's, Lucidity, then Zhonya's vs assassins, Cryptbloom or Shadowflame.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "Derived_Maths": [],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (Taliyah E buffed in 26.21). WEAK EVIDENCE: guides are by Platinum and Emerald/Gold players (26.20 and 25.18)."
+    }
+  ],
+  "Abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "counters": [
+    {
+      "name": "Irelia, Yasuo, Fizz",
+      "note": "**DROP** E before they dash — it stuns them.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "name": "Syndra, Orianna, Xerath",
+      "note": "**FARM** at max range — kill them with jungle help.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "name": "Twisted Fate, Katarina",
+      "note": "**PUSH** when they leave — take plates and ping lanes.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    }
+  ],
+  "itemNotes": [],
+  "mechanics": [
+    {
+      "name": "Boulder",
+      "value": "Q on Worked Ground: 10 mana and short cooldown, slows.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "locked for 3s after champion or tower damage: cast it before the fight.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Taliyah",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Save mana: Q last hits, E only with W ready or to stop a dash.",
+      "preconditions": [
+        "no Lost Chapter"
+      ],
+      "triggers": [
+        "item"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "W when they stop to last-hit, into your E.",
+      "preconditions": [
+        "level 3+",
+        "player confirms W and E up"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "Shove, then R or walk walls to a side lane. Strongest from level 9.",
+      "preconditions": [
+        "level 6+",
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "rule": "Fights: stay back, punish whoever steps too far. Watch the flank.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "survive lane, then out-rotate their mid; after item one do not sit idle.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Blackfire or Luden's, Lucidity, then Zhonya's vs assassins, Cryptbloom or Shadowflame.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-20-taliyah-mid-guide-for-s16-653754",
+      "verified": false
+    }
+  ],
+  "statistics": [],
+  "derived": [],
+  "abstentions": [
+    {
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "olaf_jungle",
+  "champion": "Olaf",
+  "roles": [
+    "jungle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
+    "https://wiki.leagueoflegends.com/en-us/Olaf",
+    "https://www.mobafire.com/league-of-legends/build/olaf-urge-to-kill-rising-577240",
+    "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Amumu, Sejuani, Zac",
+      "note": "**INVADE** their second buff at 2:30-3:10 — they cannot duel.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "verified": false
+    },
+    {
+      "name": "Lee Sin, Kha'Zix",
+      "note": "**AVOID** early 1v1s — bring a lane with you.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "verified": false
+    },
+    {
+      "name": "Graves, Kindred, Vayne",
+      "note": "**WAIT** for ally CC — alone you get kited.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "R",
+      "value": "3s of CC immunity; each hit on a champion extends it.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "verified": false
+    },
+    {
+      "name": "Q",
+      "value": "pick the axe up for a near-instant reset. Slow lasts up to 3s at long range.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "R",
+      "value": "3s of CC immunity; each hit on a champion extends it.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "verified": false
+    },
+    {
+      "name": "Q",
+      "value": "pick the axe up for a near-instant reset. Slow lasts up to 3s at long range.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "R when you can already reach someone, not from far away.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "verified": false
+    },
+    {
+      "rule": "Gank: get close before the first axe. If it misses, leave.",
+      "preconditions": [
+        "lane has CC or enemy Flash seen used"
+      ],
+      "triggers": [
+        "gank",
+        "jungle"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
+      "verified": false
+    },
+    {
+      "rule": "R down: farm, hold, do not start.",
+      "preconditions": [
+        "player says R down"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
+      "verified": false
+    },
+    {
+      "rule": "Let a tank go in first; do not run in alone.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-urge-to-kill-rising-577240",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "R when you can already reach someone, not from far away.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://wiki.leagueoflegends.com/en-us/Olaf",
+      "verified": false
+    },
+    {
+      "rule": "Gank: get close before the first axe. If it misses, leave.",
+      "preconditions": [
+        "lane has CC or enemy Flash seen used"
+      ],
+      "triggers": [
+        "gank",
+        "jungle"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
+      "verified": false
+    },
+    {
+      "rule": "R down: farm, hold, do not start.",
+      "preconditions": [
+        "player says R down"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://mobalytics.gg/lol/champions/olaf/guide/jungle?src=blog",
+      "verified": false
+    },
+    {
+      "rule": "Let a tank go in first; do not run in alone.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/olaf-urge-to-kill-rising-577240",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "snowball early: invade slow duelists, take their camps, then Dragon with a lane.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "damage first, then Sterak's and Death's Dance; Maw or Spirit Visage vs AP.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "snowball early: invade slow duelists, take their camps, then Dragon with a lane.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "damage first, then Sterak's and Death's Dance; Maw or Spirit Visage vs AP.",
+      "source": "https://www.mobafire.com/league-of-legends/build/s13-destroy-soloq-with-olaf-udysof-challenger-olaf-598643",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last numbered Olaf change 26.13). WEAK EVIDENCE: the specialist guide is from December 2023, so the item line is old."
+    }
+  ]
+}

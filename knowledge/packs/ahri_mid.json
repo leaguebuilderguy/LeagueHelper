@@ -8,88 +8,217 @@
     "middle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/ahri/guide",
     "https://wiki.leagueoflegends.com/en-us/Ahri",
-    "https://www.onetricks.gg/champions/builds/Ahri",
-    "https://www.skill-capped.com/lol/guides/builds/ahri/mid/build-1"
+    "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+    "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "E",
+      "value": "12s cooldown at every rank: a missed Charm is a free window for them.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ahri",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "3 dashes; a takedown adds another and extends the time.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ahri",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "From fog, R into Charm on a lane without Flash or mobility.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up",
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    },
+    {
+      "rule": "Do not spend R just before Dragon or Baron.",
+      "preconditions": [
+        "objective within 60s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    },
+    {
+      "rule": "Base about 1 min before Dragon.",
+      "preconditions": [
+        "gold to spend"
+      ],
+      "triggers": [
+        "dragon"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065",
+      "verified": false
+    },
+    {
+      "rule": "Make Charm certain: R closer, or after ally CC. Often second in is best.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "picks with R, then safe side waves; at level 11 use R freely.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Malignance vs ranged or as only engage, Blackfire vs melee. Zhonya's vs Zed, Talon.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Ahri change 26.06). Guides labelled 26.24 and 26.23, both multi-season Challenger claims."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Immobile mid laners",
-      "note": "**HOLD E** for escapes — charm converts commitment into a pick.",
-      "source": "https://mobalytics.gg/lol/champions/ahri/guide",
+      "name": "Syndra, Viktor, Orianna",
+      "note": "**AVOID** long trades before 6 — Mercury's early into Syndra.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065",
       "verified": false
     },
     {
-      "name": "Side lanes after level six",
-      "note": "**SHOVE** before roaming with R — deny wave, create numbers advantage.",
-      "source": "https://mobalytics.gg/lol/champions/ahri/guide",
+      "name": "Irelia, Fizz, Akshan",
+      "note": "**HOLD** E for their jump — never push for free.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065",
       "verified": false
     },
     {
-      "name": "Front-to-back team fights",
-      "note": "**FLANK** from fog before Charming — reach carries without walking through frontline.",
-      "source": "https://mobalytics.gg/lol/champions/ahri/guide",
+      "name": "LeBlanc, Katarina",
+      "note": "**CHARM** their dash — that alone wins the trade.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "E",
+      "value": "12s cooldown at every rank: a missed Charm is a free window for them.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ahri",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "3 dashes; a takedown adds another and extends the time.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Ahri",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "From fog, R into Charm on a lane without Flash or mobility.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up",
+        "wave pushed"
+      ],
+      "triggers": [
+        "level"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    },
+    {
+      "rule": "Do not spend R just before Dragon or Baron.",
+      "preconditions": [
+        "objective within 60s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "objective"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    },
+    {
+      "rule": "Base about 1 min before Dragon.",
+      "preconditions": [
+        "gold to spend"
+      ],
+      "triggers": [
+        "dragon"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065",
+      "verified": false
+    },
+    {
+      "rule": "Make Charm certain: R closer, or after ally CC. Often second in is best.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-shoks-rank-1-challenger-ahri-guide-635065",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "picks with R, then safe side waves; at level 11 use R freely.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Malignance vs ranged or as only engage, Blackfire vs melee. Zhonya's vs Zed, Talon.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-pengs-ahri-guide-5-1mil-points-13x-challenger-648700",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "enemy cooldowns, waves, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

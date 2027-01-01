@@ -1,0 +1,227 @@
+{
+  "aliases": [],
+  "itemNotes": [],
+  "schema": "leaguehelper.pack.v2",
+  "authoringSchema": "leaguehelper.champion-role.v1",
+  "packId": "rengar_jungle",
+  "champion": "Rengar",
+  "roles": [
+    "jungle"
+  ],
+  "retrieved": "2027-01-01",
+  "patch": "NOT_PATCH_VERIFIED",
+  "sources": [
+    "https://wiki.leagueoflegends.com/en-us/Blast_Cone",
+    "https://wiki.leagueoflegends.com/en-us/Rengar",
+    "https://www.mobafire.com/league-of-legends/build/26-13-1300lp-challenger-jg-rengar-guide-625104",
+    "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+    "https://www.mobafire.com/league-of-legends/build/26-24-rengar-2026-mastery-in-depth-jungle-amp-top-guide-650588",
+    "https://www.mobafire.com/league-of-legends/build/rengar-jungle-full-in-depth-guide-chall-peak-rengar-otp-645366"
+  ],
+  "review": {
+    "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
+  },
+  "counters": [
+    {
+      "name": "Poppy",
+      "note": "**BAIT** her W first — it stops your leap mid-air.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+      "verified": false
+    },
+    {
+      "name": "Lee Sin, Nocturne, Karthus",
+      "note": "**SKIP** the early invade — take the far side instead.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+      "verified": false
+    },
+    {
+      "name": "Ekko, Lillia",
+      "note": "**INVADE** their opposite buff early — they are weak then.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+      "verified": false
+    }
+  ],
+  "Mechanics": [
+    {
+      "name": "Ferocity",
+      "value": "max 4, lost after 10s out of combat. A plant eats an empowered Q.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Rengar",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "heals part of the last 1.5s of damage: press after the burst. Empowered W removes CC.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Rengar",
+      "verified": false
+    }
+  ],
+  "mechanics": [
+    {
+      "name": "Ferocity",
+      "value": "max 4, lost after 10s out of combat. A plant eats an empowered Q.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Rengar",
+      "verified": false
+    },
+    {
+      "name": "W",
+      "value": "heals part of the last 1.5s of damage: press after the burst. Empowered W removes CC.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Rengar",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Stack to 4 on a small camp or plant, then leap. No stacks: do not start.",
+      "preconditions": [
+        "fight within 10s"
+      ],
+      "triggers": [
+        "jungle",
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rengar-jungle-full-in-depth-guide-chall-peak-rengar-otp-645366",
+      "verified": false
+    },
+    {
+      "rule": "R over a wall, land on a carry without Zhonya's or armor.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-13-1300lp-challenger-jg-rengar-guide-625104",
+      "verified": false
+    },
+    {
+      "rule": "Carry fully guarded: wait for CC to be used or take a side lane.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Stack to 4 on a small camp or plant, then leap. No stacks: do not start.",
+      "preconditions": [
+        "fight within 10s"
+      ],
+      "triggers": [
+        "jungle",
+        "gank"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/rengar-jungle-full-in-depth-guide-chall-peak-rengar-otp-645366",
+      "verified": false
+    },
+    {
+      "rule": "R over a wall, land on a carry without Zhonya's or armor.",
+      "preconditions": [
+        "level 6+",
+        "player confirms R up"
+      ],
+      "triggers": [
+        "level",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-13-1300lp-challenger-jg-rengar-guide-625104",
+      "verified": false
+    },
+    {
+      "rule": "Carry fully guarded: wait for CC to be used or take a side lane.",
+      "preconditions": [
+        "teams grouped"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "6 is the turn. One clean kill per fight, then leave. From 20:00 dying gives Baron.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-13-1300lp-challenger-jg-rengar-guide-625104",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "Red>Krugs>Raptors>Wolves>Gromp>Blue, chained to keep Ferocity.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-rengar-2026-mastery-in-depth-jungle-amp-top-guide-650588",
+      "verified": false
+    },
+    {
+      "name": "Plants",
+      "note": "Scryer's Bloom checks the bush; Blast Cone is a second entry.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Blast_Cone",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Profane Hydra; LDR vs armor; Edge of Night only vs key CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "6 is the turn. One clean kill per fight, then leave. From 20:00 dying gives Baron.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-13-1300lp-challenger-jg-rengar-guide-625104",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "Red>Krugs>Raptors>Wolves>Gromp>Blue, chained to keep Ferocity.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-24-rengar-2026-mastery-in-depth-jungle-amp-top-guide-650588",
+      "verified": false
+    },
+    {
+      "name": "Plants",
+      "note": "Scryer's Bloom checks the bush; Blast Cone is a second entry.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Blast_Cone",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Profane Hydra; LDR vs armor; Edge of Night only vs key CC.",
+      "source": "https://www.mobafire.com/league-of-legends/build/26-23-apex-predator-rengar-jungle-guide-build-game-plan-tips-amp-tricks-653856",
+      "verified": false
+    }
+  ],
+  "Statistics": [],
+  "statistics": [],
+  "Derived_Maths": [],
+  "derived": [],
+  "Abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "abstentions": [
+    {
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
+    }
+  ],
+  "Patch_Validation": [
+    {
+      "status": "NOT_VALIDATED",
+      "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Rengar change 26.05). Guides labelled 26.24, 26.23, 26.13 and Jan 2025. The plant heuristic is our own inference from the plant facts; no guide states it."
+    }
+  ]
+}

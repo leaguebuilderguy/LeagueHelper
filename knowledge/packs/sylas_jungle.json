@@ -8,86 +8,231 @@
     "jungle"
   ],
   "patch": "NOT_PATCH_VERIFIED",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "review": {
     "status": "RESEARCHED_CONDITIONAL_UNVERIFIED",
-    "scope": "Three role-specific conditional exploits; no player habits, live ability observations, or patch-specific numeric claims."
+    "scope": "Champion template v2: three or more calls, two facts, three matchups, win plan, items. From guides whose ranks are self-described; not checked in the client."
   },
   "sources": [
-    "https://mobalytics.gg/lol/champions/sylas/guide/jungle",
-    "https://mobalytics.gg/lol/champions/sylas/guide/mid?s_role=MID"
+    "https://wiki.leagueoflegends.com/en-us/Sylas",
+    "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+    "https://www.skill-capped.com/lol/guides/builds/sylas/jungle"
   ],
-  "Mechanics": [],
-  "Decision_Rules": [],
-  "Heuristics": [],
+  "Mechanics": [
+    {
+      "name": "Passive",
+      "value": "each ability stores one empowered attack, max 3, 4s. Auto after every ability.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "holds a stolen ultimate 90s; same target again only after twice its cooldown.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    }
+  ],
+  "Decision_Rules": [
+    {
+      "rule": "Early ganks decide this pick. E then Q, auto between.",
+      "preconditions": [
+        "level 2-3",
+        "lane has CC or is pushed up"
+      ],
+      "triggers": [
+        "gank",
+        "level"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    },
+    {
+      "rule": "Steal for the coming fight, not the last kill: engage or CC beats damage.",
+      "preconditions": [
+        "level 6+",
+        "Dragon or Baron within 90s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "rule": "W late: it heals more the lower you are.",
+      "preconditions": [
+        "in a fight"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/mid/dy5xp9g1jxqt",
+      "verified": false
+    },
+    {
+      "rule": "Late: stay grouped, no side lane alone.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    }
+  ],
+  "Heuristics": [
+    {
+      "name": "Win plan",
+      "note": "snowball ganks early; slow clears do not catch up by themselves.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "cast an ability while walking so you arrive with charges.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Dark Seal, Rocketbelt, Riftmaker, then Zhonya's. Mercury's vs heavy AP or CC.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    }
+  ],
   "Statistics": [],
   "Derived_Maths": [],
   "Patch_Validation": [
     {
       "status": "NOT_VALIDATED",
       "scope": "Patch-sensitive mechanics, numeric breakpoints, matchup rates and exact timings.",
-      "checkedOn": "2026-12-31",
-      "notes": "Conditional strategy only; validate patch-sensitive claims before promoting."
+      "checkedOn": "2027-01-01",
+      "notes": "Ability facts read on the wiki 2027-01-01 (last Sylas change 26.20). Specialist guide updated 2026-08-31 but still names removed items, so items come from a 26.24 build page."
     }
   ],
   "Abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ],
   "counters": [
     {
-      "name": "Overextended lanes",
-      "note": "**GANK** with E2 gap-close — convert early burst into lane priority.",
-      "source": "https://mobalytics.gg/lol/champions/sylas/guide/jungle",
+      "name": "Stronger early duelists",
+      "note": "**LEAVE** that Scuttle — take the other one.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
       "verified": false
     },
     {
-      "name": "Teams with strong ultimates",
-      "note": "**STEAL** the fight-winning ultimate before objective setup — amplify your team's engage.",
-      "source": "https://mobalytics.gg/lol/champions/sylas/guide/jungle",
+      "name": "Amumu, Malphite, Sejuani",
+      "note": "**STEAL** before the fight — open with their engage.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
       "verified": false
     },
     {
-      "name": "Low-value gank windows",
-      "note": "**FARM** nearby camps instead — protect jungle experience while waiting for setup.",
-      "source": "https://mobalytics.gg/lol/champions/sylas/guide/jungle",
+      "name": "Mobile laners, no ally CC",
+      "note": "**SKIP** that gank — E2 must land alone.",
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
       "verified": false
     }
   ],
   "itemNotes": [],
-  "mechanics": [],
-  "decisionRules": [],
-  "heuristics": [],
+  "mechanics": [
+    {
+      "name": "Passive",
+      "value": "each ability stores one empowered attack, max 3, 4s. Auto after every ability.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    },
+    {
+      "name": "R",
+      "value": "holds a stolen ultimate 90s; same target again only after twice its cooldown.",
+      "source": "https://wiki.leagueoflegends.com/en-us/Sylas",
+      "verified": false
+    }
+  ],
+  "decisionRules": [
+    {
+      "rule": "Early ganks decide this pick. E then Q, auto between.",
+      "preconditions": [
+        "level 2-3",
+        "lane has CC or is pushed up"
+      ],
+      "triggers": [
+        "gank",
+        "level"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    },
+    {
+      "rule": "Steal for the coming fight, not the last kill: engage or CC beats damage.",
+      "preconditions": [
+        "level 6+",
+        "Dragon or Baron within 90s"
+      ],
+      "triggers": [
+        "dragon",
+        "baron",
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    },
+    {
+      "rule": "W late: it heals more the lower you are.",
+      "preconditions": [
+        "in a fight"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/mid/dy5xp9g1jxqt",
+      "verified": false
+    },
+    {
+      "rule": "Late: stay grouped, no side lane alone.",
+      "preconditions": [
+        "25:00+"
+      ],
+      "triggers": [
+        "teamfight"
+      ],
+      "source": "https://www.mobafire.com/league-of-legends/build/challenger-sylas-guide-mid-jungle-support-top-544319",
+      "verified": false
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Win plan",
+      "note": "snowball ganks early; slow clears do not catch up by themselves.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    },
+    {
+      "name": "Clear",
+      "note": "cast an ability while walking so you arrive with charges.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    },
+    {
+      "name": "Items",
+      "note": "Dark Seal, Rocketbelt, Riftmaker, then Zhonya's. Mercury's vs heavy AP or CC.",
+      "source": "https://www.skill-capped.com/lol/guides/builds/sylas/jungle",
+      "verified": false
+    }
+  ],
   "statistics": [],
   "derived": [],
   "abstentions": [
     {
-      "when": "exact damage, cooldown or lethal threshold",
-      "missing": "current-patch sourced mechanics and live ability state",
-      "reason": "Never invent numeric thresholds or enemy cooldowns."
-    },
-    {
-      "when": "gank, invade, dive or roam timing",
-      "missing": "lane state, ally follow-up, enemy location and vision",
-      "reason": "Live Client data does not expose wave state or fog-of-war."
-    },
-    {
-      "when": "opponent habit, duo, OTP or playstyle claim",
-      "missing": "trusted external match-history scouting data",
-      "reason": "Only assert profile traits when sourced from a permitted scouting provider."
+      "when": "cooldowns, camps, plants, wards, positions",
+      "missing": "not in live data",
+      "reason": "make it conditional."
     }
   ]
 }

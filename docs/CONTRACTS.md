@@ -523,6 +523,8 @@ The compiler:
 - Initially marks new matchup research unverified.
 - Writes into knowledge/packs/.
 
+Optional record fields that the compiler ignores: `evidence` (`level`: strong, medium or weak; `gap`: one sentence) and `ownerReviewed` (date). `tools/champion_queue.py` reads them together with `knowledge/matchups/champion_pool.json` (schema `leaguehelper.champion-pool.v1`: champion, role, priority 1-3) to rank which sheet needs work next. Both are development tools; the app does not read them.
+
 The compiler is offline. It does not research or fetch external websites.
 
 Research and source verification must happen separately.
