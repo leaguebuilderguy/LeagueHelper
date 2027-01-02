@@ -101,7 +101,8 @@ class TimelineTestCase(unittest.TestCase):
         self.assertEqual(detail['meta'], {})
         con = sqlite3.connect(path)
         try:
-            self.assertEqual(con.execute('PRAGMA user_version').fetchone()[0], 3)
+            self.assertEqual(con.execute('PRAGMA user_version').fetchone()[0], timeline.SCHEMA_VERSION)
+            self.assertEqual(con.execute('SELECT COUNT(*) FROM advice_marks').fetchone()[0], 0)
             columns = {row[1] for row in con.execute('PRAGMA table_info(inference)')}
             self.assertIn('reason', columns)
         finally:

@@ -2,6 +2,7 @@ import contextlib
 import json
 import math
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -18,7 +19,7 @@ DB_PATH = os.environ.get('LEAGUEHELPER_TIMELINE_DB') or os.path.join(DATA_DIR, '
 DEFAULT_BUDGET = int(os.environ.get('LEAGUEHELPER_INFERENCE_BUDGET', '40'))
 MAX_TEXT = 4000
 MAX_JSON = 8000
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 SAMPLE_LABEL = 'progress_sample'
 
 _lock = threading.Lock()
@@ -27,7 +28,9 @@ EVENT_KINDS = (
     'game_start', 'game_end', 'death', 'item', 'objective',
     'heartbeat', 'error', 'status', 'coverage_start', 'coverage_stop',
 )
-ADVICE_KINDS = ('coach', 'death', 'note')
+ADVICE_KINDS = ('coach', 'death', 'alert', 'note')
+MAX_MISSED = 500
+MARKS = ('right', 'wrong', 'obvious', 'late')
 INFERENCE_STATUS = ('started', 'ok', 'failed', 'timeout', 'skipped',
                     'cancelled', 'superseded')
 BUDGET_EXCLUDED = ('skipped', 'cancelled', 'superseded')
@@ -75,6 +78,10 @@ def _init(con):
         'CREATE TABLE IF NOT EXISTS advice_explanations ('
         ' id INTEGER PRIMARY KEY AUTOINCREMENT, advice_id INTEGER NOT NULL,'
         ' question TEXT NOT NULL, answer TEXT NOT NULL, model TEXT, created_at INTEGER NOT NULL);'
+        'CREATE TABLE IF NOT EXISTS advice_marks ('
+        ' advice_id INTEGER PRIMARY KEY, mark TEXT NOT NULL, marked_at INTEGER NOT NULL);'
+        'CREATE TABLE IF NOT EXISTS missed_plays ('
+        ' game_id INTEGER PRIMARY KEY, text TEXT NOT NULL, saved_at INTEGER NOT NULL);'
         'CREATE TABLE IF NOT EXISTS inference ('
         ' id INTEGER PRIMARY KEY AUTOINCREMENT, game_id INTEGER, request_id TEXT,'
         ' started_at INTEGER, finished_at INTEGER, status TEXT,'
@@ -410,6 +417,87 @@ def record_explanation(advice_id, question, answer, model=None):
         return {'ok': True, 'id': int(cur.lastrowid), 'adviceId': advice_id}
 
 
+def record_mark(advice_id, mark):
+    """Save the player's verdict on one piece of advice. None takes it back."""
+    if isinstance(advice_id, bool) or not isinstance(advice_id, int) or advice_id <= 0:
+        raise ValueError('valid advice id required')
+    if mark is not None and mark not in MARKS:
+        raise ValueError('mark must be one of %s, or null' % ', '.join(MARKS))
+    with _writer() as con:
+        row = con.execute('SELECT kind FROM advice WHERE id=?', (advice_id,)).fetchone()
+        if not row or row['kind'] == 'note':
+            return {'ok': False, 'error': 'advice_not_found'}
+        if mark is None:
+            con.execute('DELETE FROM advice_marks WHERE advice_id=?', (advice_id,))
+        else:
+            con.execute('INSERT OR REPLACE INTO advice_marks (advice_id, mark, marked_at)'
+                        ' VALUES (?,?,?)', (advice_id, mark, _now_ms()))
+        return {'ok': True, 'adviceId': advice_id, 'mark': mark}
+
+
+def record_missed(game_id, text):
+    """Save the player's note on a play the coach missed. An empty text removes it."""
+    if isinstance(game_id, bool) or not isinstance(game_id, int) or game_id <= 0:
+        raise ValueError('valid game id required')
+    if not isinstance(text, str) or len(text) > MAX_MISSED:
+        raise ValueError('text must have at most %d characters' % MAX_MISSED)
+    text = text.strip()
+    with _writer() as con:
+        if not con.execute('SELECT 1 FROM games WHERE id=?', (game_id,)).fetchone():
+            return {'ok': False, 'error': 'game_not_found'}
+        if text:
+            con.execute('INSERT OR REPLACE INTO missed_plays (game_id, text, saved_at)'
+                        ' VALUES (?,?,?)', (game_id, text, _now_ms()))
+        else:
+            con.execute('DELETE FROM missed_plays WHERE game_id=?', (game_id,))
+        return {'ok': True, 'gameId': game_id, 'missed': text}
+
+
+def _call_text(text):
+    """The instruction itself: the DO NOW line of an AI answer, else the whole text."""
+    line = re.search(r'^\W*DO NOW\W*:(.*)$', text or '', re.I | re.M)
+    return (line.group(1).strip(' *') if line else '') or (text or '').strip()
+
+
+def advice_marks(game_id=None):
+    """Advice of one finished game with the player's marks, newest game by default.
+
+    A restarted AutoCoach can split one session into several rows, so the whole
+    session counts as one game.
+    """
+    con = _read_connect()
+    try:
+        games = [dict(r) for r in con.execute(
+            'SELECT MAX(id) AS id, session_id, champ, MIN(started_at) AS started_at FROM games'
+            ' GROUP BY COALESCE(session_id, id) HAVING SUM(ended_at IS NULL)=0 ORDER BY MAX(id)')]
+        at = len(games) - 1
+        if game_id is not None:
+            at = next((i for i, g in enumerate(games) if g['id'] == game_id), -1)
+        if at < 0:
+            return {'ok': True, 'gameId': None, 'missed': '', 'calls': [], 'previousId': None, 'nextId': None}
+        game = games[at]
+        calls = []
+        for row in con.execute(
+                'SELECT a.id, a.t_game, a.kind, a.text, a.meta_json, m.mark FROM advice a'
+                ' LEFT JOIN advice_marks m ON m.advice_id=a.id'
+                " WHERE a.kind<>'note' AND a.game_id IN"
+                ' (SELECT id FROM games WHERE id=? OR session_id=?) ORDER BY a.t_game, a.id',
+                (game['id'], game['session_id'])):
+            try:
+                detector = json.loads(row['meta_json'] or '{}').get('detector')
+            except (AttributeError, TypeError, ValueError):
+                detector = None
+            calls.append({'id': row['id'], 't': row['t_game'], 'kind': row['kind'],
+                          'detector': detector, 'text': _call_text(row['text']), 'mark': row['mark']})
+        missed = con.execute('SELECT text FROM missed_plays WHERE game_id=?', (game['id'],)).fetchone()
+        return {'ok': True, 'gameId': game['id'], 'missed': missed['text'] if missed else '', 'champ': game['champ'],
+                'startedAt': game['started_at'], 'calls': calls,
+                'previousId': games[at - 1]['id'] if at > 0 else None,
+                'nextId': games[at + 1]['id'] if at + 1 < len(games) else None}
+    finally:
+        con.close()
+
+
 def advice_detail(advice_id):
     advice_id = _clean_int(advice_id)
     if advice_id is None or advice_id <= 0:
@@ -615,14 +703,16 @@ def recent(limit=50):
                 ' ORDER BY id DESC LIMIT ?', (game_id, limit)).fetchall()]
             advice = [dict(r) for r in con.execute(
                 'SELECT id, t_game, at_ts, kind, text, session_id FROM advice'
-                ' WHERE game_id=? ORDER BY id DESC LIMIT ?', (game_id, limit)).fetchall()]
+                " WHERE game_id=? AND kind<>'alert' ORDER BY id DESC LIMIT ?", (game_id, limit)).fetchall()]
+        # Instant alerts are many and have nothing to explain, so they would push the
+        # AI advice out of these lists. advice_marks() has them.
         events.reverse()
         advice.reverse()
         history = [dict(r) for r in con.execute(
             'SELECT a.id, a.game_id, g.champ, g.started_at, a.t_game, a.at_ts,'
             ' a.kind, a.text, a.session_id, a.meta_json'
             ' FROM advice a LEFT JOIN games g ON g.id=a.game_id'
-            ' ORDER BY a.id DESC LIMIT ?', (limit,)).fetchall()]
+            " WHERE a.kind<>'alert' ORDER BY a.id DESC LIMIT ?", (limit,)).fetchall()]
         for item in history:
             try:
                 meta = json.loads(item.get('meta_json') or '{}')

@@ -248,6 +248,8 @@ $context = Get-DeathContext -Data $match -Me $match.allPlayers[0] -ActivePlayer 
 Assert-True (($context.gold -eq 900) -and ($context.objective -eq 'Dragon') -and ($context.objectiveIn -eq 20) -and ($context.backAt -eq 297)) 'a death records gold, respawn and the next objective'
 $script:published = $null
 function Publish-Record { param($JsonPath, $TextPath, $Kind, $Status, $Text, $ErrorText, $ObservedGameTime, $Seq, $Extra, $SourceAgeSec) $script:published = @{ Kind = $Kind; Status = $Status; Text = $Text; Extra = $Extra } }
+$script:savedAdvice = @()
+function Send-TimelineEvent { param($Kind, $AdviceKind, $Text, $GameTime, $Data) $script:savedAdvice += "$AdviceKind $($Data.eventId) $($Data.source)" }
 $script:processedDeathKeys = @{}
 $script:lastDeathT = -1.0
 $script:activeDeath = [pscustomobject]@{ Key = 'k'; Clock = '4:40'; Killer = 'E1'; KilledByChampion = $true; Time = 280.0; GameTime = 285.0; Seq = 4; DetectedAtUtc = '' }
@@ -283,6 +285,7 @@ Assert-True (($script:published.Status -eq 'ok') -and ($script:published.Extra.s
 $script:published = $null
 Publish-DeathFailure -Death $script:activeDeath -Reason 'timeout'
 Assert-True ($null -eq $script:published) 'a second failure does not publish old facts as new'
+Assert-True (($script:savedAdvice -join ',') -eq 'death k local,death k2 local') 'each local death report is saved to history once'
 
 # Who gained from an event
 Update-Roster -Data $fed

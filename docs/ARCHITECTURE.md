@@ -561,13 +561,14 @@ Database:
 timeline.db
 ```
 
-The database uses SQLite schema version 3.
+The database uses SQLite schema version 4.
 
 It stores:
 - Games.
 - Events.
 - Advice, including optional decisionContext and compact decision summary metadata.
 - User-requested historical advice explanations.
+- The player's marks on advice and one note per game on a missed play.
 - Inference records.
 - Coverage intervals.
 - Quarantined records.
@@ -581,6 +582,8 @@ AutoCoach does not open the database. It sends records to POST /api/events, so h
 The timeline supports game review, historical analysis and future coaching-quality evaluation.
 
 Do not treat runtime JSON files as a replacement for the historical database.
+
+After a game the player can mark each AI call, death report and instant alert on the Review page as right, wrong, obvious or late. These marks measure the coach. No detector, threshold or prompt reads them yet.
 
 ### Habits and the in-game goal
 

@@ -698,6 +698,7 @@ Important GET endpoints include:
 - /api/timeline/current
 - /api/review
 - /api/review/latest
+- /api/advice/marks
 - /api/highlight
 
 HTML pages are served at /, /tactics and /overlay.
@@ -717,6 +718,8 @@ Supported POST endpoints:
 - /api/ai-provider
 - /api/ai-provider/test
 - /api/advice/explain
+- /api/advice/mark
+- /api/advice/missed
 - /api/game-review
 - /api/spell-timer
 - /api/overlay-settings
@@ -801,6 +804,14 @@ GET /api/notes returns notes, hidden (a count), suggestions, champions, sessionI
 
 POST /api/experience with `{"share": 0.42}` is sent by the desktop app. It is kept in memory only.
 
+### Marks on advice (additive)
+
+GET /api/advice/marks?gameId=<id> (default: last finished game) returns gameId, champ, startedAt, missed, previousId, nextId and calls: `{id, t, kind, detector, text, mark}` in game order. kind is coach, death or alert. text is the DO NOW line when there is one. mark is right, wrong, obvious, late or null. Rows of one session count as one game, and a game that is still running is left out.
+
+POST /api/advice/mark with `{"adviceId": 1, "mark": "late"}` saves one mark; null removes it. POST /api/advice/missed with `{"gameId": 1, "text": "..."}` saves one note per game (at most 500 characters); an empty text removes it. Errors: 400 bad_request, 404 advice_not_found or game_not_found.
+
+obvious and late both mean that the advice was correct. Marks are for measuring only: nothing in the coach reads them.
+
 ### HTTP security
 
 The server is loopback-only (it binds 127.0.0.1).
@@ -863,7 +874,7 @@ timeline.db
 Current schema version (PRAGMA user_version):
 
 ```text
-3
+4
 ```
 
 Current tables:
@@ -908,6 +919,18 @@ Current tables:
 - model
 - created_at
 
+### advice_marks
+
+- advice_id (primary key)
+- mark
+- marked_at
+
+### missed_plays
+
+- game_id (primary key)
+- text
+- saved_at
+
 ### inference
 
 - id
@@ -946,16 +969,16 @@ The database also uses indexes for session, game, event, advice, inference, inte
 
 The migration logic must preserve existing timeline data.
 
-Current migration behavior: missing tables and indexes are created, the inference.reason column is added to older databases, the advice_explanations table is added for historical Gemini explanations, and user_version is set to 3. Existing games, events, advice, inference and coverage rows are preserved. There is no protection against opening a database from a newer version.
+Current migration behavior: missing tables and indexes are created, the inference.reason column is added to older databases, the advice_explanations table is added for historical Gemini explanations, the advice_marks and missed_plays tables are added for the player's marks, and user_version is set to 4. Existing games, events, advice, inference and coverage rows are preserved. There is no protection against opening a database from a newer version.
 
 Stored values:
 - event kind: game_start, game_end, death, item, objective, heartbeat, error, status, coverage_start, coverage_stop. Any other kind is stored as status. This currently includes the kill, objective_taken, structure_taken, level_up and gold_spike events that AutoCoach sends.
-- advice kind: coach, death, note.
+- advice kind: coach, death, alert, note. alert is an instant alert; its meta has detector, category, phase, priorityScore and seq. A death row with meta source local was made without AI. Alerts are left out of history and advice in GET /api/timeline. A saved alert was published, which does not prove that it was on screen: a death report can outrank it.
 - inference status: started, ok, failed, timeout, skipped, cancelled, superseded.
 
 Heartbeat events labelled progress_sample carry cs, deaths, level, gold and role once per game minute. The server adds itemGoldDiff and teamKills when it stores them. They are left out of GET /api/timeline. Death events may also carry gold, objective and objectiveIn (seconds to the next spawn).
 
-Kill, objective_taken and structure_taken events carry side (mine, enemy or empty for unknown), and champion names in actor and target. game_end carries result (win, lose or empty). Advice kind note with meta type game_plan or swing_review holds the plan and the review.
+Kill, objective_taken and structure_taken events carry side (mine, enemy or empty for unknown), and champion names in actor and target. game_end carries result (win, lose or empty). game_start carries appVersion. Advice kind note with meta type game_plan or swing_review holds the plan and the review.
 
 Records whose session matches no game go to quarantine (coverage records are kept in intervals). Long text and JSON values are truncated.
 

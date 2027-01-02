@@ -1003,6 +1003,7 @@ function Publish-LocalDeathReport {
         observedAt = (Get-Date).ToUniversalTime().ToString('o'); died = $died; facts = @($facts); hypotheses = @()
         now = ''; next = $next; doNow = $do; role = $script:myPosition; source = 'local'
     }
+    $null = Send-TimelineEvent -Kind 'advice' -AdviceKind 'death' -Text $text -GameTime ([double]$Death.GameTime) -Data @{ clock = $Death.Clock; eventId = $Death.Key; source = 'local' }
     if ($AiError) { return }
     $script:processedDeathKeys[$Death.Key] = $true
     $script:lastDeathT = [math]::Max([double]$script:lastDeathT, [double]$Death.Time)
@@ -2955,6 +2956,8 @@ try {
                 phaseMultiplier = [double]$localAlert.PhaseMultiplier
                 priorityScore = [double]$localAlert.PriorityScore
             }
+            # Shown first, saved second: a slow server must not hold the alert back.
+            $null = Send-TimelineEvent -Kind 'advice' -AdviceKind 'alert' -Text $localAlert.Text -GameTime $gt -Data @{ detector = $localAlert.Detector; category = $localAlert.Category; phase = $localAlert.Phase; priorityScore = [double]$localAlert.PriorityScore; seq = [int]$script:seq }
         }
 
         Update-Workers

@@ -2664,6 +2664,9 @@ def ingest_event(payload):
     if kind == 'heartbeat' and payload.get('label') == timeline.SAMPLE_LABEL:
         _add_team_state(data)
         payload['data'] = data
+    if kind == 'game_start':
+        # Marks on advice only mean something together with the version that gave it.
+        payload['data'] = dict(data, appVersion=updater.app_version())
     result = timeline.record_event(kind, label=payload.get('label'), payload=payload.get('data'),
                                    t_game=t_game, session_id=session_id,
                                    champ=payload.get('champ'), mode=payload.get('mode'),
@@ -3061,6 +3064,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._send({'ok': True, 'advice': detail})
             else:
                 self._send({'ok': False, 'error': 'advice_not_found'}, code=404)
+        elif path == '/api/advice/marks':
+            query = urllib.parse.parse_qs(self.path.split('?', 1)[1]) if '?' in self.path else {}
+            raw = (query.get('gameId') or [''])[0]
+            if raw and not (raw.isascii() and raw.isdigit() and len(raw) < 16):
+                self._send({'ok': False, 'error': 'bad_request', 'message': 'invalid gameId'}, code=400)
+                return
+            self._send(timeline.advice_marks(int(raw) if raw else None))
         elif path == '/api/timeline/current':
             self._send(build_timeline_current())
         elif path == '/api/review/latest':
@@ -3142,7 +3152,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0].rstrip('/')
         if path not in ('/api/plan/edit', '/api/events', '/api/coach-modes', '/api/update/check',
                         '/api/update/download', '/api/update/apply', '/api/gemini/key', '/api/gemini/test',
-                        '/api/advice/explain', '/api/game-review', '/api/spell-timer',
+                        '/api/advice/explain', '/api/advice/mark', '/api/advice/missed', '/api/game-review', '/api/spell-timer',
                         '/api/overlay-settings', '/api/notes', '/api/experience',
                         '/api/ai-provider', '/api/ai-provider/test'):
             self._send({'ok': False, 'error': 'not_found'}, code=404)
@@ -3168,6 +3178,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Exception as ex:
                 self._send({'ok': False, 'error': 'explanation_failed',
                             'message': str(ex).replace('\\n', ' ')[:500]}, code=503)
+            return
+        if path in ('/api/advice/mark', '/api/advice/missed'):
+            try:
+                payload = self._read_json_body(4096)
+                if path == '/api/advice/missed':
+                    result = timeline.record_missed(payload.get('gameId'), payload.get('text'))
+                elif 'mark' not in payload:
+                    raise ValueError('mark required')
+                else:
+                    result = timeline.record_mark(payload.get('adviceId'), payload['mark'])
+                self._send(result, code=200 if result['ok'] else 404)
+            except ValueError as ex:
+                self._send({'ok': False, 'error': 'bad_request', 'message': str(ex)}, code=400)
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'mark_failed', 'message': str(ex)[:300]}, code=500)
             return
         if path == '/api/game-review':
             try:
