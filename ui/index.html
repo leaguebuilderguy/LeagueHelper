@@ -707,6 +707,18 @@
   .morelist .histlist li { max-height: none; font-size: var(--t-small); }
   .morelist .tllist, .morelist .trbody { max-height: none !important; overflow: visible !important; border: 0 !important; }
   .morelist .advice-explain { margin: 0 0 16px; }
+  .markrow { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .markrow > span { color: var(--dim); }
+  .markrow > p { margin: 0; font-size: var(--t-body); line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+  .markrow small { display: block; font-size: var(--t-small); color: var(--dim); }
+  .markrow.done > p { color: var(--dim); }
+  .markhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-bottom: 16px; color: var(--dim); }
+  .markhead p { flex: 1 1 320px; margin: 0; }
+  .markmiss { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .markmiss label { flex: 1 0 100%; color: var(--dim); }
+  .markmiss input { flex: 1 1 240px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line-m); border-radius: var(--r-sm); background: var(--card); color: var(--text); font: 400 var(--t-body)/1.4 var(--sans); }
+  #markStatus:not(:empty) { position: sticky; bottom: 0; padding: 8px 0; background: var(--bg); color: var(--text); }
+  @media (max-width: 760px) { .markrow { grid-template-columns: 48px minmax(0, 1fr); } .markrow .segment { grid-column: 2; justify-self: start; } }
 
   /* ─── SETUP ───────────────────────────────────────────────── */
   /* One subject at a time: the list on the left, its settings on the right. Every
@@ -1115,6 +1127,25 @@
     </section>
 
     <div class="morelist">
+    <!-- The player's verdict on each call. Measured only, nothing is tuned from it yet. -->
+    <details class="more" id="markDetails">
+      <summary>Mark the advice<span class="meta" id="markCount"></span></summary>
+      <section id="markPanel" aria-label="Mark the advice" hidden>
+        <div class="markhead">
+          <p>Obvious: correct, but you already knew. Late: correct, but too late to use. Press a mark again to remove it. Skip what you do not remember.</p>
+          <button class="mbtn" id="markPrev" type="button">Earlier game</button>
+          <button class="mbtn" id="markNext" type="button">Later game</button>
+        </div>
+        <div id="markList"></div>
+        <div id="markStatus" role="status" aria-live="polite"></div>
+        <form class="markmiss" id="markMissForm">
+          <label for="markMissed">A play the coach missed in this game</label>
+          <input id="markMissed" type="text" maxlength="500" placeholder="14:20, their jungler was dead and Dragon was free" autocomplete="off">
+          <button class="mbtn" id="markMissSave" type="submit">Save</button>
+        </form>
+      </section>
+    </details>
+
     <details class="more">
       <summary>More from this game<span class="meta" id="reviewGame"></span></summary>
       <div class="review" id="reviewPanel" style="display:none">
@@ -4066,6 +4097,98 @@ document.getElementById('swingAsk').addEventListener('click', async () => {
   button.disabled = false;
 });
 
+const MARKS = [['right', 'Right'], ['wrong', 'Wrong'], ['obvious', 'Obvious'], ['late', 'Late']];
+const MARK_KINDS = { coach: 'AI advice', alert: 'Instant alert', death: 'Death report' };
+let markGame = null, markGameId = null, markSeq = 0;
+function markRowsHtml(calls){
+  return calls.map(c => `<div class="markrow${c.mark ? ' done' : ''}"><span>${esc(tlClock(c.t))}</span>` +
+    `<p id="mark-${Number(c.id)}">${esc(String(c.text || ''))}<small>${esc(MARK_KINDS[c.kind] || String(c.kind))}</small></p>` +
+    `<span class="segment" role="group" aria-labelledby="mark-${Number(c.id)}">` +
+    MARKS.map(([key, label]) => `<button type="button" data-id="${Number(c.id)}" data-mark="${key}" aria-pressed="${c.mark === key}">${label}</button>`).join('') +
+    '</span></div>').join('');
+}
+function markSummary(j){
+  const marked = j.calls.filter(c => c.mark).length;
+  const day = num(j.startedAt) ? new Date(j.startedAt).toLocaleDateString() : '';
+  return [j.champ, day, `${marked} of ${j.calls.length} marked`].filter(Boolean).join(', ');
+}
+
+function renderMarks(j){
+  const panel = document.getElementById('markPanel'), list = document.getElementById('markList');
+  // Stay open for a game without advice, so the buttons can still lead to another one.
+  panel.hidden = !j || (!j.calls.length && j.previousId == null && j.nextId == null);
+  if (panel.hidden) return;
+  document.getElementById('markCount').textContent = markSummary(j);
+  document.getElementById('markPrev').disabled = j.previousId == null;
+  document.getElementById('markNext').disabled = j.nextId == null;
+  const miss = document.getElementById('markMissed');
+  // Never overwrite what is being typed for this game.
+  if (miss.dataset.game !== String(j.gameId) || miss.value === miss.dataset.saved) miss.value = j.missed || '';
+  miss.dataset.game = String(j.gameId);
+  miss.dataset.saved = j.missed || '';
+  // Only touch the list when it changed: rebuilding it drops keyboard focus.
+  const html = markRowsHtml(j.calls) || '<p class="note">No advice was saved in this game.</p>';
+  if (list.dataset.game === String(j.gameId) && list.markHtml === html) return;
+  const focused = list.contains(document.activeElement) ? document.activeElement.dataset : null;
+  list.innerHTML = list.markHtml = html;
+  list.dataset.game = String(j.gameId);
+  const again = focused && list.querySelector(`[data-id="${focused.id}"][data-mark="${focused.mark}"]`);
+  if (again) again.focus();
+}
+
+async function pollMarks(){
+  const seq = ++markSeq;
+  try {
+    const r = await fetchJson('/api/advice/marks' + (markGameId == null ? '' : '?gameId=' + markGameId), 8000);
+    // A press or another game chosen meanwhile makes this answer old.
+    if (seq !== markSeq || !r.ok || !isObj(r.json) || !Array.isArray(r.json.calls)) return;
+    markGame = r.json;
+    // The newest game is followed, not pinned, so the next match appears by itself.
+    if (markGame.nextId == null) markGameId = null;
+    renderMarks(markGame);
+  } catch (e) { /* keep the last list */ }
+}
+
+function showMarkGame(id){
+  if (id == null) return;
+  markGameId = id;
+  document.getElementById('markStatus').textContent = '';
+  pollMarks();
+}
+document.getElementById('markPrev').addEventListener('click', () => showMarkGame(markGame && markGame.previousId));
+document.getElementById('markNext').addEventListener('click', () => showMarkGame(markGame && markGame.nextId));
+document.getElementById('markMissForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const game = markGame, status = document.getElementById('markStatus');
+  if (!game || game.gameId == null) return;
+  const text = document.getElementById('markMissed').value.trim();
+  markSeq++;
+  let ok = false;
+  try { ok = (await postJson('/api/advice/missed', { gameId: game.gameId, text: text })).ok; } catch (e) { /* shown below */ }
+  markSeq++;
+  if (ok) { game.missed = text; if (markGame === game) document.getElementById('markMissed').dataset.saved = text; }
+  status.textContent = ok ? (text ? 'Note saved.' : 'Note removed.') : 'The note was not saved. Try again.';
+});
+document.getElementById('markList').addEventListener('click', async event => {
+  const button = event.target.closest('button[data-mark]');
+  const call = button && markGame && markGame.calls.find(c => c.id === Number(button.dataset.id));
+  if (!call) return;
+  const before = call.mark, status = document.getElementById('markStatus');
+  const mark = before === button.dataset.mark ? null : button.dataset.mark;
+  markSeq++;
+  call.mark = mark;
+  renderMarks(markGame);
+  status.textContent = '';
+  let ok = false;
+  try { ok = (await postJson('/api/advice/mark', { adviceId: call.id, mark: mark })).ok; } catch (e) { /* shown below */ }
+  markSeq++;
+  if (!ok) {
+    call.mark = before;
+    renderMarks(markGame);
+    status.textContent = 'The mark was not saved. Try again.';
+  }
+});
+
 let planEditorAvailable = null;
 
 function setPlanEditorState(err, status){
@@ -4987,6 +5110,7 @@ scheduleLoop(pollTrends, 15000);
 scheduleLoop(pollHabits, 30000);
 scheduleLoop(pollGamePlan, 5000);
 scheduleLoop(pollSwing, 15000);
+scheduleLoop(pollMarks, 15000);
 const trToggleEl = document.getElementById('trToggle');
 if (trToggleEl) trToggleEl.addEventListener('click', () => {
   trendsOpen = !trendsOpen;

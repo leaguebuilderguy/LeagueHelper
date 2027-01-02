@@ -517,6 +517,16 @@ Objective reminders still outrank fresher coach advice for up to 60 seconds. Cha
 
 Each round gets one dated entry: what was asked, what was built, what is not verified, what is next. Newest first.
 
+### 2027-01-02, marks on advice (not released yet)
+
+Asked: buttons to mark advice as right, wrong, obvious or late after a game (issue 44).
+
+Built: instant alerts and the factual death report are now saved to history with their game; before, they were lost. Review has "Mark the advice" with four buttons for each call, older games, and one note per game for a play the coach missed. The app version is stored with each game.
+
+Marks only measure. No threshold, alert or prompt changed.
+
+Not verified: a real League game on Windows. Objective reminders are not in the list, and a saved alert may have been hidden behind a death report.
+
 ### 2027-01-02, after v1.3.0 (not released yet)
 
 Removed the player board (names, scores, items, pictures) and the kill feed from the Live page. The user sees them as a second copy of League's own scoreboard without coaching value. The advice and the game plan now stand side by side. The whole window uses five text sizes instead of more than twenty, one set of spacing steps and one left edge, and all Setup sections use the same rows. Overlay sizes wait for the first real game. Coaching is unaffected: AutoCoach reads the game itself, and GET /api/game is unchanged.
