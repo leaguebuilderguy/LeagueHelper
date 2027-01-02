@@ -1,8 +1,8 @@
 # Champion template (mid and jungle)
 
-One short sheet per champion and role. It holds only what changes a decision, because the coach reads at most 1,800 characters. General rules (waves, roams, resets, pathing) are in `knowledge/mid/` and `knowledge/jungle/`; do not repeat them here.
+One short sheet per champion and role. It holds only what changes a decision, because the coach reads at most 3,000 characters. General rules (waves, roams, resets, pathing) are in `knowledge/mid/` and `knowledge/jungle/`; do not repeat them here.
 
-Sources to use, and sources to avoid: [SOURCES.md](SOURCES.md).
+This is the champion version of [RESEARCH_METHOD.md](RESEARCH_METHOD.md), which also covers the 1v1 cheat sheet and drafting. Sources to use, and sources to avoid: [SOURCES.md](SOURCES.md).
 
 ## The sheet
 

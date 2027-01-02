@@ -41,7 +41,7 @@ The goal is not to maximize the number of alerts.
 
 ### Target player (set by the user, 2027-01-01)
 
-- Ranked solo queue carry, up to Masters (raised from Diamond by the user, 2027-01-01). A skilled player with champion and role specialties who can swing a game hard with the right plays.
+- Ranked solo queue carry who can reach Grandmaster with effort (raised from Diamond to Masters, then to Grandmaster, by the user, 2027-01-01). A skilled player with champion and role specialties who can swing a game hard with the right plays.
 - Not for casual players, or for players without a specialty. Do not simplify advice for them.
 - Ranked Summoner's Rift only. Do not add Swiftplay, ARAM or other mode support.
 - An AI API key is expected. AI coaching is the core of the product, not an optional extra.
@@ -609,8 +609,8 @@ Decision:
 
 - The desktop app shows the dashboard in its own WebView2 window. The page, the local server and every API stay the same. This is not a native rewrite (ADR-012), and Start-Ui.cmd still uses a browser (ADR-003).
 - Chosen by the user: open at launch but not when Windows starts the app; X goes to the tray; hide when a match starts and return on Review; slim left sidebar; dark Windows title bar without a custom frame; the most important thing large and details smaller; a start page with one goal, two smaller reminders and champion preparation, without recent games.
-- Live keeps every section, tidied: the action wins by size and its reason sits directly under it. Review opens with one short pattern that a one-trick would notice, readable before the next queue, and the single game second (chosen by the user, 2027-01-01). A pattern states counts and its sample, never a cause, and says so when too few games are recorded.
-- After a game Review opens behind other windows and the taskbar button flashes. Champion art is small portraits that help scanning, never splash art. AI advice shows "likely" or "guess" only when it is unsure; facts get no tag. (Recommended answers accepted by the user, 2027-01-01.)
+- On Live the action wins by size and its reason sits directly under it. Live has no list of players, scores and items and no kill feed: that was a second copy of League's own scoreboard (removed 2027-01-02 at the user's request; replaces "keep every section"). New content on Live must help a decision. Review opens with one short pattern that a one-trick would notice, readable before the next queue, and the single game second (chosen by the user, 2027-01-01). A pattern states counts and its sample, never a cause, and says so when too few games are recorded.
+- After a game Review opens behind other windows and the taskbar button flashes. The window shows no champion pictures (removed 2027-01-02 at the user's request). AI advice shows "likely" or "guess" only when it is unsure; facts get no tag. (Recommended answers accepted by the user, 2027-01-01.)
 - The window must not cost the game anything: closed means its memory is freed, and during a match it is hidden and asleep.
 - The browser is only a fallback for when WebView2 cannot be used.
 - Window work follows ADR-022: native calls run on the GUI thread, and the JavaScript bridge has no public attributes.
