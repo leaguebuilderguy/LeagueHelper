@@ -37,6 +37,14 @@
     --dim:       #9A9A9A;
     --faint:     #7D7D7D;
 
+    /* Text sizes: small details, normal text, section titles, page titles, the one big line.
+       Spacing uses 4, 8, 12, 16, 24 and 32 pixels. */
+    --t-small: 13px;
+    --t-body:  15px;
+    --t-lead:  17px;
+    --t-title: 22px;
+    --t-hero:  32px;
+
     /* Radii */
     --r-sm:  6px;
     --r-md:  10px;
@@ -48,7 +56,7 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font: 13.5px/1.45 var(--sans);
+    font: var(--t-body)/1.45 var(--sans);
     overflow: hidden;
   }
 
@@ -65,10 +73,10 @@
     height: 100%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 10px 16px 12px;
+    padding: 12px 24px 24px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
     min-height: 0;
   }
   [hidden] { display: none !important; }
@@ -92,7 +100,7 @@
     color: var(--dim);
     border-radius: var(--r-sm);
     display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 14px; padding: 0 6px;
+    cursor: pointer; font-size: var(--t-body); padding: 0 8px;
     transition: color .12s, border-color .12s;
   }
   .iconbtn:hover { color: var(--strong); border-color: var(--strong-bd); }
@@ -105,15 +113,15 @@
   i[class^="ph"], i[class*=" ph"] { line-height: 1; display: inline-block; }
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.20); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.20); border-radius: var(--r-sm); }
   ::-webkit-scrollbar-track { background: transparent; }
 
   /* ─── TOP BAR ─────────────────────────────────────────────── */
   .topbar {
     flex: 0 0 auto;
     display: flex; align-items: center; flex-wrap: wrap;
-    row-gap: 4px; gap: 10px;
-    padding: 1px 4px 6px;
+    row-gap: 4px; gap: 12px;
+    min-height: 32px; padding: 0 0 8px;
     border-bottom: 1px solid var(--line);
   }
   .topbar > * { min-width: 0; }
@@ -121,7 +129,7 @@
   .brand-mark { flex: 0 0 auto; display: block; }
 
   #clock {
-    font: 700 20px/1 var(--sans);
+    font: 700 var(--t-title)/1 var(--sans);
     color: #fff;
 
     font-variant-numeric: tabular-nums;
@@ -129,19 +137,19 @@
   #clock.stale { color: var(--warn); text-shadow: none; }
 
   .livepill {
-    display: flex; align-items: center; gap: 5px;
-    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 4px;
+    font-size: var(--t-small); font-weight: 700;
  color: var(--dim);
   }
   .livepill .st-live  { color: var(--good); animation: pulse 2s infinite; }
   .livepill .st-wait  { color: var(--warn); }
   .livepill .st-dead  { color: var(--bad); }
 
-  .obj { display: flex; align-items: center; gap: 5px; }
-  .obj i { font-size: 14px; color: var(--dim); }
-  .obj .lab { font-size: 12px; font-weight: 700; color: var(--dim); }
+  .obj { display: flex; align-items: center; gap: 4px; }
+  .obj i { font-size: var(--t-body); color: var(--dim); }
+  .obj .lab { font-size: var(--t-small); font-weight: 700; color: var(--dim); }
   .obj .val {
-    font: 600 13px/1 var(--sans);
+    font: 600 var(--t-small)/1 var(--sans);
     font-variant-numeric: tabular-nums;
   }
   .obj.up .val, .obj.up i   { color: var(--good); }
@@ -150,7 +158,7 @@
 
   .tspacer { flex: 1 1 auto; }
   #summoner {
-    font-size: 13px; color: var(--text2);
+    font-size: var(--t-small); color: var(--text2);
     max-width: 26vw; overflow: hidden;
     text-overflow: ellipsis; white-space: nowrap;
   }
@@ -160,7 +168,7 @@
   .sidebar {
     flex: 0 0 76px;
     display: flex; flex-direction: column; align-items: center; gap: 4px;
-    padding: 12px 6px 10px;
+    padding: 12px 8px 12px;
     border-right: 1px solid var(--line);
     background: #111111;
     overflow-y: auto; scrollbar-width: none;
@@ -170,9 +178,9 @@
   .modetabs { display: flex; flex-direction: column; gap: 4px; width: 100%; }
   .mode-tab, .sidelink {
     width: 100%; min-height: 56px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     background: transparent; border: none; border-radius: var(--r-md);
-    color: var(--dim); font: 600 12px/1 var(--sans);
+    color: var(--dim); font: 600 var(--t-small)/1 var(--sans);
     text-decoration: none; cursor: pointer;
     transition: color .12s, background .12s;
   }
@@ -187,22 +195,22 @@
   .detailspanel {
     flex: 0 0 auto; order: 9;  /* a status line at the bottom, below the page */
     display: flex; align-items: center; flex-wrap: wrap;
-    row-gap: 5px; gap: 8px 12px;
-    padding: 6px 10px;
+    row-gap: 4px; gap: 8px 12px;
+    padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     background: rgba(20,20,20,.7);
-    font-size: 12px;
+    font-size: var(--t-small);
   }
-  .hcost { display: flex; align-items: baseline; gap: 6px; }
+  .hcost { display: flex; align-items: baseline; gap: 8px; }
   .hcost .amount {
-    font: 700 13px/1 var(--sans);
+    font: 700 var(--t-small)/1 var(--sans);
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
-  .hcost .sub { font-size: 12px; color: var(--dim); }
+  .hcost .sub { font-size: var(--t-small); color: var(--dim); }
 
-  .audiostate { font-size: 12px; font-weight: 700; color: var(--faint); }
+  .audiostate { font-size: var(--t-small); font-weight: 700; color: var(--faint); }
   .audiostate.on      { color: var(--good); }
   .audiostate.blocked { color: var(--warn); }
   .audiostate.tap     { color: var(--dim); }
@@ -210,14 +218,14 @@
   .audiostate.voice-on  { color: var(--note); }
   .audiostate.voice-off, .audiostate.nosup { color: var(--faint); }
 
-  .diag { display: none; font-size: 12px; color: var(--warn); white-space: nowrap; }
+  .diag { display: none; font-size: var(--t-small); color: var(--warn); white-space: nowrap; }
   .diag.show { display: inline; }
 
   .mutebtn {
     background: transparent; border: 1px solid var(--line); color: var(--dim);
     border-radius: var(--r-sm); min-width: 28px; height: 28px;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 13px; padding: 0 5px;
+    cursor: pointer; font-size: var(--t-small); padding: 0 4px;
     transition: color .12s, border-color .12s;
   }
   .mutebtn:hover { color: var(--strong); border-color: var(--strong-bd); }
@@ -228,24 +236,24 @@
 
   .ovlbtn {
     display: inline-flex; align-items: center;
-    height: 28px; padding: 0 9px;
+    height: 28px; padding: 0 8px;
     border: 1px solid var(--line); border-radius: var(--r-sm);
-    color: var(--dim); font-size: 12px; font-weight: 700;
+    color: var(--dim); font-size: var(--t-small); font-weight: 700;
  text-decoration: none;
     transition: color .12s, border-color .12s;
   }
   .ovlbtn:hover { color: var(--strong); border-color: var(--strong-bd); }
 
   /* Health badges */
-  .health { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .health { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .hbadge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 12px; font-weight: 700;
+    font-size: var(--t-small); font-weight: 700;
  color: var(--dim);
     border: 1px solid var(--line);
-    border-radius: var(--r-sm); padding: 2px 7px; white-space: nowrap;
+    border-radius: var(--r-sm); padding: 2px 8px; white-space: nowrap;
   }
-  .hbadge i { font-size: 12px; }
+  .hbadge i { font-size: var(--t-small); }
   .hbadge.st-live  { color: var(--good); border-color: rgba(111,191,139,.32); }
   .hbadge.st-wait  { color: var(--warn);   border-color: rgba(227,154,76,.30); }
   .hbadge.st-dead  { color: var(--bad);    border-color: var(--bad-bd); }
@@ -260,7 +268,7 @@
   .ptitle .age.warn, #planStat.warn, #costAge.warn { color: var(--warn); }
   .ptitle .age.err,  #planStat.err,  #costAge.err  { color: var(--bad); }
 
-  .planstat { font-size: 12px; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  .planstat { font-size: var(--t-small); font-weight: 700; color: var(--dim); white-space: nowrap; }
   .planstat.ok   { display: none; }
   .planstat.warn { color: var(--warn); }
   .planstat.err  { color: var(--bad); }
@@ -274,7 +282,7 @@
   /* ─── HERO STRIP (action + recall side by side) ───────────── */
   .hero-strip {
     flex: 0 0 auto;
-    display: flex; gap: 10px; align-items: stretch;
+    display: flex; gap: 12px; align-items: stretch;
     min-width: 0;
   }
   .hero-strip .actionslot { flex: 1 1 auto; min-width: 0; }
@@ -284,7 +292,7 @@
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     background: var(--card);
-    padding: 9px 12px 8px;
+    padding: 8px 12px 8px;
     display: flex; flex-direction: column; gap: 4px;
   }
 
@@ -293,23 +301,23 @@
   .actionslot {
     --tone: var(--strong); --wash: #262626;
     position: relative; overflow: hidden;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 28px;
-    padding: 20px 22px 22px; border-radius: var(--r-lg); background: var(--wash);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px;
+    padding: 24px 24px 24px; border-radius: var(--r-lg); background: var(--wash);
   }
   .actionslot[data-kind="alert"] { --tone: var(--warn); --wash: #2B231A; }
   .actionslot[data-kind="death"] { --tone: var(--bad);  --wash: #2C1E1D; }
   .aslot-text { max-height: 34vh; overflow-y: auto; overflow-wrap: anywhere; white-space: normal; scrollbar-width: thin; max-width: 34em; font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; color: #FFFFFF; }
-  .aslot-text.mid  { font-size: 25px; line-height: 1.26; }
-  .aslot-text.long { font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: 0; text-wrap: pretty; }
-  .aslot-reason { margin-top: 8px; max-width: 46em; font-size: 15.5px; line-height: 1.45; color: var(--text2); }
+  .aslot-text.mid  { font-size: var(--t-title); line-height: 1.26; }
+  .aslot-text.long { font-size: var(--t-lead); line-height: 1.4; font-weight: 600; letter-spacing: 0; text-wrap: pretty; }
+  .aslot-reason { margin-top: 8px; max-width: 46em; font-size: var(--t-body); line-height: 1.45; color: var(--text2); }
   .aslot-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 12px; white-space: nowrap; }
-  .aslot-head { font-size: 13px; color: var(--dim); }
-  .aslot-head .sure { margin-left: 7px; padding: 1px 7px; border: 1px solid var(--line-m); border-radius: 999px; font-size: 12px; color: var(--text2); }
+  .aslot-head { font-size: var(--t-small); color: var(--dim); }
+  .aslot-head .sure { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line-m); border-radius: 999px; font-size: var(--t-small); color: var(--text2); }
   .aslot-head .sure[hidden] { display: none; }
   .aslot-head #actionKind { color: var(--tone); font-weight: 600; }
-  .aslot-head .aage { margin-left: 6px; }
-  .aslot-actions { display: flex; gap: 6px; }
-  .aslot-actions button { border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 7px 13px; background: transparent; color: var(--text2); font: 600 13px/1.2 var(--sans); cursor: pointer; transition: color .12s, border-color .12s, background .12s; }
+  .aslot-head .aage { margin-left: 8px; }
+  .aslot-actions { display: flex; gap: 8px; }
+  .aslot-actions button { border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 8px 12px; background: transparent; color: var(--text2); font: 600 var(--t-small)/1.2 var(--sans); cursor: pointer; transition: color .12s, border-color .12s, background .12s; }
   .aslot-actions button:hover { color: var(--strong); border-color: var(--strong-bd); background: var(--strong-bg); }
   .aslot-actions button:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; }
   .aslot-life { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.07); }
@@ -318,16 +326,15 @@
   /* ─── BUILD STRIP ─────────────────────────────────────────── */
   .buildstrip {
     flex: 0 0 auto;
-    display: flex; align-items: center; flex-wrap: wrap;
-    row-gap: 4px; gap: 10px; padding: 0 4px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px;
   }
   .buildstrip .blabel {
-    display: flex; align-items: center; gap: 5px;
-    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 4px;
+    font-size: var(--t-small); font-weight: 700;
  color: var(--dim);
   }
-  .buildstrip .blabel i { font-size: 12px; }
-  .berr  { font-size: 12px; color: var(--bad); }
+  .buildstrip .blabel i { font-size: var(--t-small); }
+  .berr  { font-size: var(--t-small); color: var(--bad); }
   .bitems {
     display: flex; align-items: center; gap: 4px;
     overflow-x: auto; overflow-y: hidden;
@@ -344,165 +351,169 @@
   .bitem.next  img { border-color: var(--strong); box-shadow: 0 0 8px rgba(255,255,255,.35); }
   .bitem.cur   img { border-color: var(--line-m); }
   .bitem.todo  img { opacity: .45; }
-  .bcomplete { font-size: 12px; color: var(--good); }
+  .bcomplete { font-size: var(--t-small); color: var(--good); }
   .bitem .chk {
     position: absolute; right: -3px; bottom: -3px;
     background: var(--good); color: #141414;
     border-radius: 50%; width: 12px; height: 12px;
     font-size: 8px; display: flex; align-items: center; justify-content: center;
   }
-  .barrow { color: var(--faint); font-size: 12px; }
+  .barrow { color: var(--faint); font-size: var(--t-small); }
 
   /* ─── PURCHASE PANEL (inside hero-strip) ─────────────────── */
-  .purchasepanel { flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; padding: 6px 6px 0; }
-  .pphead { font-size: 12px; font-weight: 700; color: var(--dim); }
+  .purchasepanel { flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; padding: 8px 8px 0; }
+  .pphead { font-size: var(--t-small); font-weight: 700; color: var(--dim); }
   .ppline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-  .bpurchase { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); white-space: nowrap; }
+  .bpurchase { display: flex; align-items: center; gap: 8px; font-size: var(--t-small); color: var(--dim); white-space: nowrap; }
   .bpurchase .gnext {
-    font: 700 12px/1 var(--sans);
+    font: 700 var(--t-small)/1 var(--sans);
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
   .bpurchase .bbuy { font-weight: 700; color: var(--good); }
   .bpurchase.canbuy .gnext { color: var(--good); }
-  .purchasepanel .bpurchase { font-size: 17px; color: var(--text); white-space: normal; }
+  .purchasepanel .bpurchase { font-size: var(--t-lead); color: var(--text); white-space: normal; }
   .purchasepanel .bpurchase .gnext {
-    font: 700 17px/1.25 var(--sans);
+    font: 700 var(--t-lead)/1.25 var(--sans);
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
-  .purchasepanel .bpurchase .bbuy { font-size: 12px; }
-  .purchasepanel .berr { font-size: 12px; }
-  .ppdetails { margin-top: 2px; font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 3px; }
-  .ppdetails .pprow { display: flex; gap: 7px; align-items: flex-start; }
+  .purchasepanel .bpurchase .bbuy { font-size: var(--t-small); }
+  .purchasepanel .disclosure { align-self: flex-start; }
+  .purchasepanel .berr { font-size: var(--t-small); }
+  .ppdetails { margin-top: 2px; font-size: var(--t-small); color: var(--dim); display: flex; flex-direction: column; gap: 3px; }
+  .ppdetails .pprow { display: flex; gap: 8px; align-items: flex-start; }
   .ppdetails .pprow::before { content: "\00b7"; color: var(--dim); }
 
-  .objprep { flex: 0 0 auto; padding: 0 4px; font-size: 13px; color: var(--warn); }
+  .objprep { flex: 0 0 auto; padding: 0 4px; font-size: var(--t-small); color: var(--warn); }
   .objprep[hidden] { display: none; }
 
   /* ─── DRAWER / HISTORY ────────────────────────────────────── */
   .drawer { flex: 0 0 auto; padding: 0 4px; }
   .disclosure {
     min-height: 26px;
-    display: inline-flex; align-items: center; gap: 5px;
+    display: inline-flex; align-items: center; gap: 4px;
     background: transparent; border: 1px solid var(--line);
     color: var(--dim); border-radius: var(--r-sm);
-    padding: 3px 9px; font-size: 12px; font-weight: 700;
+    padding: 3px 8px; font-size: var(--t-small); font-weight: 700;
  cursor: pointer;
     transition: color .12s, border-color .12s;
   }
   .disclosure:hover { color: var(--strong); border-color: var(--strong-bd); }
   .disclosure[aria-expanded="true"] { color: var(--strong); border-color: var(--strong-bd); }
   .drawerbody {
-    margin-top: 5px;
+    margin-top: 4px;
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     background: rgba(20,20,20,.65);
-    padding: 7px 10px;
+    padding: 8px 12px;
   }
   .histlist { list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 150px; overflow-y: auto; }
-  .histlist li { max-height: 96px; overflow-y: auto; overflow-wrap: anywhere; font-size: 12px; color: var(--text); scrollbar-width: thin; }
-  .histlist .htime { color: var(--dim); font-family: var(--sans); font-size: 12px; margin-right: 7px; }
-  .histlist .hkind { display: inline-block; min-width: 74px; font-size: 12px; font-weight: 700; color: var(--dim); }
+  .histlist li { max-height: 96px; overflow-y: auto; overflow-wrap: anywhere; font-size: var(--t-small); color: var(--text); scrollbar-width: thin; }
+  .histlist .htime { color: var(--dim); font-family: var(--sans); font-size: var(--t-small); margin-right: 8px; }
+  .histlist .hkind { display: inline-block; min-width: 74px; font-size: var(--t-small); font-weight: 700; color: var(--dim); }
   .histlist .hkind.death     { color: var(--bad); }
   .histlist .hkind.objective { color: var(--note); }
-  .why-advice { margin-left: 8px; padding: 2px 7px; border: 1px solid var(--strong-bd); border-radius: var(--r-sm); background: transparent; color: var(--strong); font: 700 12px/1.3 var(--sans); cursor: pointer; }
+  .why-advice { margin-left: 8px; padding: 2px 8px; border: 1px solid var(--strong-bd); border-radius: var(--r-sm); background: transparent; color: var(--strong); font: 700 var(--t-small)/1.3 var(--sans); cursor: pointer; }
   .why-advice:hover { border-color: var(--strong); background: var(--strong-bg); }
-  .advice-explain { flex: 0 0 auto; margin: 0 4px; padding: 10px 12px; border: 1px solid var(--strong-bd); border-radius: var(--r-md); background: var(--card); display: flex; flex-direction: column; gap: 7px; }
+  .advice-explain { flex: 0 0 auto; margin: 0 4px; padding: 12px 12px; border: 1px solid var(--strong-bd); border-radius: var(--r-md); background: var(--card); display: flex; flex-direction: column; gap: 8px; }
   .advice-explain[hidden] { display: none; }
-  .advice-explain label { color: var(--dim); font-size: 12px; }
+  .advice-explain label { color: var(--dim); font-size: var(--t-small); }
   .aex-head { display: flex; align-items: flex-start; gap: 12px; }
   .aex-head > div { min-width: 0; flex: 1 1 auto; }
-  .aex-recommendation { max-height: 76px; overflow-y: auto; overflow-wrap: anywhere; color: var(--text); font-size: 13px; line-height: 1.4; }
-  .aex-note { color: var(--dim); font-size: 12px; line-height: 1.4; }
-  .aex-saved { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
-  .aex-saved article { padding: 7px 9px; border-radius: var(--r-sm); background: var(--card2); font-size: 12px; line-height: 1.45; }
+  .aex-recommendation { max-height: 76px; overflow-y: auto; overflow-wrap: anywhere; color: var(--text); font-size: var(--t-small); line-height: 1.4; }
+  .aex-note { color: var(--dim); font-size: var(--t-small); line-height: 1.4; }
+  .aex-saved { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+  .aex-saved article { padding: 8px 8px; border-radius: var(--r-sm); background: var(--card2); font-size: var(--t-small); line-height: 1.45; }
   .aex-saved .aex-question { color: var(--strong); font-weight: 600; }
   .aex-saved p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
-  .aex-form { display: flex; gap: 7px; align-items: center; }
-  .aex-form input { flex: 1 1 auto; min-width: 0; background: var(--card2); color: var(--text); border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 6px 10px; font-size: 12px; }
+  .aex-form { display: flex; gap: 8px; align-items: center; }
+  .aex-form input { flex: 1 1 auto; min-width: 0; background: var(--card2); color: var(--text); border: 1px solid var(--line-m); border-radius: var(--r-sm); padding: 8px 12px; font-size: var(--t-small); }
   .aex-form button { flex: 0 0 auto; }
-  .aex-status { color: var(--dim); font-size: 12px; min-height: 15px; }
-  .caption { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--dim); }
+  .aex-status { color: var(--dim); font-size: var(--t-small); min-height: 15px; }
+  .caption { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line); font-size: var(--t-small); color: var(--dim); }
   .caption b { color: var(--text); font-weight: 600; }
 
   /* ─── PANES ── */
-  #liveView { overflow-y: auto; overflow-x: hidden; gap: 12px; }
-  .nextrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding: 0 4px; }
+  #liveView { overflow-y: auto; overflow-x: hidden; gap: 16px; }
+  .slab { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .slab:has(> #gamePlanPanel[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .nextrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 0 4px; }
   .nextrow:not(:has(> :not([hidden]):not([style*="display: none"]):not([style*="display:none"]))) { display: none; }
-  .pane { min-width: 0; display: flex; flex-direction: column; background: var(--card); border-radius: var(--r-lg); padding: 16px 20px 18px; }
-  .ptitle { display: flex; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 650; color: var(--strong); }
-  .ptitle .age { margin-left: auto; color: var(--dim); font-weight: 400; font-size: 12px; }
+  .pane { min-width: 0; display: flex; flex-direction: column; background: var(--card); border-radius: var(--r-lg); padding: 16px 24px 24px; }
+  .ptitle { display: flex; align-items: baseline; gap: 12px; font-size: var(--t-body); font-weight: 650; color: var(--strong); }
+  .ptitle .age { margin-left: auto; color: var(--dim); font-weight: 400; font-size: var(--t-small); }
   .ptitle .age.ok { color: var(--dim); }
 
   /* ─── COACH READOUT ───────────────────────────────────────── */
   /* Labels share one column with the game plan, so both read as one list. */
-  #coach { padding-top: 6px; }
+  #coach { padding-top: 8px; }
   #coach.old .crow { opacity: .55; }
-  .chead { padding: 6px 0 4px; font-size: 16px; font-weight: 600; color: var(--text); }
-  .crow, #gamePlanList .habit { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 0 14px; padding: 6px 0; align-items: baseline; }
-  .ctag, #gamePlanList .habit b { font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--dim); }
-  .ctext, #gamePlanList .habit span { font-size: 15px; line-height: 1.5; color: var(--text); max-width: 62ch; }
+  .chead { padding: 8px 0 4px; font-size: var(--t-lead); font-weight: 600; color: var(--text); }
+  .crow, #gamePlanList .habit { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 16px; padding: 8px 0; align-items: baseline; }
+  .ctag, #gamePlanList .habit b { font-size: var(--t-small); font-weight: 400; line-height: 1.45; color: var(--dim); }
+  .ctext { font-size: var(--t-lead); line-height: 1.5; color: var(--text); max-width: 62ch; }
+  #gamePlanList .habit span { font-size: var(--t-body); line-height: 1.5; color: var(--text); }
   .crow.threat .ctag { color: var(--bad); }
   .crow.avoid .ctag, .crow.now .ctag { color: var(--warn); }
   #coach.reason-up .crow.reason { display: none; }
   #gamePlanPanel[hidden] { display: none; }
   #gamePlanPanel h2 { font: inherit; margin: 0; }
-  #gamePlanList { padding-top: 6px; columns: 2; column-gap: 40px; }
+  #gamePlanList { padding-top: 8px; }
   #gamePlanList .habit { border: 0; break-inside: avoid; }
 
-  .coach-wait { color: var(--dim); font-size: 14px; line-height: 1.5; padding: 6px 0; }
+  .coach-wait { color: var(--dim); font-size: var(--t-body); line-height: 1.5; padding: 8px 0; }
 
   /* ─── DEATH REPORT ────────────────────────────────────────── */
   #deathWrap {
     flex: 0 0 auto;
     border-bottom: 1px dashed var(--bad-bd);
-    margin-bottom: 4px; padding-bottom: 6px;
+    margin-bottom: 4px; padding-bottom: 8px;
   }
   .deathhead .pinbtn {
     margin-left: 0; min-width: 26px; min-height: 26px;
     background: transparent; border: 1px solid var(--line-m);
     color: var(--dim); border-radius: var(--r-sm);
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-    font-size: 12px; padding: 0;
+    font-size: var(--t-small); padding: 0;
     transition: color .12s, border-color .12s;
   }
   .deathhead .pinbtn[aria-pressed="true"] { color: var(--strong); border-color: var(--strong-bd); }
-  .deathhead .pinned { color: var(--strong); font-size: 12px; text-transform: none; font-weight: 600; }
+  .deathhead .pinned { color: var(--strong); font-size: var(--t-small); text-transform: none; font-weight: 600; }
   .deathhead {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    font-size: var(--t-small); font-weight: 700;
     color: #E0665C;
   }
-  .deathhead i { font-size: 13px; }
-  .deathhead .age { margin-left: auto; color: var(--dim); text-transform: none; font-weight: 400; font-size: 12px; }
+  .deathhead i { font-size: var(--t-small); }
+  .deathhead .age { margin-left: auto; color: var(--dim); text-transform: none; font-weight: 400; font-size: var(--t-small); }
 
-  #death { padding-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+  #death { padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
   .chead.death { color: #E0665C; }
 
   .dloading {
     display: flex; align-items: center; gap: 8px;
-    color: var(--dim); font-style: italic; padding: 4px 0; font-size: 13px;
+    color: var(--dim); font-style: italic; padding: 4px 0; font-size: var(--t-small);
   }
-  .dloading i { animation: spin 1s linear infinite; font-size: 14px; color: #E0665C; }
+  .dloading i { animation: spin 1s linear infinite; font-size: var(--t-body); color: #E0665C; }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
   .dsec { display: flex; flex-direction: column; gap: 3px; margin-top: 1px; }
   .dsec .dsec-tag {
-    display: flex; align-items: center; gap: 5px;
-    font: 700 12px/1 var(--sans);
+    display: flex; align-items: center; gap: 4px;
+    font: 700 var(--t-small)/1 var(--sans);
   }
   .dsec.obs .dsec-tag { color: #6FBF8B; }
   .dsec.hyp .dsec-tag { color: var(--warn); }
   .dlist { list-style: none; display: flex; flex-direction: column; gap: 2px; margin: 0; }
-  .dlist li { position: relative; padding-left: 11px; font-size: 13px; line-height: 1.45; color: var(--text); }
+  .dlist li { position: relative; padding-left: 12px; font-size: var(--t-small); line-height: 1.45; color: var(--text); }
   .dlist li::before { content: "\00b7"; position: absolute; left: 1px; color: var(--dim); }
-  .dinsuf { display: flex; align-items: center; gap: 6px; color: var(--warn); font-size: 13px; font-style: italic; padding: 1px 0; }
-  .dinsuf i { font-size: 13px; }
+  .dinsuf { display: flex; align-items: center; gap: 8px; color: var(--warn); font-size: var(--t-small); font-style: italic; padding: 1px 0; }
+  .dinsuf i { font-size: var(--t-small); }
   .dsec details > summary {
     cursor: pointer; list-style: none;
-    display: inline-flex; align-items: center; gap: 5px;
-    min-height: 26px; font: 700 12px/1 var(--sans);
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 26px; font: 700 var(--t-small)/1 var(--sans);
  color: var(--warn);
   }
   .dsec details > summary::-webkit-details-marker { display: none; }
@@ -510,52 +521,52 @@
 
   /* ─── NO GAME: one goal, two smaller ones, champion preparation ─ */
   .home { display: none; }
-  #liveView.is-pregame .home { display: flex; flex-direction: column; gap: 30px; padding: 26px 14px 20px; }
+  #liveView.is-pregame .home { display: flex; flex-direction: column; gap: 32px; padding: 24px 0; }
   #liveView.is-pregame :is(.slab, .hero-strip, .nextrow) { display: none; }
   .shell:has(#liveView.is-pregame) .topbar :is(#clock, .obj, .objprep, #summoner) { display: none; }
-  .eyebrow { font-size: 13px; color: var(--dim); }
-  .homegoal { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 26px 48px; align-items: end; }
+  .eyebrow { font-size: var(--t-small); color: var(--dim); }
+  .homegoal { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px 48px; align-items: end; }
   .homegoal:not(:has(#homeWatchWrap:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
-  .goalmain { margin: 6px 0 12px; max-width: 20em; font-size: clamp(34px, 4.1vw, 54px); line-height: 1.08; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; color: #FFFFFF; }
-  .homenote { color: var(--dim); font-size: 15px; line-height: 1.5; max-width: 64ch; }
+  .goalmain { margin: 8px 0 12px; max-width: 20em; font-size: clamp(34px, 4.1vw, 54px); line-height: 1.08; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; color: #FFFFFF; }
+  .homenote { color: var(--dim); font-size: var(--t-body); line-height: 1.5; max-width: 64ch; }
   .homenote a { color: var(--text2); }
-  .homewatch { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px 36px; margin-top: 8px; }
-  .homewatch b { display: block; font-size: 17px; line-height: 1.35; font-weight: 600; margin-bottom: 2px; }
-  .homewatch span { color: var(--dim); font-size: 13.5px; }
-  .homeprep { background: var(--card); border-radius: var(--r-lg); padding: 20px 22px 22px; }
-  .prephead { display: flex; align-items: center; gap: 14px; }
+  .homewatch { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 36px; margin-top: 8px; }
+  .homewatch b { display: block; font-size: var(--t-lead); line-height: 1.35; font-weight: 600; margin-bottom: 2px; }
+  .homewatch span { color: var(--dim); font-size: var(--t-body); }
+  .homeprep { background: var(--card); border-radius: var(--r-lg); padding: 24px 24px 24px; }
+  .prephead { display: flex; align-items: center; gap: 16px; }
   .prephead .mbtn { margin-left: auto; }
   .prephead select {
     margin: 0 0 0 -4px; padding: 2px 4px; max-width: 100%;
     background: var(--card); color: var(--text); border: none; border-radius: var(--r-sm);
-    font: 650 21px/1.3 var(--sans); cursor: pointer;
+    font: 650 var(--t-title)/1.3 var(--sans); cursor: pointer;
   }
-  #prepBody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 22px 40px; margin-top: 18px; }
+  #prepBody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 40px; margin-top: 16px; }
   #prepBody > .homenote, .prepsec.wide { grid-column: 1 / -1; }
-  #prepBody > .homenote { font-size: 13px; }
-  .prepsec h3 { font-size: 15px; font-weight: 650; margin-bottom: 8px; }
-  .prepsec ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
-  .prepsec li { font-size: 14.5px; line-height: 1.45; max-width: 62ch; color: var(--text2); }
+  #prepBody > .homenote { font-size: var(--t-small); }
+  .prepsec h3 { font-size: var(--t-body); font-weight: 650; margin-bottom: 8px; }
+  .prepsec ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .prepsec li { font-size: var(--t-body); line-height: 1.45; max-width: 62ch; color: var(--text2); }
   .prepsec li b { color: var(--text); font-weight: 600; }
   /* Jungle clear: a route, drawn as one. Red and Blue are the buff camps. */
   .route { display: flex; list-style: none; margin: 4px 0 12px; max-width: 760px; }
-  .route li { flex: 1 1 0; position: relative; padding-top: 22px; font-size: 13.5px; color: var(--text); text-align: left; }
+  .route li { flex: 1 1 0; position: relative; padding-top: 24px; font-size: var(--t-body); color: var(--text); text-align: left; }
   .route li::before { content: ""; position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--text2); }
   .route li::after { content: ""; position: absolute; left: 18px; right: 6px; top: 7px; height: 2px; background: var(--line-m); }
   .route li:last-child::after { display: none; }
   .route li.red::before { background: #D9605A; }
   .route li.blue::before { background: #6C9BD2; }
-  .homefoot { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .homefoot { display: flex; flex-wrap: wrap; gap: 4px 24px; }
   .homefoot:not(:has(.hrow, .idlemsg:not([style*="none"]))) { display: none; }
-  .homefoot .healthbig { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
+  .homefoot .healthbig { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; font-size: var(--t-small); }
   .homefoot .healthbig .hrow b { min-width: 0; }
-  .idlemsg { color: var(--text2); font-size: 13px; }
+  .idlemsg { color: var(--text2); font-size: var(--t-small); }
 
   /* ─── TIMELINE STRIP ──────────────────────────────────────── */
-  .tlstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 12px; color: var(--dim); min-height: 15px; }
+  .tlstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 4px; font-size: var(--t-small); color: var(--dim); min-height: 15px; }
   .tlstrip .tllabel {
-    display: inline-flex; align-items: center; gap: 5px;
-    min-height: 26px; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 26px; font-size: var(--t-small); font-weight: 700;
     color: var(--dim); cursor: pointer; user-select: none; white-space: nowrap;
     background: transparent; border: 1px solid var(--line); border-radius: var(--r-sm);
     padding: 2px 8px; transition: color .12s, border-color .12s;
@@ -584,29 +595,29 @@
     background: transparent; border: 1px solid var(--line); color: var(--dim);
     border-radius: var(--r-sm); min-width: 26px; min-height: 26px;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 12px; padding: 0;
+    cursor: pointer; font-size: var(--t-small); padding: 0;
     transition: color .12s, border-color .12s;
   }
   .review-close:hover { color: var(--strong); border-color: var(--strong-bd); }
-  .review-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 4px 22px; min-height: 0; }
-  .review-sec { font: 400 13px/1.4 var(--sans); color: var(--dim); margin-bottom: 6px; }
+  .review-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 4px 24px; min-height: 0; }
+  .review-sec { font: 400 var(--t-small)/1.4 var(--sans); color: var(--dim); margin-bottom: 8px; }
   .review-obs { list-style: none; display: flex; flex-direction: column; gap: 1px; }
-  .review-obs li { font-size: 14px; line-height: 1.45; padding: 3px 0; color: var(--text); }
-  .review-na { margin-top: 3px; font-size: 12px; color: var(--dim); }
-  .review-prios { display: flex; flex-direction: column; gap: 5px; }
-  .review-prio { display: flex; gap: 7px; align-items: flex-start; }
+  .review-obs li { font-size: var(--t-body); line-height: 1.45; padding: 3px 0; color: var(--text); }
+  .review-na { margin-top: 3px; font-size: var(--t-small); color: var(--dim); }
+  .review-prios { display: flex; flex-direction: column; gap: 4px; }
+  .review-prio { display: flex; gap: 8px; align-items: flex-start; }
   .review-prio .rnum {
     flex: 0 0 auto; width: 17px; height: 17px; border-radius: 50%;
     background: var(--strong-bg); border: 1px solid var(--strong-bd);
-    color: var(--strong); font: 700 12px/15px var(--sans); text-align: center;
+    color: var(--strong); font: 700 var(--t-small)/15px var(--sans); text-align: center;
   }
-  .review-prio .rtitle  { font-weight: 600; font-size: 13px; }
-  .review-prio .rfocus  { font-size: 12px; color: var(--text); }
-  .review-prio .revid   { font-size: 12px; color: var(--dim); }
+  .review-prio .rtitle  { font-weight: 600; font-size: var(--t-small); }
+  .review-prio .rfocus  { font-size: var(--t-small); color: var(--text); }
+  .review-prio .revid   { font-size: var(--t-small); color: var(--dim); }
 
   /* ─── TRENDS STRIP ────────────────────────────────────────── */
-  .habits { flex: 0 0 auto; font-size: 13px; }
-  .habit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--line-m); }
+  .habits { flex: 0 0 auto; font-size: var(--t-small); }
+  .habit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line-m); }
   .habit b { flex: 0 0 190px; color: var(--text); }
   .habit span { flex: 1 1 280px; min-width: 0; color: var(--dim); }
   .habit .marks { flex: 0 0 auto; letter-spacing: 3px; }
@@ -614,10 +625,10 @@
   .habit .marks i.hit { color: #E0665C; }
   .habit.focus b { color: var(--strong); }
   .habit .goal { flex-basis: 100%; color: var(--strong); }
-  .trendstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 12px; color: var(--dim); min-height: 15px; }
+  .trendstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 4px; font-size: var(--t-small); color: var(--dim); min-height: 15px; }
   .trendstrip .trlabel {
-    display: inline-flex; align-items: center; gap: 5px;
-    min-height: 26px; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 26px; font-size: var(--t-small); font-weight: 700;
     color: var(--dim); cursor: pointer; user-select: none; white-space: nowrap;
     background: transparent; border: 1px solid var(--line); border-radius: var(--r-sm);
     padding: 2px 8px; transition: color .12s, border-color .12s;
@@ -630,36 +641,36 @@
   .trendstrip.open .trbody {
     display: block; flex-basis: 100%;
     max-height: 130px; overflow-y: auto;
-    padding: 3px 0 5px; border-top: 1px dashed var(--line); margin-top: 2px;
+    padding: 3px 0 4px; border-top: 1px dashed var(--line); margin-top: 2px;
   }
-  .trgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 18px; }
+  .trgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 16px; }
   .trsec { min-width: 0; }
-  .trsec .trhead { font-size: 12px; font-weight: 700; color: var(--dim); margin-bottom: 2px; }
+  .trsec .trhead { font-size: var(--t-small); font-weight: 700; color: var(--dim); margin-bottom: 2px; }
   .trrow { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .trrow > span:last-child { color: var(--text); font-family: var(--sans); font-variant-numeric: tabular-nums; }
-  .trbar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; margin: 1px 0 2px; }
+  .trbar { height: 5px; border-radius: var(--r-sm); background: rgba(255,255,255,.06); overflow: hidden; margin: 1px 0 2px; }
   .trbar i { display: block; height: 100%; background: rgba(224,102,92,.50); }
-  .trnote  { color: var(--faint); font-size: 12px; }
+  .trnote  { color: var(--faint); font-size: var(--t-small); }
   .trempty { color: var(--dim); font-style: italic; }
 
   /* ─── VIEWS ───────────────────────────────────────────────── */
-  .view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+  .view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
   .view[hidden] { display: none; }
   #reviewView, #setupView { overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
 
   /* ─── REVIEW ──────────────────────────────────────────────── */
   /* Read in seconds: one pattern, then the last game. The rest waits behind one line each. */
-  #reviewView { gap: 14px; }
+  #reviewView { gap: 16px; }
   #swingPanel + .morelist { margin-top: 4px; }
-  .pattern { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 56px; align-items: center; padding: 26px 20px 30px; }
+  .pattern { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 56px; align-items: center; padding: 24px 0 32px; }
   .pattern[hidden], #swingPanel[hidden] { display: none; }
   .pattern.empty { grid-template-columns: minmax(0, 1fr); }
   .pattern h1 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; font-weight: 650; letter-spacing: -.015em; color: var(--strong); text-wrap: balance; max-width: 17ch; }
   .pattern.empty h1 { max-width: none; font-size: 28px; }
-  .patternfact { margin-top: 16px; font-size: 15px; line-height: 1.5; color: var(--text2); max-width: 52ch; }
-  .patternnext { margin-top: 12px; font-size: 17px; line-height: 1.45; font-weight: 600; color: var(--text); max-width: 46ch; }
+  .patternfact { margin-top: 16px; font-size: var(--t-body); line-height: 1.5; color: var(--text2); max-width: 52ch; }
+  .patternnext { margin-top: 12px; font-size: var(--t-lead); line-height: 1.45; font-weight: 600; color: var(--text); max-width: 46ch; }
   .patternnext:empty { display: none; }
-  .pmrow { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; height: 30px; font-size: 13px; color: var(--dim); }
+  .pmrow { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: center; height: 30px; font-size: var(--t-small); color: var(--dim); }
   .pmrow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pmrow:first-child > span { color: var(--text); font-weight: 600; }
   .pmline { position: relative; height: 100%; margin-right: 8px; }
@@ -667,63 +678,66 @@
   .pmline > i { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #6A6A6A; }
   .pmline > i.hit { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; background: var(--bad); box-shadow: 0 0 0 3px var(--bg); }
   .pmaxis { height: 22px; }
-  .pmaxis .pmline > i { width: auto; height: auto; margin: 0; top: 2px; transform: translateX(-50%); background: none; font-style: normal; font-size: 12px; }
-  .pmkey { display: flex; align-items: center; gap: 7px; margin: 10px 0 0 90px; font-size: 12px; color: var(--dim); }
+  .pmaxis .pmline > i { width: auto; height: auto; margin: 0; top: 2px; transform: translateX(-50%); background: none; font-style: normal; font-size: var(--t-small); }
+  .pmkey { display: flex; align-items: center; gap: 8px; margin: 12px 0 0 90px; font-size: var(--t-small); color: var(--dim); }
   .pmkey i { width: 8px; height: 8px; border-radius: 50%; background: #6A6A6A; }
   .pmkey i.hit { background: var(--bad); }
   .pmkey i:not(.hit) { margin-left: 12px; }
   #swingPanel { flex: 0 0 auto; }
   #swingPanel h2 { font: inherit; margin: 0; }
   .swinglist { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px 32px; padding-top: 12px; }
-  .swinglist h3 { font-size: 13px; font-weight: 400; color: var(--dim); margin: 0 0 4px; }
+  .swinglist h3 { font-size: var(--t-small); font-weight: 400; color: var(--dim); margin: 0 0 4px; }
   .swinglist h3 b { color: var(--text); font-weight: 600; margin-left: 4px; }
-  .swinglist p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); }
-  .swinglist small { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4; color: var(--dim); }
-  #swingAsk { align-self: flex-start; margin-top: 14px; }
-  .morelist { flex: 0 0 auto; padding: 0 20px; }
-  .more, .morelist .drawer, .morelist .tlstrip, .morelist .trendstrip { display: block; padding: 0; min-height: 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .swinglist p { margin: 0; font-size: var(--t-body); line-height: 1.45; color: var(--text); }
+  .swinglist small { display: block; margin-top: 4px; font-size: var(--t-small); line-height: 1.4; color: var(--dim); }
+  #swingAsk, #noteAfterGame { align-self: flex-start; margin-top: 16px; }
+  .morelist { flex: 0 0 auto; padding: 0 24px; }
+  .more, .morelist .drawer, .morelist .tlstrip, .morelist .trendstrip { display: block; padding: 0; min-height: 0; border-top: 1px solid var(--line); font-size: var(--t-small); }
   .more:has(> [hidden]), .more:has(> [style*="display: none"]), .more:has(> [style*="display:none"]) { display: none; }
-  .more > summary, .morelist .disclosure, .morelist .tllabel, .morelist .trlabel { display: inline-flex; align-items: center; gap: 14px; width: auto; min-height: 42px; padding: 0; border: 0; background: none; font: 400 14px/1.4 var(--sans); color: var(--text2); cursor: pointer; list-style: none; }
+  .more > summary, .morelist .disclosure, .morelist .tllabel, .morelist .trlabel { display: inline-flex; align-items: center; gap: 16px; width: auto; min-height: 42px; padding: 0; border: 0; background: none; font: 400 var(--t-body)/1.4 var(--sans); color: var(--text2); cursor: pointer; list-style: none; }
   .more > summary { display: flex; }
   .more > summary::-webkit-details-marker { display: none; }
   .morelist :is(.disclosure, .tllabel, .trlabel) > i { display: none; }
   .more > summary:hover, .morelist :is(.disclosure, .tllabel, .trlabel):hover { color: var(--strong); }
-  .more > summary .meta, .morelist .disclosure span, .morelist .tlbudget, .morelist .trsum { color: var(--dim); font-size: 13px; }
-  .morelist .tlbudget, .morelist .trsum { margin-left: 14px; }
-  .more[open], .morelist .tlstrip.open, .morelist .trendstrip.open { padding-bottom: 14px; }
-  .morelist .drawerbody { margin: 0 0 14px; padding: 0; border: 0; background: none; }
+  .more > summary .meta, .morelist .disclosure span, .morelist .tlbudget, .morelist .trsum { color: var(--dim); font-size: var(--t-small); }
+  .morelist .tlbudget, .morelist .trsum { margin-left: 16px; }
+  .more[open], .morelist .tlstrip.open, .morelist .trendstrip.open { padding-bottom: 16px; }
+  .morelist .drawerbody { margin: 0 0 16px; padding: 0; border: 0; background: none; }
   .morelist .histlist { max-height: none; gap: 8px; }
-  .morelist .histlist li { max-height: none; font-size: 13px; }
+  .morelist .histlist li { max-height: none; font-size: var(--t-small); }
   .morelist .tllist, .morelist .trbody { max-height: none !important; overflow: visible !important; border: 0 !important; }
-  .morelist .advice-explain { margin: 0 0 14px; }
+  .morelist .advice-explain { margin: 0 0 16px; }
 
   /* ─── SETUP ───────────────────────────────────────────────── */
   /* One subject at a time: the list on the left, its settings on the right. Every
      setting is a row with its name in front and the control on the same right edge. */
   .setuplayout { display: grid; grid-template-columns: 190px minmax(0, 720px); gap: 32px; align-items: start; }
   .setupnav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 2px; }
-  .setupnav input { margin-bottom: 10px; }
-  .setupnav button { padding: 9px 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--dim); font: 500 14px/1.2 var(--sans); text-align: left; cursor: pointer; }
+  .setupnav input { margin-bottom: 12px; }
+  .setupnav button { padding: 8px 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--dim); font: 500 var(--t-body)/1.2 var(--sans); text-align: left; cursor: pointer; }
   .setupnav button:hover { color: var(--text); }
   .setupnav button[aria-current="true"] { background: rgba(255,255,255,.08); color: var(--strong); }
   .setupnav button:focus-visible { outline: 2px solid var(--strong); outline-offset: -2px; }
   .setupgrid { display: flex; flex-direction: column; gap: 32px; }
   .setupcard { display: flex; flex-direction: column; gap: 12px; }
   .setupcard[hidden] { display: none; }
-  .setupcard h2 { font-size: 18px; font-weight: 600; color: var(--strong); }
+  .setupcard h2 { font-size: var(--t-lead); font-weight: 600; color: var(--strong); }
   .setupcard h2 i { display: none; }
-  .setupcard h3 { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--strong); }
-  .setupcard p, .setupcard .note { max-width: 68ch; font-size: 13px; color: var(--dim); line-height: 1.5; }
+  .setupcard h3 { margin-top: 8px; font-size: var(--t-body); font-weight: 600; color: var(--strong); }
+  .setupcard p { max-width: 62ch; font-size: var(--t-body); color: var(--dim); line-height: 1.5; }
+  .setupcard p.note { max-width: 72ch; font-size: var(--t-small); color: var(--dim); line-height: 1.5; }
   .setfield, .setupnav input, .setupcard select, .setupcard input[type="text"], .setupcard input[type="password"] {
-    min-height: 34px; padding: 6px 10px; border: 1px solid var(--line-m); border-radius: var(--r-sm);
-    background: #0F0F0F; color: var(--text); font: 500 13px/1.3 var(--sans);
+    min-height: 34px; padding: 8px 12px; border: 1px solid var(--line-m); border-radius: var(--r-sm);
+    background: #0F0F0F; color: var(--text); font: 500 var(--t-small)/1.3 var(--sans);
   }
   .setlist { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
-  .setupcard .setrow { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 9px 16px; font-size: 14px; color: var(--text); cursor: pointer; }
+  .setupcard .setrow { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 16px; font-size: var(--t-body); color: var(--text); cursor: pointer; }
   .setrow + .setrow { border-top: 1px solid var(--line); }
   .setrow > span:first-child { flex: 1 1 auto; min-width: 0; }
-  .setrow small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--dim); }
+  .setrow small { display: block; margin-top: 2px; font-size: var(--t-small); font-weight: 400; color: var(--dim); }
   .setrow.sub { padding-left: 32px; }
+  .setupcard .setrow.plain { cursor: default; }
+  .setrow .statusline { text-align: right; }
   .setupcard input[type="checkbox"] { appearance: none; flex: 0 0 auto; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #3A3A3A; cursor: pointer; transition: background .15s; }
   .setupcard input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #B5B5B5; transition: transform .15s; }
   .setupcard input[type="checkbox"]:checked { background: var(--good); }
@@ -731,64 +745,58 @@
   .setupcard input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
   .setupcard :is(input, select, button):focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; }
   .segment { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--line-m); border-radius: var(--r-sm); overflow: hidden; }
-  .segment button { min-width: 42px; padding: 7px 11px; border: 0; background: none; color: var(--dim); font: 500 13px/1.2 var(--sans); cursor: pointer; }
+  .segment button { min-width: 42px; padding: 8px 12px; border: 0; background: none; color: var(--dim); font: 500 var(--t-small)/1.2 var(--sans); cursor: pointer; }
   .segment button + button { border-left: 1px solid var(--line-m); }
   .segment button[aria-pressed="true"] { background: #EDEDED; color: #141414; }
   .noteform { display: grid; grid-template-columns: 170px 170px minmax(0,1fr) auto; gap: 8px; }
   .noteform > * { min-width: 0; }
   .noterow b { font-weight: 600; }
-  .keyhint { padding: 2px 7px; border: 1px solid var(--line-m); border-radius: 4px; font-size: 12px; color: var(--text); white-space: nowrap; }
+  .keyhint { padding: 2px 8px; border: 1px solid var(--line-m); border-radius: var(--r-sm); font-size: var(--t-small); color: var(--text); white-space: nowrap; }
   @media (max-width: 900px) {
-    .setuplayout { grid-template-columns: 1fr; gap: 18px; }
+    .setuplayout { grid-template-columns: 1fr; gap: 16px; }
     .setupnav { position: static; flex-direction: row; flex-wrap: wrap; }
     .setupnav input { flex: 1 0 100%; margin-bottom: 4px; }
     .noteform { grid-template-columns: 1fr 1fr; }
     .noteform input[type="text"] { grid-column: 1 / -1; }
   }
 
-  .audioctl { display: flex; flex-direction: column; gap: 7px; }
-  .audioctl label { display: grid; grid-template-columns: 90px minmax(0,1fr) 52px; gap: 8px; align-items: center; font-size: 12px; color: var(--dim); }
-  .audioctl input[type="range"] { width: 100%; accent-color: var(--strong); min-height: 24px; }
-  .audioctl select {
-    background: #0F0F0F; color: var(--text);
-    border: 1px solid var(--line-m);
-    border-radius: var(--r-sm); min-height: 26px; padding: 2px 6px;
-    font-size: 12px; max-width: 100%;
-  }
-  .audioctl .val { font-family: var(--sans); font-size: 12px; color: var(--text); text-align: right; }
-  .audioctl .btnrow, .setupcard .btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .audioctl { display: flex; flex-direction: column; gap: 12px; }
+  .audioctl .setrow input[type="range"] { flex: 0 1 280px; min-width: 0; accent-color: var(--strong); min-height: 24px; }
+  .audioctl .setrow select { max-width: 340px; }
+  .audioctl .val { flex: 0 0 48px; color: var(--text); text-align: right; }
+  .audioctl .btnrow, .setupcard .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
 
-  .statusline { font-size: 12px; color: var(--dim); }
+  .statusline { font-size: var(--t-small); color: var(--dim); }
   .statusline.ok   { color: var(--good); }
   .statusline.warn { color: var(--warn); }
   .statusline.err  { color: var(--bad); }
-  .planload { font-size: 12px; color: var(--dim); }
+  .planload { font-size: var(--t-small); color: var(--dim); }
   .planload.warn { color: var(--warn); }
   .planload.err  { color: var(--bad); }
 
-  .healthbig { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--dim); }
-  .healthbig .hrow { display: flex; gap: 6px; align-items: baseline; }
-  .healthbig .hrow b { color: var(--text); font-weight: 600; min-width: 74px; }
+  .healthbig { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-small); color: var(--dim); }
+  .healthbig .hrow { display: flex; gap: 8px; align-items: baseline; }
+  .healthbig .hrow b { color: var(--text); font-weight: 600; min-width: 112px; }
 
   /* ─── UPDATE BANNER ───────────────────────────────────────── */
   .updatebanner {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
     border: 1px solid var(--strong-bd);
     background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
     border-radius: var(--r-md);
-    padding: 7px 11px; font-size: 13px; color: var(--text);
+    padding: 8px 12px; font-size: var(--t-small); color: var(--text);
   }
   .updatebanner .ubtxt { flex: 1 1 auto; min-width: 190px; line-height: 1.4; }
   .updatebanner .ubver { color: var(--strong); font-family: var(--sans); font-weight: 700; }
   .updatebanner .mbtn { min-height: 26px; }
-  .setupcard .checkrow { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text); }
-  .setupcard .hrow { align-items: center; gap: 12px; font-size: 13px; }
+  .setupcard .checkrow { display: flex; align-items: center; gap: 12px; font-size: var(--t-body); color: var(--text); }
+  .setupcard .hrow { align-items: center; gap: 12px; font-size: var(--t-small); }
   .updatecard .healthbig .hrow b { min-width: 84px; }
   .spellopts { display: flex; flex-direction: column; gap: 8px; }
   .spellopts[hidden] { display: none; }
   .spellopts .hrow b { min-width: 44px; }
   .spelltest { border-left: 2px solid var(--bad); padding-left: 12px; }
-  .spelltest > summary { cursor: pointer; color: var(--dim); padding: 6px 0; }
+  .spelltest > summary { cursor: pointer; color: var(--dim); padding: 8px 0; }
 
   /* ─── MODAL ───────────────────────────────────────────────── */
   .modal { position: fixed; inset: 0; background: rgba(8,8,8,.78); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
@@ -797,41 +805,42 @@
     width: min(780px, 96vw); max-height: 88vh;
     display: flex; flex-direction: column; gap: 8px;
     background: var(--card); border: 1px solid var(--line-m);
-    border-radius: var(--r-lg); padding: 14px 16px;
+    border-radius: var(--r-lg); padding: 16px 16px;
     box-shadow: 0 20px 56px rgba(0,0,0,.60);
   }
   .modalhead {
     display: flex; align-items: center; gap: 8px;
-    font-size: 12px; font-weight: 700;
+    font-size: var(--t-small); font-weight: 700;
  color: var(--strong);
   }
-  .modalhead .x { margin-left: auto; background: transparent; border: none; color: var(--dim); font-size: 19px; line-height: 1; cursor: pointer; }
+  .modalhead .x { margin-left: auto; background: transparent; border: none; color: var(--dim); font-size: var(--t-title); line-height: 1; cursor: pointer; }
   .modalhead .x:hover { color: var(--text); }
-  .modalnote { font-size: 12px; color: var(--dim); }
+  .modalnote { font-size: var(--t-small); color: var(--dim); }
   .modalnote code { color: var(--strong); }
   #planText {
     min-height: 180px; flex: 1 1 auto; resize: vertical;
     background: #0F0F0F; color: var(--text);
     border: 1px solid var(--line-m);
     border-radius: var(--r-md);
-    padding: 9px 10px;
-    font: 13px/1.5 var(--sans);
+    padding: 8px 12px;
+    font: var(--t-small)/1.5 var(--sans);
   }
   #planText:focus { outline: none; border-color: var(--strong-bd); }
-  .modalerr  { min-height: 15px; font-size: 12px; color: var(--bad); white-space: pre-wrap; }
-  .modalstatus { font-size: 12px; color: var(--good); margin-right: auto; }
+  .modalerr  { min-height: 15px; font-size: var(--t-small); color: var(--bad); white-space: pre-wrap; }
+  .modalstatus { font-size: var(--t-small); color: var(--good); margin-right: auto; }
   .modalrow { display: flex; align-items: center; gap: 8px; }
 
   /* Shared buttons */
   .mbtn {
     background: transparent; border: 1px solid var(--line-m); color: var(--text);
-    border-radius: var(--r-sm); padding: 6px 13px; font-size: 12px; cursor: pointer;
+    border-radius: var(--r-sm); min-height: 34px; padding: 4px 16px;
+    font: 500 var(--t-small)/1.2 var(--sans); cursor: pointer;
     transition: border-color .12s, color .12s;
   }
   .mbtn:hover { border-color: var(--strong-bd); color: var(--strong); }
   .mbtn.primary {
     background: var(--strong); border-color: var(--strong);
-    color: #141414; font-weight: 700;
+    color: #141414; font-weight: 600;
   }
   .mbtn.primary:hover { background: #FFFFFF; border-color: #FFFFFF; color: #141414; }
   .mbtn:disabled { opacity: .45; cursor: default; }
@@ -839,17 +848,16 @@
   /* ─── RESPONSIVE ──────────────────────────────────────────── */
   @media (max-height: 760px) {
     .aslot-text { font-size: 26px; }
-    .aslot-text.mid { font-size: 21px; }
-    .actionslot { padding: 14px 20px 16px; }
+    .aslot-text.mid { font-size: var(--t-title); }
+    .actionslot { padding: 16px 24px 16px; }
   }
   @media (max-width: 1080px) {
     /* The sidebar stays in place; the page beside it scrolls. */
-    .review-body, .homegoal, .pattern { grid-template-columns: minmax(0, 1fr); }
-    #gamePlanList { columns: 1; }
+    .slab, .review-body, .homegoal, .pattern { grid-template-columns: minmax(0, 1fr); }
     .hero-strip { flex-direction: column; }
     .hero-strip .purchasepanel { width: 100%; }
     .aslot-text { font-size: 26px; }
-    .aslot-text.mid { font-size: 21px; }
+    .aslot-text.mid { font-size: var(--t-title); }
   }
 
   @media (max-width: 720px) {
@@ -857,9 +865,9 @@
     .shell { overflow-y: auto; }
     .topbar { gap: 8px; }
     #summoner { max-width: 45vw; }
-    .aslot-text { font-size: 22px; }
-    .purchasepanel .bpurchase { font-size: 16px; }
-    .purchasepanel .bpurchase .gnext { font-size: 16px; }
+    .aslot-text { font-size: var(--t-title); }
+    .purchasepanel .bpurchase { font-size: var(--t-lead); }
+    .purchasepanel .bpurchase .gnext { font-size: var(--t-lead); }
   }
 
   /* While you play, the game has the focus: nothing here should keep redrawing. */
@@ -1076,13 +1084,13 @@
         <div id="coach"><div class="coach-wait">Waiting for the first advice.</div></div>
       </div>
 
-    </div>
+      <!-- ── AI game plan and who matters now ───────────────── -->
+      <section class="pane" id="gamePlanPanel" aria-labelledby="gamePlanTitle" hidden>
+        <div class="ptitle"><h2 id="gamePlanTitle">Game plan</h2><span class="age" id="gamePlanNote"></span></div>
+        <div id="gamePlanList"></div>
+      </section>
 
-    <!-- ── AI game plan and who matters now ───────────────── -->
-    <section class="pane" id="gamePlanPanel" aria-labelledby="gamePlanTitle" hidden>
-      <div class="ptitle"><h2 id="gamePlanTitle">Game plan</h2><span class="age" id="gamePlanNote"></span></div>
-      <div id="gamePlanList"></div>
-    </section>
+    </div>
   </main>
 
   <!-- ════════════════════════════════════════════════════════ -->
@@ -1221,7 +1229,7 @@
 
       <!-- Gemini connection card -->
       <section data-group="coach" class="setupcard" aria-labelledby="setupGeminiTitle">
-        <h2 id="setupGeminiTitle"><i class="ph-fill ph-sparkle" aria-hidden="true"></i>Gemini coaching connection</h2>
+        <h2 id="setupGeminiTitle"><i class="ph-fill ph-sparkle" aria-hidden="true"></i>Gemini key</h2>
         <p>Connect Gemini directly. Your key is tested before it is saved and stored locally encrypted for this Windows account.</p>
         <label for="geminiApiKey">Gemini API key</label>
         <input id="geminiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Google AI Studio API key">
@@ -1238,14 +1246,14 @@
         <h2 id="setupOverlayTitle">Overlay</h2>
         <p>Hold <span class="keyhint">Ctrl + Alt</span> in a game and drag a card to move it. Changes here show in the game within seconds.</p>
         <div class="setlist">
-          <div class="setrow" style="cursor:default"><span id="seg-size">Text size<small>Main panel, resources and notes. Advice text has its own size in edit mode.</small></span><span class="segment" role="group" aria-labelledby="seg-size" data-segment="size"><button type="button" data-value="small">Small</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="large">Large</button></span></div>
+          <div class="setrow plain"><span id="seg-size">Text size<small>Main panel, resources and notes. Advice text has its own size in edit mode.</small></span><span class="segment" role="group" aria-labelledby="seg-size" data-segment="size"><button type="button" data-value="small">Small</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="large">Large</button></span></div>
         </div>
         <h3>Main panel</h3>
         <div class="setlist">
           <label class="setrow"><span>Show the main panel<small>Team kills, item gold and players alive</small></span><input type="checkbox" data-overlay="panel"></label>
           <label class="setrow sub"><span>You against your opponent<small>CS, level and item gold</small></span><input type="checkbox" data-overlay="opponent"></label>
           <label class="setrow sub"><span>CS per minute<small>Left out for supports</small></span><input type="checkbox" data-overlay="farm"></label>
-          <div class="setrow sub" style="cursor:default"><span id="seg-farmTarget">CS target per minute</span><span class="segment" role="group" aria-labelledby="seg-farmTarget" data-segment="farmTarget"><button type="button" data-value="6">6</button><button type="button" data-value="7">7</button><button type="button" data-value="8">8</button><button type="button" data-value="9">9</button><button type="button" data-value="10">10</button></span></div>
+          <div class="setrow sub plain"><span id="seg-farmTarget">CS target per minute</span><span class="segment" role="group" aria-labelledby="seg-farmTarget" data-segment="farmTarget"><button type="button" data-value="6">6</button><button type="button" data-value="7">7</button><button type="button" data-value="8">8</button><button type="button" data-value="9">9</button><button type="button" data-value="10">10</button></span></div>
           <label class="setrow sub"><span>Other lanes<small>Kills, level and item gold of each pair</small></span><input type="checkbox" data-overlay="lanes"></label>
           <label class="setrow sub"><span>Enemy damage types<small>An estimate from champions, items and who is ahead</small></span><input type="checkbox" data-overlay="damage"></label>
           <label class="setrow sub"><span>Enemy jungler<small>The last play the game showed them in</small></span><input type="checkbox" data-overlay="jungler"></label>
@@ -1266,10 +1274,10 @@
         </div>
         <h3>Shortcuts</h3>
         <div class="setlist">
-          <div class="setrow" style="cursor:default"><span>Move cards while you hold the keys</span><span class="keyhint">Ctrl + Alt</span></div>
-          <div class="setrow" style="cursor:default"><span>Edit the layout</span><span class="keyhint">Ctrl+Shift+F11</span></div>
-          <div class="setrow" style="cursor:default"><span>Show or hide the overlay</span><span class="keyhint">Ctrl+Shift+F10</span></div>
-          <div class="setrow" style="cursor:default"><span>Show or fold the game plan</span><span class="keyhint">Ctrl+Shift+F9</span></div>
+          <div class="setrow plain"><span>Move cards while you hold the keys</span><span class="keyhint">Ctrl + Alt</span></div>
+          <div class="setrow plain"><span>Edit the layout</span><span class="keyhint">Ctrl+Shift+F11</span></div>
+          <div class="setrow plain"><span>Show or hide the overlay</span><span class="keyhint">Ctrl+Shift+F10</span></div>
+          <div class="setrow plain"><span>Show or fold the game plan</span><span class="keyhint">Ctrl+Shift+F9</span></div>
         </div>
         <div class="btnrow"><button class="mbtn" id="overlayEditBtn" type="button" hidden>Edit layout</button></div>
         <div class="statusline" id="overlayStatus" role="status" aria-live="polite"></div>
@@ -1281,7 +1289,7 @@
         <p>A card with what matters in this game. It fades out by itself. Your own notes come first, then the champion sheets fill the rest.</p>
         <div class="setlist">
           <label class="setrow"><span>Show notes when a game starts</span><input type="checkbox" data-overlay="notes"></label>
-          <div class="setrow" style="cursor:default"><span id="seg-notesSeconds">Stay on screen</span><span class="segment" role="group" aria-labelledby="seg-notesSeconds" data-segment="notesSeconds"><button type="button" data-value="15">15 s</button><button type="button" data-value="25">25 s</button><button type="button" data-value="40">40 s</button><button type="button" data-value="60">60 s</button></span></div>
+          <div class="setrow plain"><span id="seg-notesSeconds">Stay on screen</span><span class="segment" role="group" aria-labelledby="seg-notesSeconds" data-segment="notesSeconds"><button type="button" data-value="15">15 s</button><button type="button" data-value="25">25 s</button><button type="button" data-value="40">40 s</button><button type="button" data-value="60">60 s</button></span></div>
         </div>
         <h3>Add a note</h3>
         <form class="noteform" id="noteForm">
@@ -1305,25 +1313,24 @@
       <section data-group="spells" class="setupcard" aria-labelledby="setupSpellTitle">
         <h2 id="setupSpellTitle"><i class="ph-fill ph-timer" aria-hidden="true"></i>Enemy spell timers</h2>
         <p>A small panel in the game for enemy Flash, Teleport and other summoner spells. Left click a spell when it is used, right click to clear it. Clicked late? Two small buttons, −5&nbsp;s and −10&nbsp;s, appear beside it for a few seconds. Click a running timer to bring them back.</p>
-        <label class="checkrow"><input type="checkbox" id="spellEnabled" data-spell="enabled"> Use enemy spell timers</label>
+        <div class="setlist"><label class="setrow"><span>Use enemy spell timers</span><input type="checkbox" id="spellEnabled" data-spell="enabled"></label></div>
         <p class="note" id="spellRisk"><b>Use at your own risk.</b> Riot bans timers for enemy ultimates, so those are off and marked as test only. Its rules do not say whether summoner spell timers are allowed.</p>
         <div id="spellOptions" class="spellopts" hidden>
-          <label class="checkrow"><input type="checkbox" data-spell="chat"> Start timers from chat pings</label>
-          <p class="note">Reads only the chat area you choose, and only while League is in front. Nothing is saved or sent. Works with English chat and League set to Borderless.</p>
-          <label class="checkrow"><input type="checkbox" data-spell="ask"> Ask me when a ping is unclear</label>
-          <label class="checkrow"><input type="checkbox" data-spell="locked"> Lock the panel in place</label>
-          <div class="healthbig">
-            <div class="hrow"><b>show</b>
+          <div class="setlist">
+            <label class="setrow"><span>Start timers from chat pings<small>Reads only the chat area you choose, and only while League is in front. Nothing is saved or sent. Works with English chat and League set to Borderless.</small></span><input type="checkbox" data-spell="chat"></label>
+            <label class="setrow"><span>Ask me when a ping is unclear</span><input type="checkbox" data-spell="ask"></label>
+            <label class="setrow"><span>Lock the panel in place</span><input type="checkbox" data-spell="locked"></label>
+            <div class="setrow plain"><span>A running timer shows</span>
               <select class="updatesel" data-spell="display" aria-label="what a running timer shows">
-                <option value="left">time left, 4:12</option>
-                <option value="back">back at, 18:40</option>
+                <option value="left">Time left, 4:12</option>
+                <option value="back">Back at, 18:40</option>
               </select>
             </div>
-            <div class="hrow"><b>size</b>
+            <div class="setrow plain"><span>Size</span>
               <select class="updatesel" data-spell="size" aria-label="spell timer size">
-                <option value="small">small</option>
-                <option value="medium">medium</option>
-                <option value="large">large</option>
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
               </select>
             </div>
           </div>
@@ -1352,25 +1359,27 @@
 
       <!-- Audio & voice card -->
       <section data-group="sound" class="setupcard" aria-labelledby="setupAudioTitle">
-        <h2 id="setupAudioTitle"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i>Audio &amp; voice</h2>
+        <h2 id="setupAudioTitle"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i>Sound and voice</h2>
         <div class="audioctl">
-          <label for="ttsVolume">Volume
-            <input type="range" id="ttsVolume" min="0" max="100" step="5" value="90" aria-describedby="ttsVolumeVal">
-            <span class="val" id="ttsVolumeVal">90%</span>
-          </label>
-          <label for="ttsRate">Rate
-            <input type="range" id="ttsRate" min="50" max="200" step="5" value="105" aria-describedby="ttsRateVal">
-            <span class="val" id="ttsRateVal">1.05x</span>
-          </label>
-          <label for="ttsVoice">Voice
-            <select id="ttsVoice" aria-label="speech voice"><option value="">browser default</option></select>
-          </label>
+          <div class="setlist">
+            <label class="setrow plain" for="ttsVolume"><span>Volume</span>
+              <input type="range" id="ttsVolume" min="0" max="100" step="5" value="90" aria-describedby="ttsVolumeVal">
+              <span class="val" id="ttsVolumeVal">90%</span>
+            </label>
+            <label class="setrow plain" for="ttsRate"><span>Speed</span>
+              <input type="range" id="ttsRate" min="50" max="200" step="5" value="105" aria-describedby="ttsRateVal">
+              <span class="val" id="ttsRateVal">1.05x</span>
+            </label>
+            <label class="setrow plain" for="ttsVoice"><span>Voice</span>
+              <select id="ttsVoice" aria-label="speech voice"><option value="">browser default</option></select>
+            </label>
+          </div>
           <div class="btnrow">
             <button class="mbtn" id="ttsStop" title="stop all speech">Stop all</button>
             <button class="mbtn" id="ttsReplay" title="replay the last spoken line">Replay last</button>
             <button class="mbtn" id="ttsTest" title="speak a test phrase">Test voice</button>
           </div>
-          <p class="note">Spacing: routine advice waits at least 6s between lines; death/objective lines may take over after 1.5s. Queue entries expire and are cleared when the game session changes.</p>
+          <p class="note">Normal advice waits at least 6 seconds between lines. Death and objective lines may come after 1.5 seconds. Old lines are dropped when a new game starts.</p>
           <div class="statusline" id="voiceDetail" role="status" aria-live="polite"></div>
         </div>
       </section>
@@ -1378,17 +1387,15 @@
       <!-- Updates card -->
       <section data-group="app" class="setupcard updatecard" aria-labelledby="setupUpdatesTitle">
         <h2 id="setupUpdatesTitle"><i class="ph-fill ph-arrow-clockwise" aria-hidden="true"></i>Updates</h2>
-        <div class="healthbig">
-          <div class="hrow"><b>current</b><span id="updateCurrent" class="statusline">checking…</span></div>
-          <div class="hrow"><b>channel</b>
+        <div class="setlist">
+          <div class="setrow plain"><span>Your version</span><span id="updateCurrent" class="statusline">checking…</span></div>
+          <div class="setrow plain"><span>Which updates</span>
             <select id="updateChannel" class="updatesel" aria-label="update channel">
-              <option value="stable">stable</option>
-              <option value="beta">beta</option>
+              <option value="stable">Stable</option>
+              <option value="beta">Beta</option>
             </select>
           </div>
-          <div class="hrow"><b>auto-check</b>
-            <label class="checkrow"><input type="checkbox" id="updateAutoCheck" checked> check when idle</label>
-          </div>
+          <label class="setrow"><span>Check by itself<small>Never during a game. You always approve an update.</small></span><input type="checkbox" id="updateAutoCheck" checked></label>
         </div>
         <div class="btnrow">
           <button class="mbtn" id="updateCheckBtn" title="check GitHub releases now">Check now</button>
@@ -1404,19 +1411,19 @@
 
       <!-- Health card -->
       <section data-group="app" class="setupcard" aria-labelledby="setupHealthTitle">
-        <h2 id="setupHealthTitle"><i class="ph-fill ph-heartbeat" aria-hidden="true"></i>Health &amp; sources</h2>
+        <h2 id="setupHealthTitle"><i class="ph-fill ph-heartbeat" aria-hidden="true"></i>Connections</h2>
         <div class="healthbig" id="setupHealth"></div>
       </section>
 
       <!-- Patch / pack / overlay card -->
       <section data-group="app" class="setupcard" aria-labelledby="setupPatchTitle">
         <h2 id="setupPatchTitle"><i class="ph-fill ph-tag" aria-hidden="true"></i>Patch and champion sheet</h2>
-        <div class="healthbig">
-          <div class="hrow"><b>patch</b><span id="setupPatch" class="statusline">—</span></div>
-          <div class="hrow"><b>sheet</b><span id="setupPack" class="statusline">none</span></div>
-          <div class="hrow"><b>overlay</b><a class="ovlbtn" id="overlayBtnSetup" href="/overlay" target="_blank" rel="noopener">open overlay preview</a></div>
+        <div class="setlist">
+          <div class="setrow plain"><span>Patch</span><span id="setupPatch" class="statusline">—</span></div>
+          <div class="setrow plain"><span>Champion sheet</span><span id="setupPack" class="statusline">none</span></div>
+          <div class="setrow plain"><span>Overlay in the browser<small>Only to look at, it changes nothing</small></span><a class="ovlbtn" id="overlayBtnSetup" href="/overlay" target="_blank" rel="noopener">Open preview</a></div>
         </div>
-        <p class="note">The browser preview is read-only. Coaching prompts go to the AI you picked. The cost estimate covers OpenCode sessions only.</p>
+        <p class="note">Coaching prompts go to the AI you picked. The cost estimate covers OpenCode sessions only.</p>
       </section>
 
       <p class="note" id="setupNothing" hidden>No setting matches. Try another word.</p>
@@ -2059,7 +2066,7 @@ function paintPanelAges(){
   const coach = panelInfo.get('coach');
   if (coach && coach.st === 'ok') {
     const a = liveAge('coach');
-    setPanelAge('coachAge', a == null ? 'source ok' : relAge(a) + ' old', a != null && a > 90 ? 'warn' : 'ok');
+    setPanelAge('coachAge', a == null ? '' : relAge(a) + ' old', a != null && a > 90 ? 'warn' : 'ok');
   }
   const plan = panelInfo.get('plan');
   if (plan && plan.st === 'ok') {
@@ -3391,7 +3398,7 @@ async function pollCoach(){
     else if (st === 'missing') { markPanel('coach', 'missing', 'no output yet'); setPanelAge('coachAge', 'no output yet', ''); }
     else if (coachContradictsGame(j)) { markPanel('coach', 'not reporting', 'coach file still says OUT OF GAME during a live game'); setPanelAge('coachAge', 'not reporting', 'warn'); }
     else if (j.mismatch === true) { markPanel('coach', 'mismatch', 'advice session differs from live game'); setPanelAge('coachAge', 'wrong session', 'err'); }
-    else { markPanel('coach', 'ok', ''); setPanelAge('coachAge', age != null ? relAge(age) + ' old' : 'source ok', age != null && age > 90 ? 'warn' : 'ok'); }
+    else { markPanel('coach', 'ok', ''); setPanelAge('coachAge', age != null ? relAge(age) + ' old' : '', age != null && age > 90 ? 'warn' : 'ok'); }
   } catch (e) { serverReachable = false; markPanel('coach', 'offline', 'UI server unreachable'); setPanelAge('coachAge', 'server offline', 'err'); }
 }
 
@@ -4605,9 +4612,9 @@ function renderNotes(j){
   const list = document.getElementById('noteList'), ideas = document.getElementById('noteSuggestions');
   const notes = Array.isArray(j.notes) ? j.notes : [], found = Array.isArray(j.suggestions) ? j.suggestions : [];
   list.innerHTML = notes.length ? notes.map(n => `<div class="setrow noterow" style="cursor:default"><span><b>${esc((NOTE_KINDS[n.scope] || '') + ' ' + (NOTE_ROLES[n.key] || n.key || ''))}</b><small>${esc(n.text)}</small></span><button class="mbtn" type="button" data-note-remove="${esc(n.id)}">Remove</button></div>`).join('')
-    : '<div class="setrow" style="cursor:default"><span><small>No notes yet. Write one above after your next game.</small></span></div>';
+    : '<div class="setrow plain"><span><small>No notes yet. Write one above after your next game.</small></span></div>';
   ideas.innerHTML = found.length ? found.map((n, i) => `<label class="setrow"><span>${esc(n.text)}<small>${esc(n.why || '')}</small></span><input type="checkbox" data-note-accept="${i}"></label>`).join('')
-    : '<div class="setrow" style="cursor:default"><span><small>Nothing yet. Suggestions appear after three fully recorded games.</small></span></div>';
+    : '<div class="setrow plain"><span><small>Nothing yet. Suggestions appear after three fully recorded games.</small></span></div>';
   ideas.querySelectorAll('[data-note-accept]').forEach(el => el.addEventListener('change', () => changeNotes({ add: { scope: 'general', key: '', text: found[Number(el.dataset.noteAccept)].text } })));
   list.querySelectorAll('[data-note-remove]').forEach(el => el.addEventListener('click', () => changeNotes({ remove: el.dataset.noteRemove })));
   const names = document.getElementById('noteChampions');
