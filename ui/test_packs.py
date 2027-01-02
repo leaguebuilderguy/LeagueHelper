@@ -376,7 +376,8 @@ class CanonicalProfileTests(unittest.TestCase):
     def test_neeko_jungle_signature_calls_fit_runtime_prompt_budget(self):
         pack = packs.select_pack('Neeko', 'jungle', require_role=True)
         self.assertIsNotNone(pack)
-        prompt = packs.pack_prompt(pack, packs.DEFAULT_MAX_CHARS)
+        prompt, manifest = packs.pack_prompt(pack, packs.DEFAULT_MAX_CHARS, with_manifest=True)
+        self.assertFalse(manifest['truncated'])
         self.assertLessEqual(len(prompt), packs.DEFAULT_MAX_CHARS)
         self.assertIn('T-60-45s', prompt)
         self.assertIn('ward', prompt.lower())
