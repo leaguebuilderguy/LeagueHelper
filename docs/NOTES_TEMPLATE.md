@@ -151,7 +151,7 @@ References:
 [HEAVY TASK]
 1v1 matchup cheat sheets for lane and jungle (requested by the owner, 2027-01-01).
 
-Status: Proposed. Research and product direction only; no implementation approved. Separate from drafting.
+Status: PARKED until the owner has discussed it. Research and product direction only; no implementation approved. Separate from drafting.
 
 Desired behavior:
 A compact overlay card for the player's champion against the direct enemy laner or jungler: what to do, when and why.
@@ -741,6 +741,8 @@ Priority order set by the owner (2027-01-01). Notes marked "Added" are suggestio
 5. Quality and personalization: evaluation, feedback, calibration, patch freshness and adapting to the player. The four Priority 2 HEAVY TASKS are tuned here, from marked games.
 6. Product polish, where it materially improves usability.
 7. Future experimental projects: counterplay and drafting. Parked.
+
+The 1v1 cheat sheets in step 3 are parked. [ROADMAP.md](ROADMAP.md) lists what is being worked on now.
 
 This order decides what to work on next. It does not replace the Priority 1 to 3 classification or the HEAVY TASK protocol.
 
