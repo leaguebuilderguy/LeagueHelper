@@ -737,20 +737,53 @@
   .morelist .advice-explain { margin: 0 0 14px; }
 
   /* ─── SETUP ───────────────────────────────────────────────── */
-  .setupcard {
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--card);
-    padding: 12px 14px;
-    display: flex; flex-direction: column; gap: 8px;
+  /* One subject at a time: the list on the left, its settings on the right. Every
+     setting is a row with its name in front and the control on the same right edge. */
+  .setuplayout { display: grid; grid-template-columns: 190px minmax(0, 720px); gap: 32px; align-items: start; }
+  .setupnav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 2px; }
+  .setupnav input { margin-bottom: 10px; }
+  .setupnav button { padding: 9px 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--dim); font: 500 14px/1.2 var(--sans); text-align: left; cursor: pointer; }
+  .setupnav button:hover { color: var(--text); }
+  .setupnav button[aria-current="true"] { background: rgba(255,255,255,.08); color: var(--strong); }
+  .setupnav button:focus-visible { outline: 2px solid var(--strong); outline-offset: -2px; }
+  .setupgrid { display: flex; flex-direction: column; gap: 32px; }
+  .setupcard { display: flex; flex-direction: column; gap: 12px; }
+  .setupcard[hidden] { display: none; }
+  .setupcard h2 { font-size: 18px; font-weight: 600; color: var(--strong); }
+  .setupcard h2 i { display: none; }
+  .setupcard h3 { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--strong); }
+  .setupcard p, .setupcard .note { max-width: 68ch; font-size: 13px; color: var(--dim); line-height: 1.5; }
+  .setfield, .setupnav input, .setupcard select, .setupcard input[type="text"], .setupcard input[type="password"] {
+    min-height: 34px; padding: 6px 10px; border: 1px solid var(--line-m); border-radius: var(--r-sm);
+    background: #0F0F0F; color: var(--text); font: 500 13px/1.3 var(--sans);
   }
-  .setupcard h2 {
-    display: flex; align-items: center; gap: 7px;
-    font-size: 12px; font-weight: 700;
-    color: var(--strong);
+  .setlist { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+  .setupcard .setrow { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 9px 16px; font-size: 14px; color: var(--text); cursor: pointer; }
+  .setrow + .setrow { border-top: 1px solid var(--line); }
+  .setrow > span:first-child { flex: 1 1 auto; min-width: 0; }
+  .setrow small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--dim); }
+  .setrow.sub { padding-left: 32px; }
+  .setupcard input[type="checkbox"] { appearance: none; flex: 0 0 auto; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #3A3A3A; cursor: pointer; transition: background .15s; }
+  .setupcard input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #B5B5B5; transition: transform .15s; }
+  .setupcard input[type="checkbox"]:checked { background: var(--good); }
+  .setupcard input[type="checkbox"]:checked::after { transform: translateX(16px); background: #FFFFFF; }
+  .setupcard input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
+  .setupcard :is(input, select, button):focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; }
+  .segment { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--line-m); border-radius: var(--r-sm); overflow: hidden; }
+  .segment button { min-width: 42px; padding: 7px 11px; border: 0; background: none; color: var(--dim); font: 500 13px/1.2 var(--sans); cursor: pointer; }
+  .segment button + button { border-left: 1px solid var(--line-m); }
+  .segment button[aria-pressed="true"] { background: #EDEDED; color: #141414; }
+  .noteform { display: grid; grid-template-columns: 170px 170px minmax(0,1fr) auto; gap: 8px; }
+  .noteform > * { min-width: 0; }
+  .noterow b { font-weight: 600; }
+  .keyhint { padding: 2px 7px; border: 1px solid var(--line-m); border-radius: 4px; font-size: 12px; color: var(--text); white-space: nowrap; }
+  @media (max-width: 900px) {
+    .setuplayout { grid-template-columns: 1fr; gap: 18px; }
+    .setupnav { position: static; flex-direction: row; flex-wrap: wrap; }
+    .setupnav input { flex: 1 0 100%; margin-bottom: 4px; }
+    .noteform { grid-template-columns: 1fr 1fr; }
+    .noteform input[type="text"] { grid-column: 1 / -1; }
   }
-  .setupcard p, .setupcard .note { font-size: 12px; color: var(--dim); line-height: 1.5; }
-  .setupgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 18px; align-items: start; }
 
   .audioctl { display: flex; flex-direction: column; gap: 7px; }
   .audioctl label { display: grid; grid-template-columns: 90px minmax(0,1fr) 52px; gap: 8px; align-items: center; font-size: 12px; color: var(--dim); }
@@ -787,13 +820,8 @@
   .updatebanner .ubtxt { flex: 1 1 auto; min-width: 190px; line-height: 1.4; }
   .updatebanner .ubver { color: var(--strong); font-family: var(--sans); font-weight: 700; }
   .updatebanner .mbtn { min-height: 26px; }
-  .setupcard select.updatesel {
-    background: #0F0F0F; color: var(--text);
-    border: 1px solid var(--line-m);
-    border-radius: var(--r-sm); min-height: 26px; padding: 2px 6px; font-size: 12px;
-  }
-  .setupcard .checkrow { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
-  .setupcard .checkrow input { accent-color: var(--strong); }
+  .setupcard .checkrow { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text); }
+  .setupcard .hrow { align-items: center; gap: 12px; font-size: 13px; }
   .updatecard .healthbig .hrow b { min-width: 84px; }
   .spellopts { display: flex; flex-direction: column; gap: 8px; }
   .spellopts[hidden] { display: none; }
@@ -1137,6 +1165,7 @@
     <section class="pane" id="swingPanel" aria-labelledby="swingTitle" hidden>
       <div class="ptitle"><h2 id="swingTitle">Last game</h2><span class="age" id="swingNote" role="status" aria-live="polite"></span></div>
       <div class="swinglist" id="swingList"></div>
+      <button class="mbtn" id="noteAfterGame" type="button">Write a note for next time</button>
       <button class="mbtn" id="swingAsk" type="button" hidden>Ask the AI to review this game</button>
     </section>
 
@@ -1221,75 +1250,120 @@
   <!-- SETUP VIEW                                              -->
   <!-- ════════════════════════════════════════════════════════ -->
   <main id="setupView" class="view" role="tabpanel" aria-labelledby="modeSetup" hidden>
+    <div class="setuplayout">
+    <nav class="setupnav" aria-label="Setup">
+      <input id="setupSearch" type="search" placeholder="Search settings" aria-label="search settings" autocomplete="off">
+      <button type="button" data-setup="coach">AI coach</button>
+      <button type="button" data-setup="overlay">Overlay</button>
+      <button type="button" data-setup="notes">Notes at the start</button>
+      <button type="button" data-setup="spells">Enemy spell timers</button>
+      <button type="button" data-setup="build">Build plan</button>
+      <button type="button" data-setup="sound">Sound and voice</button>
+      <button type="button" data-setup="app">App and updates</button>
+    </nav>
     <div class="setupgrid">
 
-      <!-- Build plan card -->
-      <section class="setupcard" aria-labelledby="setupPlanTitle">
-        <h2 id="setupPlanTitle"><i class="ph-fill ph-hammer" aria-hidden="true"></i>Build plan</h2>
-        <p>One <code>PLAN[Champion]: Item -&gt; Item</code> line per champion. Saving backs up to <code>build_intent.txt.bak</code> and writes atomically.</p>
-        <div class="planload" id="planLoadNote" role="status" aria-live="polite">plan not loaded yet</div>
-        <div class="btnrow"><button class="mbtn" id="planEditBtn" title="edit build plan">Edit build plan</button></div>
-        <div class="statusline" id="planGate"></div>
+      <!-- Which AI answers -->
+      <section data-group="coach" class="setupcard" aria-labelledby="setupAiTitle">
+        <h2 id="setupAiTitle"><i class="ph-fill ph-plugs-connected" aria-hidden="true"></i>Which AI coaches you</h2>
+        <p>Use your Gemini key, or the OpenCode program signed in to your own account. Your Gemini key stays saved either way.</p>
+        <div class="btnrow">
+          <select id="aiProvider" class="updatesel" aria-label="which AI coaches you">
+            <option value="auto">Automatic (Gemini if a key is saved)</option>
+            <option value="gemini">Gemini</option>
+            <option value="opencode">OpenCode</option>
+          </select>
+          <input id="aiModel" type="text" autocomplete="off" spellcheck="false" aria-label="OpenCode model" placeholder="claude-agent/haiku" hidden>
+          <button class="mbtn primary" id="aiSaveBtn">Save</button>
+        </div>
+        <div class="statusline" id="aiStatus" role="status" aria-live="polite">Checking…</div>
+        <p class="note">With OpenCode, saving also sends one short test question and shows how long the answer took. It uses your plan's normal limit.</p>
       </section>
 
       <!-- Gemini connection card -->
-      <section class="setupcard" aria-labelledby="setupGeminiTitle">
+      <section data-group="coach" class="setupcard" aria-labelledby="setupGeminiTitle">
         <h2 id="setupGeminiTitle"><i class="ph-fill ph-sparkle" aria-hidden="true"></i>Gemini coaching connection</h2>
         <p>Connect Gemini directly. Your key is tested before it is saved and stored locally encrypted for this Windows account.</p>
         <label for="geminiApiKey">Gemini API key</label>
-        <input id="geminiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Google AI Studio API key" style="width:100%;margin:8px 0 12px;background:#0F0F0F;color:var(--text);border:1px solid var(--line-m);border-radius:var(--r-sm);padding:6px 10px;font-size:12px;">
+        <input id="geminiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Google AI Studio API key">
         <div class="btnrow">
           <button class="mbtn primary" id="geminiConnectBtn">Save key &amp; test</button>
           <button class="mbtn" id="geminiTestBtn" hidden>Test saved key</button>
         </div>
         <div class="statusline" id="geminiStatus" role="status" aria-live="polite">Checking Gemini setup…</div>
-        <p class="note">AutoCoach uses Gemini when a key is connected. The key is never displayed again or sent to LeagueHelper servers.</p>
+        <p class="note">The key is never displayed again or sent to LeagueHelper servers. Which AI answers is chosen in the part above.</p>
       </section>
 
-      <!-- Health card -->
-      <section class="setupcard" aria-labelledby="setupHealthTitle">
-        <h2 id="setupHealthTitle"><i class="ph-fill ph-heartbeat" aria-hidden="true"></i>Health &amp; sources</h2>
-        <div class="healthbig" id="setupHealth"></div>
-      </section>
-
-      <!-- Audio & voice card -->
-      <section class="setupcard" aria-labelledby="setupAudioTitle">
-        <h2 id="setupAudioTitle"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i>Audio &amp; voice</h2>
-        <div class="audioctl">
-          <label for="ttsVolume">Volume
-            <input type="range" id="ttsVolume" min="0" max="100" step="5" value="90" aria-describedby="ttsVolumeVal">
-            <span class="val" id="ttsVolumeVal">90%</span>
-          </label>
-          <label for="ttsRate">Rate
-            <input type="range" id="ttsRate" min="50" max="200" step="5" value="105" aria-describedby="ttsRateVal">
-            <span class="val" id="ttsRateVal">1.05x</span>
-          </label>
-          <label for="ttsVoice">Voice
-            <select id="ttsVoice" aria-label="speech voice"><option value="">browser default</option></select>
-          </label>
-          <div class="btnrow">
-            <button class="mbtn" id="ttsStop" title="stop all speech">Stop all</button>
-            <button class="mbtn" id="ttsReplay" title="replay the last spoken line">Replay last</button>
-            <button class="mbtn" id="ttsTest" title="speak a test phrase">Test voice</button>
-          </div>
-          <p class="note">Spacing: routine advice waits at least 6s between lines; death/objective lines may take over after 1.5s. Queue entries expire and are cleared when the game session changes.</p>
-          <div class="statusline" id="voiceDetail" role="status" aria-live="polite"></div>
+      <!-- Overlay settings -->
+      <section data-group="overlay" class="setupcard" aria-labelledby="setupOverlayTitle">
+        <h2 id="setupOverlayTitle">Overlay</h2>
+        <p>Hold <span class="keyhint">Ctrl + Alt</span> in a game and drag a card to move it. Changes here show in the game within seconds.</p>
+        <div class="setlist">
+          <div class="setrow" style="cursor:default"><span id="seg-size">Text size<small>Main panel, resources and notes. Advice text has its own size in edit mode.</small></span><span class="segment" role="group" aria-labelledby="seg-size" data-segment="size"><button type="button" data-value="small">Small</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="large">Large</button></span></div>
         </div>
+        <h3>Main panel</h3>
+        <div class="setlist">
+          <label class="setrow"><span>Show the main panel<small>Team kills, item gold and players alive</small></span><input type="checkbox" data-overlay="panel"></label>
+          <label class="setrow sub"><span>You against your opponent<small>CS, level and item gold</small></span><input type="checkbox" data-overlay="opponent"></label>
+          <label class="setrow sub"><span>CS per minute<small>Left out for supports</small></span><input type="checkbox" data-overlay="farm"></label>
+          <div class="setrow sub" style="cursor:default"><span id="seg-farmTarget">CS target per minute</span><span class="segment" role="group" aria-labelledby="seg-farmTarget" data-segment="farmTarget"><button type="button" data-value="6">6</button><button type="button" data-value="7">7</button><button type="button" data-value="8">8</button><button type="button" data-value="9">9</button><button type="button" data-value="10">10</button></span></div>
+          <label class="setrow sub"><span>Other lanes<small>Kills, level and item gold of each pair</small></span><input type="checkbox" data-overlay="lanes"></label>
+          <label class="setrow sub"><span>Enemy damage types<small>An estimate from champions, items and who is ahead</small></span><input type="checkbox" data-overlay="damage"></label>
+          <label class="setrow sub"><span>Enemy jungler<small>The last play the game showed them in</small></span><input type="checkbox" data-overlay="jungler"></label>
+          <label class="setrow sub"><span>Your goal<small>From your recorded games</small></span><input type="checkbox" data-overlay="goal"></label>
+        </div>
+        <h3>Resources</h3>
+        <div class="setlist">
+          <label class="setrow"><span>Show the resource group<small>One card above your abilities. Its parts move together.</small></span><input type="checkbox" data-overlay="resources"></label>
+          <label class="setrow sub"><span>Next buy and recall<small>From your build plan</small></span><input type="checkbox" data-overlay="gold"></label>
+          <label class="setrow sub"><span>Mana<small>Warns when a full combo is too expensive</small></span><input type="checkbox" data-overlay="mana"></label>
+          <label class="setrow sub"><span>Experience to the next level<small>Reads the small bar beside your portrait, only while League is in front. Nothing is saved or sent.</small></span><input type="checkbox" data-overlay="xp"></label>
+        </div>
+        <h3>Timers</h3>
+        <div class="setlist">
+          <label class="setrow"><span>Dragon</span><input type="checkbox" data-overlay="dragon"></label>
+          <label class="setrow"><span>Baron</span><input type="checkbox" data-overlay="baron"></label>
+          <label class="setrow"><span>Inhibitors<small>Only while one is down</small></span><input type="checkbox" data-overlay="inhibitors"></label>
+        </div>
+        <h3>Shortcuts</h3>
+        <div class="setlist">
+          <div class="setrow" style="cursor:default"><span>Move cards while you hold the keys</span><span class="keyhint">Ctrl + Alt</span></div>
+          <div class="setrow" style="cursor:default"><span>Edit the layout</span><span class="keyhint">Ctrl+Shift+F11</span></div>
+          <div class="setrow" style="cursor:default"><span>Show or hide the overlay</span><span class="keyhint">Ctrl+Shift+F10</span></div>
+          <div class="setrow" style="cursor:default"><span>Show or fold the game plan</span><span class="keyhint">Ctrl+Shift+F9</span></div>
+        </div>
+        <div class="btnrow"><button class="mbtn" id="overlayEditBtn" type="button" hidden>Edit layout</button></div>
+        <div class="statusline" id="overlayStatus" role="status" aria-live="polite"></div>
       </section>
 
-      <!-- Patch / pack / overlay card -->
-      <section class="setupcard" aria-labelledby="setupPatchTitle">
-        <h2 id="setupPatchTitle"><i class="ph-fill ph-tag" aria-hidden="true"></i>Patch, pack &amp; overlay</h2>
-        <div class="healthbig">
-          <div class="hrow"><b>patch</b><span id="setupPatch" class="statusline">—</span></div>
-          <div class="hrow"><b>pack</b><span id="setupPack" class="statusline">none</span></div>
-          <div class="hrow"><b>overlay</b><a class="ovlbtn" id="overlayBtnSetup" href="/overlay" target="_blank" rel="noopener">open overlay preview</a></div>
+      <!-- Notes for the first seconds of a game -->
+      <section data-group="notes" class="setupcard" aria-labelledby="setupNotesTitle">
+        <h2 id="setupNotesTitle">Notes at the start</h2>
+        <p>A card with what matters in this game. It fades out by itself. Your own notes come first, then the champion sheets fill the rest.</p>
+        <div class="setlist">
+          <label class="setrow"><span>Show notes when a game starts</span><input type="checkbox" data-overlay="notes"></label>
+          <div class="setrow" style="cursor:default"><span id="seg-notesSeconds">Stay on screen</span><span class="segment" role="group" aria-labelledby="seg-notesSeconds" data-segment="notesSeconds"><button type="button" data-value="15">15 s</button><button type="button" data-value="25">25 s</button><button type="button" data-value="40">40 s</button><button type="button" data-value="60">60 s</button></span></div>
         </div>
-        <p class="note">Browser preview is read-only. Desktop overlay shortcuts: Ctrl+Shift+F9 fold/unfold the game summary, Ctrl+Shift+F10 show/hide, Ctrl+Shift+F11 edit/lock. In edit mode, move the whole overlay, move/scale cards, set opacity and choose a layout. Coaching prompts go to your selected model provider; the cost estimate covers OpenCode sessions only, not direct Gemini usage.</p>
+        <h3>Add a note</h3>
+        <form class="noteform" id="noteForm">
+          <select id="noteScope" aria-label="kind of note">
+            <option value="champion">Your champion</option><option value="enemy">Against a champion</option>
+            <option value="ally">Together with a champion</option><option value="role">Your role</option><option value="general">Every game</option>
+          </select>
+          <span><input id="noteChampion" type="text" list="noteChampions" maxlength="40" autocomplete="off" placeholder="Champion" aria-label="champion" style="width:100%"><select id="noteRole" aria-label="role" hidden style="width:100%"><option value="TOP">Top</option><option value="JUNGLE">Jungle</option><option value="MIDDLE">Mid</option><option value="BOTTOM">Bot</option><option value="UTILITY">Support</option></select></span>
+          <input id="noteText" type="text" maxlength="160" autocomplete="off" placeholder="What do you want to remember?" aria-label="note">
+          <button class="mbtn primary" type="submit">Add note</button>
+        </form>
+        <datalist id="noteChampions"></datalist>
+        <div class="statusline" id="noteStatus" role="status" aria-live="polite"></div>
+        <h3>Suggested from your games</h3>
+        <div class="setlist" id="noteSuggestions"></div>
+        <h3>Your notes</h3>
+        <div class="setlist" id="noteList"></div>
       </section>
 
       <!-- Enemy summoner spell timers (optional, ADR-029) -->
-      <section class="setupcard" aria-labelledby="setupSpellTitle">
+      <section data-group="spells" class="setupcard" aria-labelledby="setupSpellTitle">
         <h2 id="setupSpellTitle"><i class="ph-fill ph-timer" aria-hidden="true"></i>Enemy spell timers</h2>
         <p>A small panel in the game for enemy Flash, Teleport and other summoner spells. Left click a spell when it is used, right click to clear it. Clicked late? Two small buttons, −5&nbsp;s and −10&nbsp;s, appear beside it for a few seconds. Click a running timer to bring them back.</p>
         <label class="checkrow"><input type="checkbox" id="spellEnabled" data-spell="enabled"> Use enemy spell timers</label>
@@ -1314,7 +1388,7 @@
               </select>
             </div>
           </div>
-          <p class="note">Boots are counted automatically. <b>CI</b> appears only beside enemies who can have Cosmic Insight. Click it once if they do.</p>
+          <p class="note">Boots are counted automatically. <b>CI</b> appears only beside enemies who can have Cosmic Insight. Click it once if they do. For other haste, left click a champion's portrait to add 5 and right click to take it away.</p>
           <details class="spelltest">
             <summary>Test only: enemy ultimates</summary>
             <label class="checkrow"><input type="checkbox" data-spell="ultimates"> Also time enemy ultimates</label>
@@ -1328,8 +1402,42 @@
         <div class="statusline" id="spellStatus" role="status" aria-live="polite"></div>
       </section>
 
+      <!-- Build plan card -->
+      <section data-group="build" class="setupcard" aria-labelledby="setupPlanTitle">
+        <h2 id="setupPlanTitle"><i class="ph-fill ph-hammer" aria-hidden="true"></i>Build plan</h2>
+        <p>One <code>PLAN[Champion]: Item -&gt; Item</code> line per champion. Saving backs up to <code>build_intent.txt.bak</code> and writes atomically.</p>
+        <div class="planload" id="planLoadNote" role="status" aria-live="polite">plan not loaded yet</div>
+        <div class="btnrow"><button class="mbtn" id="planEditBtn" title="edit build plan">Edit build plan</button></div>
+        <div class="statusline" id="planGate"></div>
+      </section>
+
+      <!-- Audio & voice card -->
+      <section data-group="sound" class="setupcard" aria-labelledby="setupAudioTitle">
+        <h2 id="setupAudioTitle"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i>Audio &amp; voice</h2>
+        <div class="audioctl">
+          <label for="ttsVolume">Volume
+            <input type="range" id="ttsVolume" min="0" max="100" step="5" value="90" aria-describedby="ttsVolumeVal">
+            <span class="val" id="ttsVolumeVal">90%</span>
+          </label>
+          <label for="ttsRate">Rate
+            <input type="range" id="ttsRate" min="50" max="200" step="5" value="105" aria-describedby="ttsRateVal">
+            <span class="val" id="ttsRateVal">1.05x</span>
+          </label>
+          <label for="ttsVoice">Voice
+            <select id="ttsVoice" aria-label="speech voice"><option value="">browser default</option></select>
+          </label>
+          <div class="btnrow">
+            <button class="mbtn" id="ttsStop" title="stop all speech">Stop all</button>
+            <button class="mbtn" id="ttsReplay" title="replay the last spoken line">Replay last</button>
+            <button class="mbtn" id="ttsTest" title="speak a test phrase">Test voice</button>
+          </div>
+          <p class="note">Spacing: routine advice waits at least 6s between lines; death/objective lines may take over after 1.5s. Queue entries expire and are cleared when the game session changes.</p>
+          <div class="statusline" id="voiceDetail" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
       <!-- Updates card -->
-      <section class="setupcard updatecard" aria-labelledby="setupUpdatesTitle">
+      <section data-group="app" class="setupcard updatecard" aria-labelledby="setupUpdatesTitle">
         <h2 id="setupUpdatesTitle"><i class="ph-fill ph-arrow-clockwise" aria-hidden="true"></i>Updates</h2>
         <div class="healthbig">
           <div class="hrow"><b>current</b><span id="updateCurrent" class="statusline">checking…</span></div>
@@ -1355,6 +1463,25 @@
         <div class="ppdetails" id="updateNotes" hidden></div>
       </section>
 
+      <!-- Health card -->
+      <section data-group="app" class="setupcard" aria-labelledby="setupHealthTitle">
+        <h2 id="setupHealthTitle"><i class="ph-fill ph-heartbeat" aria-hidden="true"></i>Health &amp; sources</h2>
+        <div class="healthbig" id="setupHealth"></div>
+      </section>
+
+      <!-- Patch / pack / overlay card -->
+      <section data-group="app" class="setupcard" aria-labelledby="setupPatchTitle">
+        <h2 id="setupPatchTitle"><i class="ph-fill ph-tag" aria-hidden="true"></i>Patch and champion sheet</h2>
+        <div class="healthbig">
+          <div class="hrow"><b>patch</b><span id="setupPatch" class="statusline">—</span></div>
+          <div class="hrow"><b>sheet</b><span id="setupPack" class="statusline">none</span></div>
+          <div class="hrow"><b>overlay</b><a class="ovlbtn" id="overlayBtnSetup" href="/overlay" target="_blank" rel="noopener">open overlay preview</a></div>
+        </div>
+        <p class="note">The browser preview is read-only. Coaching prompts go to the AI you picked. The cost estimate covers OpenCode sessions only.</p>
+      </section>
+
+      <p class="note" id="setupNothing" hidden>No setting matches. Try another word.</p>
+    </div>
     </div>
   </main>
 
@@ -1915,8 +2042,8 @@ function safeDiag(value){
 function localOnlyMessage(reason){
   const local = ' Local alerts still work.';
   if (reason === 'quiet') return 'AI coaching is off because Quiet Climb Mode is on.' + local + ' Turn it off in Tactics to get AI advice.';
-  if (reason === 'no_provider') return 'AI coaching is off because no Gemini key is connected.' + local + ' Open Setup and paste your key. AI advice then starts by itself.';
-  return 'AI coaching is off.' + local + ' Connect Gemini in Setup, or turn off Quiet Climb Mode in Tactics, to get AI advice.';
+  if (reason === 'no_provider') return 'AI coaching is off because no AI is connected.' + local + ' Open Setup and connect Gemini or OpenCode. AI advice then starts by itself.';
+  return 'AI coaching is off.' + local + ' Connect an AI in Setup, or turn off Quiet Climb Mode in Tactics, to get AI advice.';
 }
 function coachIdleMessage(liveNow, worker){
   if (!liveNow && state.inGame) return 'Live game data is delayed \u2014 waiting for the game client to answer.';
@@ -2594,6 +2721,49 @@ async function runGeminiCheck(useSaved){
 if (geminiConnectBtn) geminiConnectBtn.addEventListener('click', () => runGeminiCheck(false));
 if (geminiTestBtn) geminiTestBtn.addEventListener('click', () => runGeminiCheck(true));
 refreshGeminiStatus();
+
+const aiProvider = document.getElementById('aiProvider');
+const aiModel = document.getElementById('aiModel');
+const aiSaveBtn = document.getElementById('aiSaveBtn');
+const aiStatus = document.getElementById('aiStatus');
+
+function aiSummary(j){
+  if (j.active === 'opencode') return 'OpenCode answers now, with ' + j.model + '.' + (j.opencodeFound ? '' : ' But the OpenCode command line program was not found.');
+  if (j.active === 'gemini') return 'Gemini answers now.';
+  return 'No AI is connected.';
+}
+async function refreshAiProvider(){
+  try {
+    const j = await (await fetch('/api/ai-provider', { cache: 'no-store' })).json();
+    aiProvider.value = j.provider;
+    aiModel.value = j.model;
+    aiModel.hidden = j.provider !== 'opencode';
+    aiStatus.textContent = aiSummary(j);
+  } catch (e) {
+    aiStatus.textContent = 'Could not check which AI is active.';
+  }
+}
+async function saveAiProvider(){
+  aiSaveBtn.disabled = true;
+  aiStatus.textContent = 'Saving…';
+  try {
+    const saved = await postJson('/api/ai-provider', { provider: aiProvider.value, model: aiModel.value.trim() }, 10000);
+    if (!saved.ok || !saved.json || !saved.json.ok) throw new Error(saved.json && saved.json.message || 'not saved');
+    aiStatus.textContent = aiSummary(saved.json);
+    if (aiProvider.value !== 'opencode') return;
+    aiStatus.textContent = 'Saved. Asking OpenCode a test question…';
+    const test = await postJson('/api/ai-provider/test', {}, 130000);
+    if (!test.ok || !test.json || !test.json.ok) throw new Error(test.json && test.json.message || 'the test failed');
+    aiStatus.textContent = 'OpenCode works. ' + test.json.model + ' answered in ' + (test.json.latencyMs / 1000).toFixed(1) + ' seconds.';
+  } catch (e) {
+    aiStatus.textContent = 'Problem: ' + String(e && e.message ? e.message : e);
+  } finally {
+    aiSaveBtn.disabled = false;
+  }
+}
+aiProvider.addEventListener('change', () => { aiModel.hidden = aiProvider.value !== 'opencode'; });
+aiSaveBtn.addEventListener('click', saveAiProvider);
+refreshAiProvider();
 
 function setCdnVersion(v){
   if (!validVersion(v) || v === cdnVersion) return;
@@ -4026,7 +4196,7 @@ function renderSwing(j){
   const notes = {
     working: 'The AI is reviewing this game.',
     ready: 'Times are recorded, the explanation is the AI\'s',
-    basic: 'The largest recorded swing. ' + (j.canAsk ? '' : 'Connect Gemini in Setup for an explanation.'),
+    basic: 'The largest recorded swing. ' + (j.canAsk ? '' : 'Connect an AI in Setup for an explanation.'),
     not_enough_data: 'Too little of this game was recorded to find a deciding play.'
   };
   document.getElementById('swingTitle').textContent = `Last game: ${j.champ || 'unknown champion'}${result}`;
@@ -4227,10 +4397,11 @@ async function pollCost(){
     if (!j.ok) {
       const st = typeof j.status === 'string' ? j.status : 'no_game';
       if (st === 'no_game') { markPanel('cost', 'no_game', ''); setSourceAge('cost', null); setCost('$—', 'no game'); setPanelAge('costAge', 'idle', ''); return; }
-      if (st === 'provider_untracked' && j.provider === 'gemini') {
-        markPanel('cost', 'untracked', 'Gemini is active; usage is not currently collected.');
+      if (st === 'provider_untracked') {
+        const who = j.provider === 'opencode' ? 'OpenCode' : 'Gemini';
+        markPanel('cost', 'untracked', who + ' is active; usage is not currently collected.');
         setSourceAge('cost', null);
-        setCost('$—', 'Gemini usage not tracked');
+        setCost('$—', who + ' usage not tracked');
         setPanelAge('costAge', 'not tracked', 'idle');
         return;
       }
@@ -4543,6 +4714,104 @@ function updateBannerLater(){
   updateDismissedVersion = (isObj(info) && typeof info.latest === 'string' && info.latest) ? info.latest : 'update';
   renderUpdateBanner();
 }
+// ── Setup: one subject at a time ──
+let setupGroup = 'coach';
+function showSetup(group){
+  if (group) setupGroup = group;
+  const words = document.getElementById('setupSearch').value.trim().toLowerCase();
+  let found = 0;
+  document.querySelectorAll('#setupView [data-group]').forEach(card => {
+    const on = words ? card.textContent.toLowerCase().includes(words) : card.dataset.group === setupGroup;
+    card.hidden = !on;
+    if (on) found++;
+  });
+  document.querySelectorAll('[data-setup]').forEach(b => b.setAttribute('aria-current', !words && b.dataset.setup === setupGroup ? 'true' : 'false'));
+  document.getElementById('setupNothing').hidden = found > 0;
+  if (!words && setupGroup === 'notes') loadNotes();
+  document.getElementById('overlayEditBtn').hidden = !(window.pywebview && window.pywebview.api && window.pywebview.api.edit_overlay);
+}
+document.querySelectorAll('[data-setup]').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('setupSearch').value = '';
+  showSetup(b.dataset.setup);
+}));
+document.getElementById('setupSearch').addEventListener('input', () => showSetup());
+
+// ── overlay settings ──
+let overlayState = null;
+function renderOverlaySettings(note){
+  document.querySelectorAll('[data-overlay]').forEach(el => {
+    el.disabled = !overlayState;
+    if (overlayState) el.checked = overlayState[el.dataset.overlay] === true;
+  });
+  document.querySelectorAll('[data-segment] button').forEach(b => {
+    b.disabled = !overlayState;
+    b.setAttribute('aria-pressed', overlayState && String(overlayState[b.parentElement.dataset.segment]) === b.dataset.value ? 'true' : 'false');
+  });
+  const status = document.getElementById('overlayStatus');
+  status.textContent = note || '';
+  status.className = 'statusline' + (note ? ' err' : '');
+}
+async function saveOverlaySetting(change){
+  let failed = '';
+  try {
+    const r = change ? await postJson('/api/overlay-settings', change) : await fetchJson('/api/overlay-settings');
+    if (r.ok && isObj(r.json) && isObj(r.json.settings)) overlayState = r.json.settings;
+    else failed = 'Not saved. Update LeagueHelper and try again.';
+  } catch (e) { failed = 'The local server did not answer.'; }
+  renderOverlaySettings(failed);
+}
+document.querySelectorAll('[data-overlay]').forEach(el => el.addEventListener('change', () => saveOverlaySetting({ [el.dataset.overlay]: el.checked })));
+document.querySelectorAll('[data-segment] button').forEach(b => b.addEventListener('click', () => {
+  const key = b.parentElement.dataset.segment;
+  saveOverlaySetting({ [key]: key === 'size' ? b.dataset.value : Number(b.dataset.value) });
+}));
+document.getElementById('overlayEditBtn').addEventListener('click', () => { try { window.pywebview.api.edit_overlay(); } catch (e) {} });
+
+// ── notes for the first seconds of a game ──
+const NOTE_KINDS = { champion: 'Playing', enemy: 'Against', ally: 'With', role: '', general: 'Every game' };
+const NOTE_ROLES = { TOP: 'Top', JUNGLE: 'Jungle', MIDDLE: 'Mid', BOTTOM: 'Bot', UTILITY: 'Support' };
+function renderNotes(j){
+  const list = document.getElementById('noteList'), ideas = document.getElementById('noteSuggestions');
+  const notes = Array.isArray(j.notes) ? j.notes : [], found = Array.isArray(j.suggestions) ? j.suggestions : [];
+  list.innerHTML = notes.length ? notes.map(n => `<div class="setrow noterow" style="cursor:default"><span><b>${esc((NOTE_KINDS[n.scope] || '') + ' ' + (NOTE_ROLES[n.key] || n.key || ''))}</b><small>${esc(n.text)}</small></span><button class="mbtn" type="button" data-note-remove="${esc(n.id)}">Remove</button></div>`).join('')
+    : '<div class="setrow" style="cursor:default"><span><small>No notes yet. Write one above after your next game.</small></span></div>';
+  ideas.innerHTML = found.length ? found.map((n, i) => `<label class="setrow"><span>${esc(n.text)}<small>${esc(n.why || '')}</small></span><input type="checkbox" data-note-accept="${i}"></label>`).join('')
+    : '<div class="setrow" style="cursor:default"><span><small>Nothing yet. Suggestions appear after three fully recorded games.</small></span></div>';
+  ideas.querySelectorAll('[data-note-accept]').forEach(el => el.addEventListener('change', () => changeNotes({ add: { scope: 'general', key: '', text: found[Number(el.dataset.noteAccept)].text } })));
+  list.querySelectorAll('[data-note-remove]').forEach(el => el.addEventListener('click', () => changeNotes({ remove: el.dataset.noteRemove })));
+  const names = document.getElementById('noteChampions');
+  if (!names.children.length && Array.isArray(j.champions)) names.innerHTML = j.champions.map(c => `<option value="${esc(c)}"></option>`).join('');
+}
+async function changeNotes(change){
+  const status = document.getElementById('noteStatus');
+  let text = '', ok = false;
+  try {
+    const r = change ? await postJson('/api/notes', change) : await fetchJson('/api/notes');
+    ok = r.ok && isObj(r.json);
+    if (ok) renderNotes(r.json);
+    else text = isObj(r.json) && r.json.message ? 'Not saved: ' + r.json.message + '.' : 'Not saved.';
+  } catch (e) { text = 'The local server did not answer.'; }
+  status.textContent = text;
+  status.className = 'statusline' + (text ? ' err' : '');
+  return ok;
+}
+function loadNotes(){ return changeNotes(null); }
+function noteScopeChanged(){
+  const scope = document.getElementById('noteScope').value;
+  document.getElementById('noteRole').hidden = scope !== 'role';
+  document.getElementById('noteChampion').hidden = scope === 'role' || scope === 'general';
+}
+document.getElementById('noteScope').addEventListener('change', noteScopeChanged);
+document.getElementById('noteForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const scope = document.getElementById('noteScope').value, text = document.getElementById('noteText');
+  const key = scope === 'general' ? '' : document.getElementById(scope === 'role' ? 'noteRole' : 'noteChampion').value;
+  if (await changeNotes({ add: { scope, key, text: text.value } })) text.value = '';
+});
+document.getElementById('noteAfterGame').addEventListener('click', () => { setMode('setup'); showSetup('notes'); document.getElementById('noteText').focus(); });
+saveOverlaySetting(null);
+showSetup('coach');
+
 // ── enemy spell timers (Setup) ──
 let spellState = null;
 function renderSpellTimer(note){

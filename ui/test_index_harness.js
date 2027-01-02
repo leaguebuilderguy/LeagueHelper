@@ -53,7 +53,7 @@ assert(box.safeDiag('bad key AIza' + 'x'.repeat(35)).indexOf('AIza') < 0, 'API k
 assert(box.safeDiag('token ' + 'a1'.repeat(20)).indexOf('a1a1') < 0, 'long token removed');
 
 assert(box.panelHealthy('no_provider') && box.panelHealthy('untracked') && !box.panelHealthy('schema_error'), 'unused cost tracking is not an issue, a broken database is');
-assert(/Gemini key/.test(box.localOnlyMessage('no_provider')) && !/Quiet/.test(box.localOnlyMessage('no_provider')), 'missing key is named as the cause');
+assert(/no AI is connected/.test(box.localOnlyMessage('no_provider')) && /Setup/.test(box.localOnlyMessage('no_provider')) && !/Quiet/.test(box.localOnlyMessage('no_provider')), 'a missing AI is named as the cause');
 assert(/Quiet/.test(box.localOnlyMessage('quiet')) && !/Gemini/.test(box.localOnlyMessage('quiet')), 'Quiet Climb Mode is named as the cause');
 
 box.coachWorker = { status: 'failed', error: 'timeout' };

@@ -26,6 +26,8 @@ For roadmap, priorities and development tasks, also read:
 
 4. docs/NOTES_TEMPLATE.md
 
+Also follow the permanent Reuse-First rule in CLAUDE.md: search for existing solutions, then reuse, adapt and improve what is permitted before building from scratch.
+
 These documents establish the product direction, architectural boundaries, contracts and development priorities.
 
 Do not start modifying code before understanding the relevant existing system.
@@ -383,7 +385,7 @@ These restrictions are mandatory.
 DO NOT IMPLEMENT:
 
 - Enemy cooldown tracking. Only exceptions: the optional summoner spell timers and the test-only ultimate switch of ADR-029. Do not extend either.
-- Screen or pixel detection. Only exception: reading the chat area for those timers (ADR-029).
+- Screen or pixel detection. Only exceptions: reading the chat area for those timers (ADR-029) and the player's own experience bar (ADR-032).
 - Minimap image detection.
 - Ward detection through image processing.
 - Ability-chatter functionality.

@@ -38,7 +38,7 @@ class OverlayMarkupTest(unittest.TestCase):
         self.lower = self.html.lower()
 
     def test_no_private_panels(self):
-        for needle in ('/api/cost', 'costtotal', 'summoner', 'identity', 'api/plan', 'api/purchase'):
+        for needle in ('/api/cost', 'costtotal', 'summoner', 'identity', 'api/plan'):
             self.assertNotIn(needle, self.lower, 'overlay must not reference %s' % needle)
 
     def test_polls_required_endpoints(self):
@@ -46,7 +46,7 @@ class OverlayMarkupTest(unittest.TestCase):
             self.assertIn(endpoint, self.html)
 
     def test_shows_required_panels(self):
-        for marker in ('id="clock"', 'id="conn"', 'id="donow"', 'id="death"',
+        for marker in ('id="objInhib"', 'id="conn"', 'id="donow"', 'id="death"',
                        'id="dragonVal"', 'id="baronVal"'):
             self.assertIn(marker, self.html)
 
@@ -150,7 +150,7 @@ class OverlayMarkupTest(unittest.TestCase):
         self.assertIn('max-height: var(--h)', self.html)
 
     def test_every_element_is_a_separate_card(self):
-        for name in ('ovlTop', 'connCard', 'objDragon', 'objBaron', 'donow', 'nextrec', 'death', 'diagCard'):
+        for name in ('objInhib', 'connCard', 'objDragon', 'objBaron', 'donow', 'nextrec', 'death', 'diagCard'):
             self.assertRegex(self.html, r'<(?:div|article) class="ovl[^"]*" id="%s"' % name)
 
     def test_advice_font_size_is_not_scaled_by_presets(self):

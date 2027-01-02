@@ -513,6 +513,35 @@ Status: automated tests, and a run of the real server and AutoCoach against a si
 [BACKLOG]
 Objective reminders still outrank fresher coach advice for up to 60 seconds. Champion-pack counters are not linked to the live matchup. Measure which alerts are useful from real timelines before adding more.
 
+## Update log
+
+Each round gets one dated entry: what was asked, what was built, what is not verified, what is next. Newest first.
+
+### 2027-01-02, v1.3.0: overlay, notes and Setup
+
+Asked: notes at the start of a game, a Farmy-style overlay, shortcuts that work in a game, a cleaner Setup, inhibitor timers, enemy damage types, manual haste in the spell timers.
+
+Built:
+- One main panel and one resource group; clock removed; smaller timers; inhibitor timers.
+- Notes card that fades after 25 seconds, filled from own notes, champion sheets and measured habits.
+- Ctrl+Shift+F9/F10/F11 through key states, and hold Ctrl+Alt to move cards.
+- Setup in seven sections with search; new Overlay and Notes sections.
+- Manual haste per enemy in the spell timers.
+
+Decided by the user: win-rate sites may be used as data but are not the authority; our part is the uncommon knowledge. Work on the method rather than on one first champion, and use champions with many one-trick players to find sources. The draft helper stays parked.
+
+Not verified in a real League game: everything above. Most at risk: reading the experience bar on a real screen, moving cards without League losing focus, and frame rate.
+
+Known limits: League reports CS in steps, so CS per minute can lag. Enemy damage is an estimate. The inhibitor time of 5:00 comes from general knowledge, not a source checked in this round.
+
+Deferred: reading the minimap as Wardian does (excluded by ADR-007); a personal Riot key; the 1v1 card (to be discussed first).
+
+Next: one real test game, then fix what it shows.
+
+## v1.2.2: coach through OpenCode (2027-01-01), released with v1.3.0
+
+Setup can switch coaching to OpenCode 2 while the Gemini key stays saved. Status: tested with the real OpenCode 2.7.0 on Linux and a fake model. Check on Windows: the Claude Agent sign-in, the model name claude-agent/haiku, the time of one answer in Setup, and that no console window flashes in a game.
+
 ## v1.2.1: three window choices (2027-01-01)
 
 After a game Review opens behind other windows with a flashing taskbar button. AI advice shows "likely" or "guess" when the AI states medium or low confidence. That is the AI's own estimate; compare it with recorded games before trusting it. Check in a real game that the taskbar button flashes and League's end screen keeps the focus.
@@ -578,12 +607,14 @@ Run and record one end-to-end verification on the installed v1.0.4 build. From t
 - Confirm tray icon appears (including Windows overflow) and tray actions work.
 - Confirm the native overlay does not create an unwanted taskbar button.
 - Use Ctrl+Shift+F10 to show/hide; use Ctrl+Shift+F11 to enter/exit edit mode.
+- In a game hold Ctrl+Alt, drag the main panel, release; League must keep the focus and the card must stay.
+- Check that the notes appear at the start and fade, and that mana, next buy and experience match the game.
 - Move every card independently to all parts of the screen; resize with edges and corners; restart and confirm each keeps its position and size. Repeat at 125% or 150% Windows scaling and, if available, on a second display.
 - Start LeagueHelper twice; confirm the second launch only brings the dashboard forward.
 - Choose Quit; confirm in Task Manager that no LeagueHelper process remains.
 - Start the app before the loading screen; confirm advice appears on the dashboard and overlay for the whole game.
 - Outside a game, enter edit mode and confirm the sample advice card appears, then disappears after Done.
-- In a live game, confirm long advice and a death report keep the clock visible, and that the Otherwise card disappears during the death report and when advice expires.
+- In a live game, confirm long advice and a death report keep the timers visible, and that the Otherwise card disappears during the death report and when advice expires.
 - Stop AutoCoach during a live game and confirm the dashboard reports that the coach has not reported.
 - Select Done; confirm normal click-through over League and no input is intercepted.
 - Change opacity and layout preset; restart and confirm preferences persist.

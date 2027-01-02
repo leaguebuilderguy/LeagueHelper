@@ -16,7 +16,7 @@ It combines:
 - Local deterministic tactical detectors.
 - Champion, role and matchup knowledge.
 - Gemini-based AI coaching.
-- Optional OpenCode inference fallback.
+- Optional OpenCode inference, chosen in Setup or used when no Gemini key is saved.
 - A local Python dashboard and tactical interface.
 - A transparent, click-through Windows overlay.
 - Persistent coaching history and action delivery.
@@ -76,12 +76,10 @@ AutoCoach.ps1
     |       v
     |   Inference provider (one is chosen per request)
     |       |
-    |       +--> Gemini Interactions API (when a Gemini key file exists)
-    |       |       tools/gemini_worker.py
-    |       |       ui/gemini.py
+    |       +--> Gemini Interactions API (ui/gemini.py)
     |       |
-    |       +--> OpenCode CLI (when no Gemini key file exists)
-    |               agent/lol-coach.md (OpenCode agent instructions)
+    |       +--> OpenCode 2 CLI (chosen in Setup, or no Gemini key)
+    |       Both start through tools/gemini_worker.py and ui/ai.py
     |
     +--> coach_latest.json / death_latest.json / alert_latest.json
     |       |
@@ -174,7 +172,17 @@ Optional enemy summoner spell timers (ADR-029), off by default. desktop_app.py s
 - The test-only `ultimates` setting adds one column for enemy ultimates. They start from "used R" pings or a click. Length comes from Riot's champion file by level, minus item haste; form swaps and charges are not timed.
 - Chat reading captures the chosen area once a second while League is in front, and ignores lines whose chat time is more than 15 seconds old.
 
+- Other summoner spell haste cannot be seen, so the player adds it: a left click on an enemy portrait adds 5, a right click removes 5 (0 to 50). It lasts for the game and corrects running timers. It is not used for ultimates.
+
 tests/check_spell_timer.py clicks the real window in CI.
+
+### tools/game_keys.py
+
+Overlay shortcuts while League is in front. Windows' normal global hotkeys do not arrive there, so the desktop app also looks at the state of these few keys 33 times a second, only during a match. It records no other key and sends none. Holding Ctrl and the left Alt for 0.2 seconds unlocks the cards until release, without taking focus from League. `Once` makes sure both ways of listening count as one press.
+
+### tools/xp_reader.py
+
+Optional reading of the player's own experience bar (ADR-032). Every 2 seconds, only in a match, only with the overlay visible and the setting on, and only while League is the front window, it captures the small area beside the player's own portrait and measures how far the purple line is filled. The interface size is found from the picture; game files are not read. The picture is dropped at once. Only one number between 0 and 1 goes to the local server, which forgets it after 12 seconds. It needs Pillow and the Windows window lookup, both already used by the app.
 
 ### tools/desktop_diagnostics.py
 
@@ -429,7 +437,7 @@ AutoCoach assembles the coaching prompt from the following, in this order:
 - Current build intent (the matching PLAN line plus the non-PLAN notes).
 - Previous coaching readout.
 
-agent/lol-coach.md is not part of this prompt. OpenCode applies it as agent instructions, so the Gemini path does not receive it.
+agent/lol-coach.md is not part of this prompt and no provider receives it. Both providers get the same prompt.
 
 The champion pack is requested by champion and role. When the role is unknown, a pack for any role of that champion may be selected.
 
@@ -461,17 +469,17 @@ The API key is stored locally, protected with Windows DPAPI, in:
 gemini_api_key.dpapi
 ```
 
-The direct Gemini worker is used when that key file exists.
+Second provider: the OpenCode 2 command line program (`opencode`; the OpenCode desktop app alone is not enough).
 
-Fallback:
+ui/ai.py chooses the provider and is the only place that calls one. AutoCoach (through tools/gemini_worker.py, a name kept for packaging), the game review and advice explanations all use it.
 
-OpenCode CLI.
+- ai_provider.json, written by Setup, picks auto, gemini or opencode. auto means Gemini when a key is saved, else OpenCode when it is installed. A saved Gemini key stays saved when OpenCode is picked.
+- A failed request is not retried through the other provider.
+- Model: the choice in Setup, then LEAGUEHELPER_MODEL, then coach_model.txt, then a built-in default. `provider/model#variant` is allowed.
+- OpenCode gets the prompt through standard input, so its length is not limited by the Windows command line. It runs with `--standalone` in the user-data folder opencode/, where ui/ai.py writes a small agent that may use no tools. `--title` is always set; without it OpenCode makes a second AI call to name the session.
+- OpenCode does its own sign-in. LeagueHelper never reads or stores its logins.
 
-The fallback is chosen by configuration, not by failure. OpenCode is used only when no Gemini key file exists. A failed Gemini request, or a saved key with no usable Gemini worker, is not retried through OpenCode.
-
-On the OpenCode path, AutoCoach uses the model from LEAGUEHELPER_MODEL, then coach_model.txt, then a built-in default, and runs the lol-coach agent. The agent file must be available to OpenCode (install.ps1 asks the user to copy it into the OpenCode agent folder).
-
-The OpenCode path passes the whole prompt on the command line, capped at 28,000 characters (MaxCommandLineChars). Until 2027-01-01 the fixed text alone was larger than that. A simulated prompt is now about 11,000 characters, so it should fit. This was measured, not tried with OpenCode.
+Tested with the real OpenCode 2.7.0 for Linux and a fake local model. Not yet tested: OpenCode on Windows, and the Claude Agent provider.
 
 The provider boundary must remain independent of the coaching decision and output contracts.
 
@@ -586,6 +594,14 @@ The same module finds one pattern across games for the top of the Review page: d
 
 GET /api/habits feeds the Review page. GET /api/focus returns the one current goal, which the overlay shows and AutoCoach adds to the AI prompt when it comes from history.
 
+### Panel numbers, overlay settings and notes
+
+- ui/combat.py: inhibitor timers, lane pairs, CS per minute, enemy damage types, mana for a full combo and minions to the next level. Enemy damage is an estimate from Riot's damage class, item stats and who is ahead. Champion details are downloaded in the background once per patch.
+- ui/overlaysettings.py: what the overlay shows (overlay_settings.json).
+- ui/gamenotes.py: the notes card at the start of a game (game_notes.json). The player's own notes come first, then the playbook line and champion sheet lines for the champions in this game, a few team combinations, and the goal from history. Suggestions come only from measured habits and are added when the player ticks them.
+
+These are display only. None of them feed the AI prompt or the detectors.
+
 ## 8. User Interfaces
 
 ### Dashboard
@@ -603,7 +619,7 @@ Primary dashboard for:
 - Build intent.
 - Historical information.
 
-A slim left sidebar holds Live, Review, Setup, Tactics and the sound controls. Without a game, Live shows one goal, up to two smaller reminders and champion preparation from the champion packs; it deliberately shows no last or recent games. Live shows the action and its reason largest, then the full advice beside both teams, then the game plan. Review shows one pattern across games, then the last game; everything else there is one closed line each. Coaching History is on Review. Advice and labels use plain words, one font and no capitals. The status panel stays closed until it is opened; a red dot on its button marks a problem. Requests that only feed the screen pause while the page is not visible; live coaching, alerts and sound do not.
+A slim left sidebar holds Live, Review, Setup, Tactics and the sound controls. Without a game, Live shows one goal, up to two smaller reminders and champion preparation from the champion packs; it deliberately shows no last or recent games. Live shows the action and its reason largest, then the full advice beside both teams, then the game plan. Review shows one pattern across games, then the last game; everything else there is one closed line each. Coaching History is on Review. Advice and labels use plain words, one font and no capitals. Setup has one section at a time: a list with search on the left, rows with switches on the right. The status panel stays closed until it is opened; a red dot on its button marks a problem. Requests that only feed the screen pause while the page is not visible; live coaching, alerts and sound do not.
 
 ### Tactical interface
 
@@ -632,16 +648,17 @@ The desktop supervisor manages:
 - Removal of the taskbar-app extended style so the overlay remains a tray utility.
 - Restoration of click-through after editing.
 
-Inside the page, #overlay-root fills the viewport. Nine elements (clock, status, dragon, baron, coaching, alternative, death report, troubleshooting, game summary) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. The coaching card splits a coach readout into its labelled lines and shows the DO NOW line first; alerts, objectives and death advice have their own label and colour. The overlay uses the same plain labels and font as the dashboard; headlines the AI writes in capitals are shown as sentences. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v2; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
+Inside the page, #overlay-root fills the viewport. The elements (main panel, resource group, opening notes, dragon, baron, inhibitors, coaching, alternative, death report, status, troubleshooting) each have their own rectangle in CSS pixels, kept inside the viewport. Edit mode shows eight resize handles per element. Advice font size is a separate setting. The coaching card splits a coach readout into its labelled lines and shows the DO NOW line first; alerts, objectives and death advice have their own label and colour. The overlay uses the same plain labels and font as the dashboard; headlines the AI writes in capitals are shown as sentences. Rectangles are stored in localStorage key leaguehelper.overlay.layout.v3. Positions from v2 are kept, but the main panel and timers take their new size; positions from the older cards.v1 key were offsets inside a small window and are not migrated.
 
 All three pages use one neutral palette: charcoal surfaces, soft white text and grey details. Colour only marks meaning: green (--good) for a good opening or lead, amber (--warn) for alerts and timers about to run out, red (--bad) for death, danger and errors. Do not add decorative accent colours.
 
-By default the clock, Dragon and Baron touch and are drawn as one strip (joinStrip). They remain separate elements, so moving one detaches it. The status element is hidden while the connection is healthy in a game and appears when something is wrong.
+By default Dragon, Baron and the inhibitors touch and are drawn as one strip (joinStrip). There is no clock because League shows one. They remain separate elements, so moving one detaches it. The status element is hidden while the connection is healthy in a game and appears when something is wrong.
 
-The game summary is one slim line (kills, item gold, players alive, the enemy jungler's last sighting, CS and level against the direct opponent, current goal). It unfolds while the player is dead and during the first 90 seconds. At the start it shows the game plan; while dead it adds the key players and the swing play. The overlay cannot be scrolled in a game, so fitCard shrinks text that is too tall and then shortens the last reasons. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
+The main panel is one rectangle whose parts cannot be detached: kills, players alive and item gold; you against your opponent; CS per minute against a target; the other lanes; enemy damage types; the enemy jungler's last sighting; the goal. Each part can be switched off in Setup. The resource group (next buy and recall, mana, experience) is the one other group and also moves as a whole. The panel unfolds while the player is dead and during the first 90 seconds. At the start it shows the game plan; while dead it adds the key players and the swing play. The overlay cannot be scrolled in a game, so fitCard shrinks text that is too tall and then shortens the last reasons. The overlay is click-through in a game, so a shortcut folds it, not a mouse button.
 
 Recovery shortcuts:
-- Ctrl+Shift+F9: fold/unfold the game summary.
+- Hold Ctrl+Alt: move and resize cards, lock them on release.
+- Ctrl+Shift+F9: fold/unfold the main panel.
 - Ctrl+Shift+F10: show/hide the overlay.
 - Ctrl+Shift+F11: enter/exit overlay edit mode.
 
@@ -746,6 +763,8 @@ Contains user-specific configuration and runtime information, including:
 - timeline.db
 - overlay_layout.json
 - dashboard_window.json (place and size of the dashboard window)
+- ai_provider.json (which AI answers) and opencode/ (working folder for OpenCode calls)
+- overlay_settings.json, game_notes.json and champion_details.json (damage class and ability costs per patch)
 - spell_timer.json (optional spell timer settings) and spell_icons/ (Riot icons, one folder per patch)
 - debug.json (optional debug-mode override)
 - desktop_instance.json (PID of the running desktop instance)
@@ -787,9 +806,15 @@ When investigating architecture, inspect these files first:
 - ui/habits.py
 - ui/swing.py
 - ui/packs.py
+- ui/ai.py
 - ui/gemini.py
 - ui/spelltimer.py
 - tools/spell_timer.py
+- tools/game_keys.py
+- tools/xp_reader.py
+- ui/combat.py
+- ui/gamenotes.py
+- ui/overlaysettings.py
 - tools/desktop_app.py
 - tools/dashboard_window.py
 - tools/build_matchup_packs.py

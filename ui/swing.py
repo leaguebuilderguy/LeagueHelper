@@ -12,8 +12,9 @@ import threading
 import time
 
 try:
-    from . import gemini, packs, timeline
+    from . import ai, gemini, packs, timeline
 except ImportError:  # running as a script from ui/
+    import ai
     import gemini
     import packs
     import timeline
@@ -250,7 +251,7 @@ def get_review(game_id=None):
     moments, missed = find_moments(game)
     if not moments:
         return dict(result, status='not_enough_data')
-    return dict(result, status='basic', canAsk=gemini.has_key(),
+    return dict(result, status='basic', canAsk=bool(ai.active()),
                 review={'swing': moments[0], 'missed': missed[0] if missed else None, 'next': ''})
 
 
@@ -266,8 +267,8 @@ def run_review(game_id, automatic=False):
     moments, missed = find_moments(game)
     if not moments:
         return {'ok': False, 'error': 'not_enough_data', 'message': 'Too little of this game was recorded.'}
-    if not gemini.has_key():
-        return {'ok': False, 'error': 'no_key', 'message': 'Connect Gemini in Setup to get this review.'}
+    if not ai.active():
+        return {'ok': False, 'error': 'no_key', 'message': 'Connect an AI in Setup to get this review.'}
     with _running_lock:
         if game['id'] in _running:
             return {'ok': True, 'gameId': game['id'], 'status': 'working', 'canAsk': False, 'review': None}
@@ -275,7 +276,7 @@ def run_review(game_id, automatic=False):
     request_id = 'swing-%d-%d' % (game['id'], int(time.time() * 1000))
     try:
         timeline.record_inference(request_id, status='started', session_id=game['session'])
-        review = parse_answer(gemini.generate(build_prompt(game, moments, missed), timeout=90), moments, missed)
+        review = parse_answer(ai.generate(build_prompt(game, moments, missed), timeout=90), moments, missed)
         if not review:
             raise RuntimeError('The AI answer did not match the recorded game.')
         text = 'THE PLAY THAT SWUNG IT (%s): %s' % (review['swing']['clock'], review['swing']['why'])
@@ -284,7 +285,7 @@ def run_review(game_id, automatic=False):
         if review['next']:
             text += '\nNEXT GAME: ' + review['next']
         timeline.record_advice('note', text, t_game=game['length'], session_id=game['session'],
-                               meta={'type': REVIEW_TYPE, 'review': review, 'model': gemini.MODEL},
+                               meta={'type': REVIEW_TYPE, 'review': review, 'model': ai.model_name()},
                                game_id=game['id'])
         timeline.record_inference(request_id, status='ok', session_id=game['session'])
     except Exception as ex:

@@ -29,10 +29,14 @@ try:
 except ImportError:
     msvcrt = None
 if __package__:  # package context: keep one module identity (ui.*)
-    from . import debugmode, habits, packs, purchase, review, spelltimer, swing, timeline, trends, updater, gemini
+    from . import ai, combat, debugmode, gamenotes, habits, overlaysettings, packs, purchase, review, spelltimer, swing, timeline, trends, updater, gemini
 else:  # direct script (python3 ui/server.py)
+    import ai
+    import combat
     import debugmode
+    import gamenotes
     import habits
+    import overlaysettings
     import packs
     import purchase
     import review
@@ -107,6 +111,7 @@ COACH_FILE = os.path.join(DATA_DIR, 'coach_latest.txt')
 COACH_META_FILE = os.path.join(DATA_DIR, 'coach_latest.json')
 DEATH_FILE = os.path.join(DATA_DIR, 'death_latest.txt')
 DEATH_META_FILE = os.path.join(DATA_DIR, 'death_latest.json')
+PLAYBOOK_FILE = os.path.join(ROOT, 'knowledge', 'tactical', 'TACTICAL_PLAYBOOK.md')
 PLAN_META_FILE = os.path.join(DATA_DIR, 'plan_latest.json')
 ALERT_META_FILE = os.path.join(DATA_DIR, 'alert_latest.json')
 EPOCH_FILE = os.path.join(DATA_DIR, 'game_epoch.json')
@@ -208,6 +213,10 @@ ITEM_INTO = {}
 PURCHASE_CATALOG = {}
 SPELL_HASTE = {}
 ULTIMATE_HASTE = {}
+CHAMP_INFO = {}   # champion key -> class ratings, tags and number from the champion list
+ITEM_STATS = {}   # item id -> (ability power, attack damage)
+DETAILS = combat.ChampionDetails(DATA_DIR)
+EXPERIENCE = combat.ExperienceReading()
 
 _UNSET = object()
 
@@ -476,7 +485,7 @@ def load_item_data(catalog=None):
 
 def refresh_asset_state():
     global CHAMPS, ITEMS, ITEM_NAMES, ITEM_DISPLAY, ITEM_COSTS, ITEM_INTO
-    global PURCHASE_CATALOG, SPELL_HASTE, ULTIMATE_HASTE
+    global PURCHASE_CATALOG, SPELL_HASTE, ULTIMATE_HASTE, CHAMP_INFO, ITEM_STATS
     champ_obj = _try_catalog(CHAMP_FILE, 'champion')
     item_obj = _try_catalog(ITEM_FILE, 'item')
     if champ_obj:
@@ -496,6 +505,12 @@ def refresh_asset_state():
     ITEMS, ITEM_NAMES, ITEM_DISPLAY, ITEM_COSTS, ITEM_INTO = load_item_data(item_obj)
     SPELL_HASTE = spelltimer.item_haste(item_obj)
     ULTIMATE_HASTE = spelltimer.ultimate_item_haste(item_obj)
+    CHAMP_INFO = {v['id']: v for v in (champ_obj or {}).get('data', {}).values() if isinstance(v, dict) and v.get('id')}
+    ITEM_STATS = {}
+    for key, item in (item_obj or {}).get('data', {}).items():
+        stats = item.get('stats') if isinstance(item, dict) else None
+        if isinstance(stats, dict) and str(key).isdigit():
+            ITEM_STATS[int(key)] = (_num(stats.get('FlatMagicDamageMod')) or 0, _num(stats.get('FlatPhysicalDamageMod')) or 0)
     try:
         PURCHASE_CATALOG = purchase.load_catalog(item_obj) if item_obj else {}
     except Exception:
@@ -609,6 +624,60 @@ def write_spell_timer(payload):
     return build_spell_timer()
 
 
+_OVERLAY_LOCK = threading.Lock()
+
+
+def build_overlay_settings():
+    return {'ok': True, 'settings': overlaysettings.read(DATA_DIR)}
+
+
+def write_overlay_settings(payload):
+    with _OVERLAY_LOCK:
+        merged = overlaysettings.merge(overlaysettings.read(DATA_DIR), payload)
+        _atomic_write_bytes(os.path.join(DATA_DIR, overlaysettings.FILE_NAME),
+                            json.dumps(merged, indent=2).encode('utf-8'))
+    return build_overlay_settings()
+
+
+def write_experience(payload):
+    """The desktop app's reading of the experience bar. Kept in memory for seconds."""
+    if not isinstance(payload, dict):
+        raise ValueError('expected an object')
+    EXPERIENCE.put(payload.get('share'))
+    return {'ok': True}
+
+
+def build_notes(state=None):
+    """Saved notes, suggestions from recorded games and the notes for this game."""
+    store = gamenotes.read(DATA_DIR)
+    state = build_state() if state is None else state
+    try:
+        report = build_habits()
+    except Exception:
+        report = {}
+    opening = []
+    if state.get('status') == 'live':
+        me = next((p for p in state.get('myTeam') or [] if p.get('me')), {})
+        try:
+            pack = packs.select_pack(me.get('champ'), me.get('pos'))
+        except Exception:
+            pack = None
+        goal = report.get('goal') or {}
+        opening = gamenotes.opening(state, store, pack, gamenotes.playbook(PLAYBOOK_FILE),
+                                goal.get('goal') if goal.get('source') == 'history' else None)
+    return {'ok': True, 'notes': store['notes'], 'hidden': len(store['hidden']),
+            'suggestions': gamenotes.suggestions(store, report), 'champions': sorted(CHAMPS),
+            'sessionId': state.get('sessionId'), 'opening': opening}
+
+
+def write_notes(payload):
+    with _OVERLAY_LOCK:
+        store = gamenotes.change(gamenotes.read(DATA_DIR), payload)
+        _atomic_write_bytes(os.path.join(DATA_DIR, gamenotes.FILE_NAME),
+                            json.dumps(store, indent=2, ensure_ascii=False).encode('utf-8'))
+    return build_notes()
+
+
 def load_pack(champ, role=None):
     if not isinstance(champ, str) or not champ.strip():
         return None
@@ -619,8 +688,8 @@ def load_pack(champ, role=None):
 
 
 def opencode_active():
-    """Same rule as AutoCoach: OpenCode runs only without a Gemini key."""
-    return not gemini.has_key() and bool(shutil.which('opencode'))
+    """True when OpenCode answers because nothing else is set up (see ai.active)."""
+    return ai.read_settings()['provider'] != 'opencode' and ai.active() == 'opencode'
 
 
 def db_health():
@@ -1092,6 +1161,28 @@ def game_summary(me, my_team, enemy_team, now):
     }
 
 
+def panel_numbers(active, my_team, enemy_team, now):
+    """The extra numbers of the in-game panel. Unknown values are None."""
+    me = next((p for p in my_team if p.get('me')), None)
+    details = {}
+    for player in enemy_team + ([me] if me else []):
+        key = player.get('key') or ''
+        known = DETAILS.want(ASSETS.get('version'), key, _num_text((CHAMP_INFO.get(key) or {}).get('key')))
+        if known:
+            details[key] = known
+    return {
+        'lanes': combat.lanes(my_team, enemy_team),
+        'farm': combat.farm(me, now),
+        'enemyDamage': combat.enemy_damage(enemy_team, details, CHAMP_INFO, ITEM_STATS) if enemy_team else None,
+        'mana': combat.mana(active, details.get((me or {}).get('key'))),
+        'xp': combat.experience((me or {}).get('level'), EXPERIENCE.get()),
+    }
+
+
+def _num_text(value):
+    return int(value) if str(value or '').isdigit() else None
+
+
 def build_state():
     data, err = fetch_game()
     status = 'live' if (err is None and isinstance(data, dict) and isinstance(data.get('gameData'), dict)) else game_status(err)
@@ -1185,6 +1276,9 @@ def build_state():
     summary = game_summary(next((p for p in my_team if p['me']), None), my_team, enemy_team, now)
     summary['jungler'] = jungler_last_seen(
         [p for p in players if isinstance(p, dict)], raw_events if isinstance(raw_events, list) else [], enemy_team, now)
+    summary.update(panel_numbers(ap, my_team, enemy_team, now))
+    timers = objective_timers(dragon_kills, baron_kills)
+    timers['inhibitors'] = combat.inhibitors(raw_events if isinstance(raw_events, list) else [], my_team_key, now)
     return {
         'status': 'live',
         'inGame': True,
@@ -1202,7 +1296,7 @@ def build_state():
         'events': events[-10:],
         'dragonKills': dragon_kills,
         'baronKills': baron_kills,
-        'objectives': objective_timers(dragon_kills, baron_kills),
+        'objectives': timers,
         'summary': summary,
     }
 
@@ -1685,9 +1779,11 @@ def build_cost():
     # The cost database belongs to OpenCode. When Gemini is configured it is
     # the active provider, so querying OpenCode would report unrelated or
     # misleading schema errors instead of Gemini usage.
-    if gemini.has_key():
-        return {'ok': False, 'status': 'provider_untracked', 'provider': 'gemini',
-                'error': 'Gemini usage is not recorded by the OpenCode session database.',
+    # OpenCode 2, which the dashboard choice uses, keeps its usage elsewhere.
+    provider = ai.active()
+    if provider == 'gemini' or ai.read_settings()['provider'] == 'opencode':
+        return {'ok': False, 'status': 'provider_untracked', 'provider': provider,
+                'error': 'Usage is not recorded by the OpenCode session database.',
                 'cost': 0, 'lastTick': 0, 'ticks': 0, 'exact': False, 'estimate': True,
                 'sessionId': ctx.get('session'), 'window': {'start': start, 'end': end}}
     if not opencode_active():
@@ -2522,7 +2618,7 @@ def _start_game_review(result, data):
     # Only real endings. Restarting AutoCoach also closes a game, but it is still being played.
     if data.get('reason') not in ('game_over', 'no_game_timeout') or not result.get('gameId'):
         return
-    if gemini.has_key() and not read_coach_modes()['modes']['quiet']:
+    if ai.active() and not read_coach_modes()['modes']['quiet']:
         swing.review_in_background(result['gameId'])
 
 
@@ -2616,15 +2712,16 @@ def explain_advice(advice_id, question):
         'could change the recommendation. If the record cannot support a conclusion, say so. Do not reveal '
         'private chain-of-thought; provide only a brief evidence-based explanation.'
     )
-    answer = gemini.generate(prompt, timeout=90)
+    model = ai.model_name()
+    answer = ai.generate(prompt, timeout=90)
     answer = str(answer or '').strip()[:4000]
     if not answer:
-        raise RuntimeError('Gemini returned an empty explanation.')
-    saved = timeline.record_explanation(advice_id, question, answer, model=gemini.MODEL)
+        raise RuntimeError('The AI returned an empty explanation.')
+    saved = timeline.record_explanation(advice_id, question, answer, model=model)
     if not saved.get('ok'):
         raise RuntimeError('The explanation was generated but could not be saved to history.')
     return {'ok': True, 'status': 'explained', 'adviceId': int(record['id']),
-            'question': question, 'answer': answer, 'model': gemini.MODEL,
+            'question': question, 'answer': answer, 'model': model,
             'explanationId': saved.get('id')}
 
 
@@ -2843,6 +2940,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(build_health())
         elif path == '/api/debug':
             self._send(build_debug())
+        elif path == '/api/ai-provider':
+            self._send(ai.status())
         elif path == '/api/gemini/status':
             self._send({'ok': True, 'configured': gemini.has_key(), 'model': gemini.MODEL,
                         'provider': 'gemini'})
@@ -2906,6 +3005,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(list_packs())
         elif path == '/api/coach-modes':
             self._send(read_coach_modes())
+        elif path == '/api/overlay-settings':
+            self._send(build_overlay_settings())
+        elif path == '/api/notes':
+            self._send(build_notes())
         elif path == '/api/spell-timer':
             self._send(build_spell_timer())
         elif path == '/api/pack':
@@ -3039,7 +3142,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0].rstrip('/')
         if path not in ('/api/plan/edit', '/api/events', '/api/coach-modes', '/api/update/check',
                         '/api/update/download', '/api/update/apply', '/api/gemini/key', '/api/gemini/test',
-                        '/api/advice/explain', '/api/game-review', '/api/spell-timer'):
+                        '/api/advice/explain', '/api/game-review', '/api/spell-timer',
+                        '/api/overlay-settings', '/api/notes', '/api/experience',
+                        '/api/ai-provider', '/api/ai-provider/test'):
             self._send({'ok': False, 'error': 'not_found'}, code=404)
             return
         denial = check_write_request(self.headers)
@@ -3099,6 +3204,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 message = str(ex).replace('\\n', ' ')[:500]
                 self._send({'ok': False, 'error': 'gemini_connection_failed',
                             'message': message}, code=503)
+            return
+        if path == '/api/ai-provider':
+            try:
+                self._send(ai.write_settings(self._read_json_body(4096)))
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'invalid_settings', 'message': str(ex)}, code=400)
+            return
+        if path == '/api/ai-provider/test':
+            try:
+                self._read_json_body(4096)
+                self._send(ai.test_opencode())
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'opencode_test_failed', 'message': str(ex)[:600]}, code=503)
+            return
+        writers = {'/api/overlay-settings': write_overlay_settings, '/api/notes': write_notes,
+                   '/api/experience': write_experience}
+        if path in writers:
+            try:
+                self._send(writers[path](self._read_json_body(8192)))
+            except Exception as ex:
+                self._send({'ok': False, 'error': 'invalid_settings', 'message': str(ex)}, code=400)
             return
         if path == '/api/spell-timer':
             try:
@@ -3184,6 +3310,7 @@ def main():
     with LocalServer(('127.0.0.1', PORT), Handler) as httpd:
         _HTTPD = httpd
         print('LeagueHelper UI running at http://127.0.0.1:%d' % PORT)
+        DETAILS.enabled = True
         threading.Thread(target=_initialize_assets, name='LeagueHelper-Assets',
                          daemon=True).start()
         httpd.serve_forever()

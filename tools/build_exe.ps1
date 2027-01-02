@@ -74,8 +74,13 @@ $arguments = @(
     '--hidden-import', 'ui.habits',
     '--hidden-import', 'ui.swing',
     '--hidden-import', 'ui.spelltimer',
+    '--hidden-import', 'ui.combat',
+    '--hidden-import', 'ui.gamenotes',
+    '--hidden-import', 'ui.overlaysettings',
     '--hidden-import', 'tools.single_instance',
     '--hidden-import', 'tools.spell_timer',
+    '--hidden-import', 'tools.game_keys',
+    '--hidden-import', 'tools.xp_reader',
     '--collect-all', 'winrt',
     '--hidden-import', 'tools.installer_updater',
     '--hidden-import', 'tools.generate_icon',
@@ -108,6 +113,7 @@ $addData = @(
     ((Join-Path $repoRoot 'Start-LeagueHelper.cmd') + ';.'),
     ((Join-Path $repoRoot 'README.md') + ';.'),
     ((Join-Path $repoRoot 'LICENSE') + ';.'),
+    ((Join-Path $repoRoot 'THIRD_PARTY_NOTICES.md') + ';.'),
     ((Join-Path $repoRoot 'LEAGUEHELPER-ADVANCED-QUICKSTART.md') + ';.')
 )
 foreach ($entry in $addData) { $arguments += @('--add-data', $entry) }

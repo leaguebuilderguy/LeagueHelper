@@ -28,6 +28,19 @@ def best(line):
     return ping and (ping['sure'], [(e['key'], s) for e, s in ping['options']])
 
 
+class ManualHasteTests(unittest.TestCase):
+    def test_added_haste_shortens_a_running_timer_and_has_limits(self):
+        timers, enemy, key = Timers(), ENEMIES[0], ('Pantheon', 'SummonerFlash')
+        timers.start(enemy, 'SummonerFlash', 100)
+        self.assertEqual(timers.left(key, 100), 300)
+        timers.add_haste(enemy, 10, 100)
+        self.assertEqual(timers.left(key, 100), 273)
+        timers.add_haste(enemy, 500, 100)
+        self.assertEqual(timers.extra['Pantheon'], spelltimer.EXTRA_HASTE_MAX)
+        timers.add_haste(enemy, -500, 100)
+        self.assertEqual((timers.extra['Pantheon'], timers.left(key, 100)), (0, 300))
+
+
 class CooldownTests(unittest.TestCase):
     def test_haste_from_boots_and_rune_is_added_once(self):
         self.assertEqual(cooldown('SummonerFlash', 300), 300)
@@ -215,8 +228,8 @@ class ApiTests(unittest.TestCase):
         self.addCleanup(self.httpd.server_close)
         self.addCleanup(self.httpd.shutdown)
 
-    def call(self, body=None, headers=None):
-        url = 'http://127.0.0.1:%d/api/spell-timer' % self.httpd.server_port
+    def call(self, body=None, headers=None, path='spell-timer'):
+        url = 'http://127.0.0.1:%d/api/%s' % (self.httpd.server_port, path)
         data = None if body is None else json.dumps(body).encode()
         request = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json', **(headers or {})})
         try:
@@ -239,6 +252,20 @@ class ApiTests(unittest.TestCase):
         for body in ({'enabled': 'yes'}, {'ultimates': 'yes'}, {'gold': True}, {'chatArea': [0, 0, 1, 1]}, {'size': ['small']}):
             self.assertEqual(self.call(body)[0], 400, body)
         self.assertEqual(self.call()[1]['settings'], spelltimer.DEFAULTS)
+
+    def test_overlay_settings_notes_and_experience(self):
+        self.assertTrue(self.call(path='overlay-settings')[1]['settings']['panel'])
+        self.assertFalse(self.call({'panel': False}, path='overlay-settings')[1]['settings']['panel'])
+        self.assertEqual(self.call({'panel': 'no'}, path='overlay-settings')[0], 400)
+        self.assertFalse(self.call(path='overlay-settings')[1]['settings']['panel'])
+        with mock.patch.object(server, 'build_state', return_value={'status': 'no_game'}):
+            code, body = self.call({'add': {'scope': 'enemy', 'key': 'Zed', 'text': 'Keep the shield for level 6.'}}, path='notes')
+            self.assertEqual((code, len(body['notes']), body['opening']), (200, 1, []))
+            self.assertEqual(self.call({'add': {'scope': 'enemy', 'key': '', 'text': 'x'}}, path='notes')[0], 400)
+            self.assertEqual(self.call({'remove': body['notes'][0]['id']}, path='notes')[1]['notes'], [])
+        self.assertEqual(self.call({'share': 0.5}, path='experience')[0], 200)
+        self.assertEqual(self.call({'share': 'much'}, path='experience')[0], 400)
+        server.EXPERIENCE.put(0.0)
 
     def test_a_web_page_needs_the_token(self):
         self.assertEqual(self.call({'enabled': True}, {'Origin': 'http://127.0.0.1:%d' % server.PORT})[0], 403)

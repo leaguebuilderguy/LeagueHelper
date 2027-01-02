@@ -84,8 +84,9 @@ if (-not $ownsMutex) {
     exit 1
 }
 
-$ocExe = (Get-Command opencode -ErrorAction SilentlyContinue).Source
-$script:coachExe = $ocExe
+$ocExe = Join-Path $env:USERPROFILE '.opencode\bin\opencode.exe'
+if (-not (Test-Path -LiteralPath $ocExe)) { $ocExe = (Get-Command opencode -ErrorAction SilentlyContinue).Source }
+$script:coachExe = ''
 
 . (Join-Path $script:dir 'common.ps1')
 
@@ -903,9 +904,21 @@ function Get-CoachSettings {
     return $result
 }
 
+function Get-AiProviderChoice {
+    # The dashboard's choice: auto, gemini or opencode.
+    try {
+        $saved = Get-Content -LiteralPath (Join-Path $script:dataDir 'ai_provider.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+        if ("$($saved.provider)" -in @('gemini', 'opencode')) { return "$($saved.provider)" }
+    } catch { }
+    return 'auto'
+}
+
 function Test-InferenceProvider {
+    # Same rule as active() in ui/ai.py.
+    $chosen = Get-AiProviderChoice
+    if ($chosen -eq 'opencode') { return $true }
     if (Test-Path -LiteralPath (Join-Path $script:dataDir 'gemini_api_key.dpapi')) { return $true }
-    return [bool]$ocExe
+    return (($chosen -ne 'gemini') -and [bool]$ocExe)
 }
 
 function Set-CoachWorkerMode {
@@ -2666,7 +2679,7 @@ function New-CoachPrompt {
         }
     }
     if (-not $coachModel) { $coachModel = 'opencode-go/deepseek-v4.1-flash' }
-    if ($coachModel -notmatch '^[A-Za-z0-9][A-Za-z0-9._:/-]*$') {
+    if ($coachModel -notmatch '^[A-Za-z0-9][A-Za-z0-9._:/-]*(#[A-Za-z0-9_-]+)?$') {
         Write-Host "[$script:ts] Invalid LEAGUEHELPER_MODEL/coach_model.txt value; using default model." -ForegroundColor Yellow
         $coachModel = 'opencode-go/deepseek-v4.1-flash'
     }
@@ -2688,35 +2701,28 @@ function New-CoachPrompt {
         "`r`n=== BUILD INTENT (current champion only) ===`r`n" + $intent +
         "`r`n=== PREVIOUS READOUT ===`r`n" + $prev +
         "`r`n`r`nBased on the data above, answer now in the output format requested at the top."
-    $geminiKeyFile = Join-Path $script:dataDir 'gemini_api_key.dpapi'
-    if (Test-Path -LiteralPath $geminiKeyFile) {
-        $workerExe = $env:LEAGUEHELPER_GEMINI_WORKER_EXE
-        $worker = Join-Path $script:dir 'tools\gemini_worker.py'
-        $pythonCmd = $null
-        if (-not ($workerExe -and (Test-Path -LiteralPath $workerExe))) {
-            $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
-            if (-not $pythonCmd) { $pythonCmd = Get-Command py -ErrorAction SilentlyContinue }
-        }
-        if (($workerExe -and -not (Test-Path -LiteralPath $workerExe)) -or
-            (-not $workerExe -and (-not $pythonCmd -or -not (Test-Path -LiteralPath $worker)))) {
-            return [pscustomobject]@{ Ok = $false; Error = 'Gemini key is saved, but the bundled Gemini worker or Python is unavailable.'; Prompt = ''; ArgLine = '' }
-        }
-        # One file per request kind: two workers can start in the same poll, and a
-        # shared file gave the death worker the live-tick prompt.
-        $promptFile = Join-Path $env:TEMP ('leaguehelper_gemini_' + $script:RunId + '_' + $Kind + '_prompt.txt')
-        [System.IO.File]::WriteAllText($promptFile, $full, (New-Object System.Text.UTF8Encoding($false)))
-        if ($workerExe -and (Test-Path -LiteralPath $workerExe)) {
-            $script:coachExe = $workerExe
-            $argLine = '--prompt-file "' + $promptFile + '"'
-        } else {
-            $script:coachExe = $pythonCmd.Source
-            $argLine = '"' + $worker + '" --prompt-file "' + $promptFile + '"'
-        }
+    # The worker sends the prompt to the provider chosen in the dashboard (ui/ai.py).
+    $workerExe = $env:LEAGUEHELPER_GEMINI_WORKER_EXE
+    $worker = Join-Path $script:dir 'tools\gemini_worker.py'
+    $pythonCmd = $null
+    if (-not ($workerExe -and (Test-Path -LiteralPath $workerExe))) {
+        $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
+        if (-not $pythonCmd) { $pythonCmd = Get-Command py -ErrorAction SilentlyContinue }
+    }
+    if (($workerExe -and -not (Test-Path -LiteralPath $workerExe)) -or
+        (-not $workerExe -and (-not $pythonCmd -or -not (Test-Path -LiteralPath $worker)))) {
+        return [pscustomobject]@{ Ok = $false; Error = 'The bundled AI worker or Python is unavailable.'; Prompt = ''; ArgLine = '' }
+    }
+    # One file per request kind: two workers can start in the same poll, and a
+    # shared file gave the death worker the live-tick prompt.
+    $promptFile = Join-Path $env:TEMP ('leaguehelper_gemini_' + $script:RunId + '_' + $Kind + '_prompt.txt')
+    [System.IO.File]::WriteAllText($promptFile, $full, (New-Object System.Text.UTF8Encoding($false)))
+    if ($workerExe -and (Test-Path -LiteralPath $workerExe)) {
+        $script:coachExe = $workerExe
+        $argLine = '--prompt-file "' + $promptFile + '" --model "' + $coachModel + '"'
     } else {
-        $script:coachExe = $ocExe
-        $safe = $full.Replace([char]34, [char]39)
-        $quoted = ([char]34) + $safe + ([char]34)
-        $argLine = 'run --dir "' + $script:dir + '" --model "' + $coachModel + '" --agent lol-coach --variant low --title "LoL AutoCoach" ' + $quoted
+        $script:coachExe = $pythonCmd.Source
+        $argLine = '"' + $worker + '" --prompt-file "' + $promptFile + '" --model "' + $coachModel + '"'
     }
     if ($argLine.Length -gt $MaxCommandLineChars) {
         return [pscustomobject]@{ Ok = $false; Error = ("prompt too large: {0} chars (limit {1})" -f $argLine.Length, $MaxCommandLineChars); Prompt = ''; ArgLine = '' }
@@ -2770,13 +2776,8 @@ try {
     Write-Host 'Checking Data Dragon assets...' -ForegroundColor DarkGray
     try { Update-DdragonAsset -Names @('item', 'champion') } catch { }
     Close-Session -Reason 'startup'
-    $geminiKeyFile = Join-Path $script:dataDir 'gemini_api_key.dpapi'
-    $geminiConfigured = (Test-Path -LiteralPath $geminiKeyFile)
-    if (-not $ocExe -and -not $geminiConfigured) {
-        Write-Host 'No AI provider is configured - running with built-in alerts only. Connect Gemini in Dashboard > Setup to add AI advice.' -ForegroundColor Yellow
-    }
-    if ($geminiConfigured) {
-        Write-Host 'Gemini API key detected - AutoCoach will use Gemini directly.' -ForegroundColor Green
+    if (-not (Test-InferenceProvider)) {
+        Write-Host 'No AI provider is configured - running with built-in alerts only. Connect one in Dashboard > Setup to add AI advice.' -ForegroundColor Yellow
     }
 
     Write-Host 'LoL AutoCoach - ticks every ' -NoNewline -ForegroundColor Green

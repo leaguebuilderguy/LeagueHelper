@@ -6,8 +6,8 @@
 <title>LeagueHelper Overlay</title>
 <!--
   LeagueHelper stream-safe overlay.
-  Renders only the game clock, objective timers, and model-written action or
-  death text. It never renders account, tagline, cost, plan, or purchase data.
+  Renders game numbers, objective timers, notes and model-written action or
+  death text. It never renders account names or taglines.
   Model-written text can still contain player or champion names, so this view
   cannot promise full anonymity. Use privacy=strict to cap action text length
   and strip Name#TAG patterns before display.
@@ -68,19 +68,15 @@
 
   /* Clock and timers grow with their card. */
   .fit { container-type: size; justify-content: center; }
-  .clock {
-    font: 700 min(72cqh, 30cqw)/1 var(--sans); color: #FFFFFF;
-    font-variant-numeric: tabular-nums;
-  }
-  .clock.stale { color: var(--soft); }
-  .obj { gap: 5%; }
+  .obj { gap: 6%; border-radius: 6px; }
   .obj > * { white-space: nowrap; }
-  .obj .lab { font-size: min(34cqh, 8cqw); font-weight: 700; color: var(--dim); }
-  .obj .val { font: 700 min(62cqh, 14cqw)/1 var(--sans); color: #FFFFFF; font-variant-numeric: tabular-nums; }
-  .obj .state { font-size: min(28cqh, 7cqw); font-weight: 700; color: var(--dim); }
+  .obj .lab { font-size: min(46cqh, 13cqw); font-weight: 600; color: var(--dim); }
+  .obj .val { font: 700 min(56cqh, 17cqw)/1 var(--sans); color: #FFFFFF; font-variant-numeric: tabular-nums; }
+  .obj .state { font-size: min(40cqh, 10cqw); font-weight: 700; color: var(--dim); }
   .obj .state:empty { display: none; }
   .obj.up .val, .obj.up .state { color: var(--good); }
-  /* Clock, dragon and baron read as one strip while they sit side by side. */
+  .obj.bad .val, .obj.bad .state { color: var(--bad); }
+  /* Dragon, baron and a fallen inhibitor read as one strip while they sit side by side. */
   .join-left { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-color: transparent; }
   .join-right { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-color: transparent; }
   .join-left::before { content: ""; position: absolute; left: 0; top: 25%; width: 1px; height: 50%; background: rgba(255,255,255,.16); }
@@ -137,19 +133,63 @@
   #death .drow .v { min-width: 0; overflow-wrap: anywhere; }
   #death .drow.do .k { color: var(--bad); }
   #death.do-now-shown .drow.do { display: none; } /* already shown in the coaching card */
-  /* Game summary: one slim strip that unfolds into a small scoreboard. */
-  #infoCard { flex-direction: column; gap: 0; padding: 7px 12px; font-size: calc(13px * var(--fit, 1)); }
-  #infoCard .islim { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-  #infoCard .islim span, #infoCard .irow b { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  #infoCard .islim span { color: var(--dim); }
-  #infoCard .islim b { color: #FFFFFF; }
+  /* Main panel and resource group: the same rows, label left and value right. */
+  .hud { --hud: 12px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0;
+    font-size: calc(var(--hud) * var(--fit, 1)); font-weight: 500; line-height: 1.3; color: #C4C4C4; font-variant-numeric: tabular-nums; }
+  body.hud-medium .hud { --hud: 13.5px; }
+  body.hud-large .hud { --hud: 15px; }
+  body:not(.layout-edit) .hud { height: auto; max-height: var(--h); }
+  .hud b { font-weight: 700; color: #FFFFFF; white-space: nowrap; }
+  .bar { position: relative; height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(255,255,255,.13); overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: #C4C4C4; }
+  .bar.go i { background: var(--good); }
+  .bar.no i { background: var(--bad); }
+  #infoCard { padding: 7px 10px 8px; }
+  #infoCard .islim { display: flex; align-items: baseline; gap: 10px; flex: 0 0 auto; }
+  #infoCard .islim span { color: var(--dim); white-space: nowrap; }
+  #infoCard .islim span:first-child { margin-right: auto; }
+  #infoCard .islim:empty { display: none; }
+  #infoCard .ikills { font-size: 1.35em; line-height: 1; }
+  #infoCard .isec { padding-top: 5px; margin-top: 5px; border-top: 1px solid var(--border); }
+  #infoCard .iwho { overflow: hidden; white-space: nowrap; color: #C4C4C4; }
+  #infoCard .ilane { display: grid; grid-template-columns: 3.9em minmax(0,1fr) 2.9em 3.4em; gap: 4px; padding: 1px 0; color: var(--dim); }
+  #infoCard .ilane > :nth-child(n+2) { text-align: right; }
+  .split { display: flex; gap: 1px; height: 5px; margin: 4px 0 3px; border-radius: 2px; overflow: hidden; }
+  .split i:nth-child(1) { background: #EDEDED; }
+  .split i:nth-child(2) { background: #8A8A8A; }
+  .split i:nth-child(3) { background: #555555; }
+  .sparts { display: flex; justify-content: space-between; gap: 5px; font-size: .88em; white-space: nowrap; color: var(--dim); }
+  /* The resource group is one card, so its three sections always move together. */
+  #resCard { flex-direction: row; gap: 0; padding: 6px 0; }
+  #resCard .cell { flex: 1 1 0; min-width: 0; padding: 0 12px; }
+  #resCard .cell + .cell { border-left: 1px solid var(--border); }
+  #resCard .cell.wide { flex-grow: 1.35; }
+  #resCard .ctop { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 1.5em; white-space: nowrap; }
+  #resCard .ctop > span { min-width: 0; overflow: hidden; color: #C4C4C4; }
+  #resCard .ctop img { width: 1.5em; height: 1.5em; margin-right: 6px; border-radius: 3px; vertical-align: middle; }
+  #resCard .csub { margin-top: 3px; min-height: 1.3em; color: var(--dim); font-size: .92em; white-space: nowrap; overflow: hidden; }
+  #resCard .csub.go { color: var(--good); font-weight: 700; }
+  #resCard .csub.no { color: var(--bad); font-weight: 700; }
+  /* Notes for the first seconds: the bar in front tells the kinds apart before you read. */
+  #notesCard { --hud: 14px; padding: 12px 16px 14px; gap: 10px; line-height: 1.35; transition: opacity .8s ease; }
+  body.hud-medium #notesCard { --hud: 15px; }
+  body.hud-large #notesCard { --hud: 17px; }
+  #notesCard.leaving { opacity: 0; }
+  #notesCard .ngroup { border-left: 3px solid #6B6B6B; padding-left: 11px; }
+  #notesCard .ngroup.against { border-color: var(--bad); }
+  #notesCard .ngroup.champion { border-color: #EDEDED; }
+  #notesCard .ngroup.team { border-color: var(--good); }
+  #notesCard .ngroup.you { border-color: var(--warn); }
+  #notesCard h3 { font: 500 .82em/1.3 var(--sans); color: var(--dim); }
+  #notesCard p { color: #EDEDED; overflow-wrap: anywhere; }
+  #notesCard p + p { margin-top: 3px; }
+  #notesCard .nlife { position: absolute; left: 0; bottom: 0; height: 2px; background: rgba(255,255,255,.35); }
+  #notesBody { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
   #infoCard .plus { color: var(--good) !important; }
   #infoCard .minus { color: var(--bad) !important; }
   #infoCard .old { color: var(--dim) !important; }
-  #infoCard .ibody { display: none; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-  #infoCard.open .ibody { display: block; }
-  #infoCard.open .islim { display: none; }
-  #infoCard .irow { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+  #infoCard .ibody { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+  #infoCard .irow { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; }
   #infoCard .irow span { min-width: 0; color: var(--dim); overflow-wrap: anywhere; }
   #infoCard .irow b { color: #FFFFFF; }
   #infoCard .iplan { padding: 3px 0; line-height: 1.35; color: #FFFFFF; overflow-wrap: anywhere; }
@@ -173,9 +213,12 @@
   body.idle:not(.layout-edit) .ovl:not(#connCard) { display: none !important; }
   body.hide-no-game:not(.layout-edit) #overlay-root { visibility: hidden; }
 
+  /* While Ctrl+Alt is held the cards on screen can be moved; empty ones stay away. */
+  body.quick-edit #editorToolbar { display: none !important; }
   /* Edit mode: every card is shown, movable and resizable. */
+  body.layout-edit:not(.quick-edit) .ovl { display: flex !important; }
   body.layout-edit .ovl {
-    display: flex !important; pointer-events: auto; cursor: move; touch-action: none;
+    pointer-events: auto; cursor: move; touch-action: none;
     user-select: none; -webkit-user-select: none; outline: 1px dashed rgba(237,237,237,.9);
   }
   body.layout-edit .ovl::after {
@@ -218,17 +261,19 @@
 <body class="bg-transparent preset-default idle">
 <div id="overlay-root">
   <h1 class="sr-only">LeagueHelper live overlay</h1>
-  <div class="ovl fit" id="ovlTop" data-label="Clock"><div class="clock" id="clock" role="timer" aria-label="game clock">--:--</div></div>
   <div class="ovl fit" id="connCard" data-label="Status"><div class="conn conn-wait" id="conn" role="status" aria-live="polite">Connecting</div></div>
   <div class="ovl fit obj" id="objDragon" data-label="Dragon"><h2 class="lab" id="dragonLab" aria-label="dragon">Dragon</h2><span class="val" id="dragonVal">--:--</span><span class="state" id="dragonState"></span></div>
   <div class="ovl fit obj" id="objBaron" data-label="Baron"><h2 class="lab" aria-label="baron">Baron</h2><span class="val" id="baronVal">--:--</span><span class="state" id="baronState"></span></div>
+  <div class="ovl fit obj" id="objInhib" data-label="Inhibitor" style="display:none"><h2 class="lab" id="inhibLab">Inhib</h2><span class="val" id="inhibVal">--:--</span><span class="state" id="inhibState"></span></div>
   <article class="ovl line" id="donow" data-label="Coaching" role="status" aria-live="polite" aria-atomic="true" style="display:none"><div class="ahead"><span class="glyph" id="donowKind" aria-hidden="true">Do now</span><span class="sure" id="donowSure"></span><span class="acall" id="donowCall"></span></div><div class="text" id="donowText"></div></article>
   <article class="ovl line" id="nextrec" data-label="Otherwise" style="display:none"><span class="glyph" aria-hidden="true">Otherwise</span><span class="text" id="nextText"></span></article>
   <article class="ovl line" id="death" data-label="Death report" aria-label="death report" style="display:none">
     <div class="dhead"><span class="dtag" aria-hidden="true">Death report</span><span class="dtext" id="deathText"></span></div>
     <div class="ddetail" id="deathDetail"></div>
   </article>
-  <section class="ovl line" id="infoCard" data-label="Game summary" aria-label="game summary" style="display:none"><div class="islim" id="infoSlim"></div><div class="ibody" id="infoBody"></div><div class="igoal" id="infoGoal"></div></section>
+  <section class="ovl hud" id="infoCard" data-label="Main panel" aria-label="game summary" style="display:none"><div class="islim" id="infoSlim"></div><div class="ibody" id="infoBody"></div><div class="igoal" id="infoGoal"></div></section>
+  <section class="ovl hud" id="resCard" data-label="Next buy, mana and experience" aria-label="next buy, mana and experience" style="display:none"></section>
+  <section class="ovl hud" id="notesCard" data-label="Notes at the start" aria-label="notes for this game" style="display:none"><div id="notesBody"></div><i class="nlife" id="notesLife"></i></section>
   <div class="ovl line" id="diagCard" data-label="Troubleshooting" style="display:none"><div class="diagText"><span class="notice" id="coachNotice" role="status"></span><span id="sources"></span></div></div>
 </div>
 <div id="editorToolbar" role="group" aria-label="Overlay layout controls">
@@ -240,10 +285,10 @@
       <option value="strip">Top strip</option><option value="second-monitor">Large</option>
     </select>
   </label>
-  <label>Summary
+  <label>Panel
     <select id="overlayInfoMode" aria-label="Game summary display">
-      <option value="auto">Auto fold</option><option value="open">Always open</option>
-      <option value="slim">Always slim</option><option value="off">Off</option>
+      <option value="auto">Game plan when dead</option><option value="open">Game plan always</option>
+      <option value="slim">Numbers only</option><option value="off">Off</option>
     </select>
   </label>
   <label><input id="overlayHideIdle" type="checkbox"> Hide outside game</label>
@@ -360,6 +405,7 @@ var gameSession = null;
 var anchor = { t: 0, at: 0 };
 var lastGoodAt = 0;
 var dragonNext = null, baronNext = null, elderNext = false;
+var inhibState = [], overlaySettings = null, purchaseState = null, notesState = null, notesUntil = 0, notesSession = null, quickEdit = false, renderedResKey = '', renderedNotesKey = '';
 var summaryState = null, focusState = null, gamePlan = null, infoOverride = null, infoAutoOpen = false, renderedInfoKey = '';
 
 var coachState = null;
@@ -528,6 +574,8 @@ function renderTimerPair(el, valEl, stateEl, next, t, stale){
   if (stateEl) stateEl.textContent = !valid ? '' : (stale ? 'Old' : (soon ? 'Soon' : ''));
 }
 
+/* Full edit mode shows every card with sample content. Ctrl+Alt only moves what is there. */
+function editAll(){ return layoutEditMode && !quickEdit; }
 function renderTimers(t){
   var stale = inGame && isStale();
   var lab = document.getElementById('dragonLab');
@@ -539,6 +587,32 @@ function renderTimers(t){
     document.getElementById('dragonState'), dragonNext, t, stale);
   renderTimerPair(document.getElementById('objBaron'), document.getElementById('baronVal'),
     document.getElementById('baronState'), baronNext, t, stale);
+  renderInhibitor(t, stale);
+  ['objDragon', 'objBaron'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.style.display = editAll() || shown(id === 'objDragon' ? 'dragon' : 'baron') ? '' : 'none';
+  });
+}
+/* Settings come from Setup. Until they arrive everything counts as switched on. */
+function shown(key){ return !overlaySettings || overlaySettings[key] !== false; }
+/* The inhibitor that returns first. Green is theirs, so push; red is yours. */
+function renderInhibitor(t, stale){
+  var el = document.getElementById('objInhib');
+  if (!el) return;
+  var sample = editAll() && !inhibState.length;
+  var list = sample ? [{ side: 'enemy', lane: 'mid', back: (t || 0) + 192 }]
+    : inhibState.filter(function(i){ return t != null && num(i.back) > t; });
+  var was = el.style.display;
+  el.style.display = list.length && (editAll() || (inGame && shown('inhibitors'))) ? '' : 'none';
+  if (was !== el.style.display) joinStrip();
+  if (!list.length) return;
+  var first = list[0], lane = first.lane ? first.lane.charAt(0).toUpperCase() + first.lane.slice(1) + ' ' : '';
+  document.getElementById('inhibLab').textContent = (first.side === 'mine' ? 'Your ' + lane.toLowerCase() : first.side === 'enemy' ? 'Their ' + lane.toLowerCase() : lane) + 'inhib';
+  document.getElementById('inhibVal').textContent = fmt(first.back - (t || 0));
+  document.getElementById('inhibState').textContent = stale ? 'Old' : (list.length > 1 ? '+' + (list.length - 1) : '');
+  el.classList.toggle('up', !stale && first.side === 'enemy');
+  el.classList.toggle('bad', !stale && first.side === 'mine');
+  el.classList.toggle('stale', !!stale);
 }
 
 /* Game summary. Auto opens it while dead and at the start, when reading is safe. */
@@ -569,26 +643,56 @@ function junglerSeen(j, t){
   var ago = Math.max(0, t - j.t);
   return { text: privacyText(j.what, privacyStrict) + ', ' + fmt(ago) + ' ago', cls: ago > 60 ? 'old' : '' };
 }
-function infoRows(s, t){
-  var rows = [], kills = isObj(s.kills) ? s.kills : {}, down = isObj(s.down) ? s.down : {};
-  function push(label, value, slim){ if (value) rows.push({ label: label, text: value.text, cls: value.cls || '', slim: slim || '' }); }
+function valueTag(v){ return v ? '<b class="' + (v.cls || '') + '">' + esc(v.text) + '</b>' : ''; }
+function row(label, value){ return value ? '<div class="irow"><span>' + esc(label) + '</span>' + value + '</div>' : ''; }
+function section(html){ return html ? '<div class="isec">' + html + '</div>' : ''; }
+/* Team totals. They belong to the main panel and are shown nowhere else. */
+function headHtml(s){
+  var kills = isObj(s.kills) ? s.kills : {}, down = isObj(s.down) ? s.down : {}, out = '';
   if (num(kills.mine) != null && num(kills.enemy) != null)
-    push('Team kills', { text: kills.mine + '\u2013' + kills.enemy }, 'Kills');
-  push('Team item gold', signed(s.itemGoldDiff, true), 'Items');
+    out += '<span class="ikills" title="team kills"><b>' + kills.mine + '\u2013' + kills.enemy + '</b></span>';
   if (num(down.mine) != null && num(down.enemy) != null && (down.mine || down.enemy))
-    push('Players alive', { text: (5 - down.mine) + ' v ' + (5 - down.enemy),
-      cls: down.enemy > down.mine ? 'plus' : (down.enemy < down.mine ? 'minus' : '') }, 'Alive');
-  var o = isObj(s.opponent) ? s.opponent : null;
-  if (o) {
-    var who = privacyText(o.champ, privacyStrict);
-    push('CS vs ' + who, signed(o.csDiff), 'CS');
-    push('Level vs ' + who, signed(o.levelDiff), 'Lvl');
-    push('Item gold vs ' + who, signed(o.itemGoldDiff, true));
-  }
-  // Last, so that the longest value wraps to its own line.
-  var seen = junglerSeen(s.jungler, t);
-  if (seen) push('Enemy jungler ' + privacyText(s.jungler.champ, privacyStrict), seen, 'Jungler');
-  return rows;
+    out += '<span>' + valueTag({ text: (5 - down.mine) + ' v ' + (5 - down.enemy),
+      cls: down.enemy > down.mine ? 'plus' : (down.enemy < down.mine ? 'minus' : '') }) + ' alive</span>';
+  var gold = signed(s.itemGoldDiff, true);
+  if (gold) out += '<span>' + valueTag(gold) + ' items</span>';
+  return out;
+}
+function opponentHtml(s){
+  var o = isObj(s.opponent) && shown('opponent') ? s.opponent : null, out = '';
+  if (!o) return '';
+  [['CS', signed(o.csDiff)], ['Level', signed(o.levelDiff)], ['Items', signed(o.itemGoldDiff, true)]].forEach(function(r){ out += row(r[0], valueTag(r[1])); });
+  return out ? '<div class="iwho">Against ' + esc(privacyText(o.champ, privacyStrict)) + '</div>' + out : '';
+}
+function farmHtml(s){
+  var f = isObj(s.farm) && shown('farm') ? s.farm : null;
+  if (!f) return '';
+  var target = (overlaySettings && num(overlaySettings.farmTarget)) || 8, rate = num(f.perMin);
+  return row('CS per minute', '<span><b>' + (rate == null ? '\u2013' : rate.toFixed(1)) + '</b> / ' + target + '</span>') +
+    bar(rate == null ? 0 : rate / target, rate != null && rate >= target ? 'go' : '');
+}
+function bar(share, cls){ return '<div class="bar ' + (cls || '') + '"><i style="width:' + Math.round(clamp(share || 0, 0, 1) * 100) + '%"></i></div>'; }
+/* Your own lane is already compared above, so only the others are listed. */
+function lanesHtml(s){
+  if (!shown('lanes') || !Array.isArray(s.lanes)) return '';
+  return s.lanes.filter(function(l){ return isObj(l) && !l.me; }).map(function(l){
+    var k = Array.isArray(l.kills) ? l.kills : [], level = signed(l.levelDiff);
+    return '<div class="ilane"><span>' + esc(l.label) + '</span><span>' + (num(k[0]) != null && num(k[1]) != null ? k[0] + '\u2013' + k[1] : '') + '</span>' +
+      '<span>' + (level && level.cls ? 'L' + level.text : '') + '</span>' + (valueTag(signed(l.itemGoldDiff, true)) || '<b></b>') + '</div>';
+  }).join('');
+}
+function damageHtml(s){
+  var d = isObj(s.enemyDamage) && shown('damage') ? s.enemyDamage : null;
+  if (!d) return '';
+  var parts = [['physical', d.physical], ['magic', d['magic']], ['true', d['true']]];
+  return row('Enemy damage', d.carry ? '<span>mostly <b>' + esc(privacyText(d.carry.champ, privacyStrict)) + '</b></span>' : '<span></span>') +
+    '<div class="split">' + parts.map(function(p){ return '<i style="width:' + clamp(num(p[1]) || 0, 0, 100) + '%"></i>'; }).join('') + '</div>' +
+    '<div class="sparts">' + parts.filter(function(p){ return num(p[1]) >= 1; }).map(function(p){ return '<span><b>~' + p[1] + '%</b> ' + p[0] + '</span>'; }).join('') + '</div>';
+}
+function panelHtml(s, t){
+  var seen = shown('jungler') ? junglerSeen(s.jungler, t) : null;
+  return section(opponentHtml(s)) + section(farmHtml(s)) + section(lanesHtml(s)) + section(damageHtml(s)) +
+    section(seen ? '<div>' + esc(privacyText(s.jungler.champ, privacyStrict)) + ' ' + valueTag(seen).replace('<b', '<b style="white-space:normal"') + '</div>' : '');
 }
 function planRow(key, label, text){
   return '<div class="iplan ' + esc(key) + '"><i>' + esc(calmCase(label)) + '</i>' + esc(privacyText(text, privacyStrict)) + '</div>';
@@ -610,29 +714,29 @@ function planRows(s, t){
 }
 var SAMPLE_SUMMARY = { kills: { mine: 12, enemy: 9 }, itemGoldDiff: 2100, down: { mine: 0, enemy: 1 },
   jungler: { champ: 'Jungler', dead: false, backAt: null, t: 0, what: 'Dragon' },
-  opponent: { champ: 'Opponent', csDiff: -8, levelDiff: 1, itemGoldDiff: -350 } };
+  opponent: { champ: 'Opponent', csDiff: -8, levelDiff: 1, itemGoldDiff: -350 }, farm: { cs: 96, perMin: 7.1 },
+  lanes: [{ label: 'Top', kills: [1, 3], levelDiff: -1, itemGoldDiff: -900 }, { label: 'Jungle', kills: [4, 2], levelDiff: 1, itemGoldDiff: 1300 },
+    { label: 'Bot', kills: [5, 2], levelDiff: 0, itemGoldDiff: 1700 }, { label: 'Support', kills: [0, 1], levelDiff: 0, itemGoldDiff: 120 }],
+  enemyDamage: { physical: 58, magic: 36, 'true': 6, carry: { champ: 'Carry' } },
+  mana: { value: 310, max: 640, combo: 260, low: false }, xp: { level: 9, percent: 43, melee: 11, caster: 21 } };
+var SAMPLE_BUY = { name: 'Sample item', icon: '', missing: 1250, share: 0.58, sub: 'Part: Amplifying Tome', cls: '' };
 var SAMPLE_FOCUS = { goal: 'Sample: your goal for this game.', progress: 'On track', state: 'good', evidence: '' };
 function renderInfo(t){
   var card = document.getElementById('infoCard');
   if (!card) return;
-  var sample = layoutEditMode && !inGame;
+  var sample = editAll() && !inGame;
   var s = sample ? SAMPLE_SUMMARY : summaryState;
   var focus = sample ? SAMPLE_FOCUS : (focusState && focusState.sessionId === gameSession ? focusState : null);
-  var rows = isObj(s) ? infoRows(s, t) : [];
-  var open = infoOpen(t) || layoutEditMode;
-  var show = layoutEditMode || (inGame && overlayPrefs.infoMode !== 'off' && (rows.length > 0 || !!focus || !!gamePlan));
+  var open = infoOpen(t) || editAll();
+  var slim = isObj(s) ? headHtml(s) : '', goal = '', people = sample ? '' : (open ? planRows(s, t) : '');
+  if (!shown('goal')) focus = null;
+  // Nobody needs an empty scoreboard while reading the plan at the start.
+  var planOnly = !!people && t != null && !(s && s.meDead) && (t < INFO_START_SEC || planIsNew(t));
+  var body = (isObj(s) && !planOnly ? panelHtml(s, t) : '') + section(people);
+  var show = editAll() || (inGame && overlayPrefs.infoMode !== 'off' && shown('panel') && !!(slim || body || focus || gamePlan));
   card.style.display = show ? 'flex' : 'none';
   card.classList.toggle('open', open);
   if (!show) return;
-  var slim = '', body = '', goal = '', people = sample ? '' : planRows(s, t);
-  // Nobody needs an empty scoreboard while reading the plan at the start.
-  var planOnly = !!people && t != null && !(s && s.meDead) && (t < INFO_START_SEC || planIsNew(t));
-  rows.forEach(function(r){
-    var value = '<b class="' + r.cls + '">' + esc(r.text) + '</b>';
-    if (r.slim) slim += '<span>' + r.slim + ' ' + value + '</span>';
-    if (!planOnly) body += '<div class="irow"><span>' + esc(r.label) + '</span>' + value + '</div>';
-  });
-  body += people;
   if (focus) goal = esc(privacyText(focus.goal, privacyStrict)) +
     '<small class="' + (focus.state === 'watch' || focus.state === 'missed' ? focus.state : '') + '">' + esc(focus.progress || '') + '</small>' +
     (focus.evidence ? '<small class="ievidence">' + esc(focus.evidence) + '</small>' : '');
@@ -642,6 +746,94 @@ function renderInfo(t){
   document.getElementById('infoSlim').innerHTML = slim;
   document.getElementById('infoBody').innerHTML = body;
   document.getElementById('infoGoal').innerHTML = goal;
+}
+/* Next buy: the first unfinished item of your build plan. */
+function buyInfo(){
+  var p = purchaseState, n = p && isObj(p.next) ? p.next : null;
+  if (!p || !sessionMatches(p.sessionId) || p.status !== 'ok' || !n) return null;
+  var cost = num(n.cost), left = num(n.goldToComplete), gold = num(p.gold) || 0;
+  if (left == null || !cost) return null;
+  var recall = isObj(p.summary) && isObj(p.summary.nextRecall) ? p.summary.nextRecall : null;
+  var missing = Math.max(0, left - Math.floor(gold)), out = { name: n.name, icon: itemIcon(n.id, p.assetVersion), missing: missing,
+    share: clamp((cost - left + Math.min(gold, left)) / cost, 0, 1), sub: '', cls: '' };
+  if (!missing) { out.sub = 'Recall now: it is paid for'; out.cls = 'go'; }
+  else if (recall && recall.kind === 'component' && recall.name) out.sub = 'You can buy ' + recall.name;
+  else out.sub = fmtGold(gold) + ' gold so far';
+  return out;
+}
+function fmtGold(v){ return String(Math.floor(v)).replace(/\B(?=(\d{3})+$)/g, ','); }
+function itemIcon(id, version){
+  return num(id) && /^[\d.]{3,20}$/.test(String(version || '')) ? 'https://ddragon.leagueoflegends.com/cdn/' + version + '/img/item/' + num(id) + '.png' : '';
+}
+function cell(top, value, share, sub, cls, wide){
+  return '<div class="cell' + (wide ? ' wide' : '') + '"><div class="ctop"><span>' + top + '</span><b>' + value + '</b></div>' + bar(share, cls) +
+    '<div class="csub ' + (cls || '') + '">' + sub + '</div></div>';
+}
+function renderResources(){
+  var card = document.getElementById('resCard');
+  if (!card) return;
+  var sample = editAll() && !inGame, s = sample ? SAMPLE_SUMMARY : (isObj(summaryState) ? summaryState : {}), html = '';
+  var buy = sample ? SAMPLE_BUY : buyInfo();
+  if (buy && shown('gold')) html += cell((buy.icon ? '<img src="' + esc(buy.icon) + '" alt="">' : '') + esc(buy.name),
+    buy.missing ? '\u2212' + fmtGold(buy.missing) : 'Ready', buy.share, esc(buy.sub), buy.cls, true);
+  var m = isObj(s.mana) ? s.mana : null;
+  if (m && shown('mana')) html += cell('Mana', m.value + ' / ' + m.max, m.max ? m.value / m.max : 0,
+    m.low ? 'No mana for a full combo' : (m.combo ? 'Full combo costs ' + m.combo : ''), m.low ? 'no' : '');
+  var x = isObj(s.xp) ? s.xp : null;
+  if (x && shown('xp')) html += cell('Level ' + (x.level + 1), x.percent + '%', x.percent / 100,
+    '~' + x.melee + ' melee or ' + x.caster + ' caster', '');
+  card.style.display = html && (editAll() || (inGame && shown('resources'))) ? 'flex' : 'none';
+  if (html === renderedResKey) return;
+  renderedResKey = html;
+  card.innerHTML = html;
+  var icon = card.querySelector ? card.querySelector('img') : null;
+  if (icon) icon.addEventListener('error', function(){ icon.style.display = 'none'; });
+  addHandles(card);
+}
+function applyPurchase(j){
+  purchaseState = isObj(j) ? j : null;
+  renderResources();
+}
+
+/* Notes for the first seconds. They leave by themselves and never return in the same game. */
+var NOTES_LATEST_SEC = 75;
+var SAMPLE_NOTES = [{ key: 'against', title: 'Against them', notes: [{ who: 'Opponent', text: 'Sample: what to watch for against them.' }] },
+  { key: 'champion', title: 'Your champion', notes: [{ who: '', text: 'Sample: one thing your champion wants.' }] },
+  { key: 'team', title: 'With your team', notes: [{ who: 'Ally', text: 'Sample: how you work together.' }] }];
+function applyNotes(j){
+  var list = isObj(j) && Array.isArray(j.opening) ? j.opening.filter(function(g){ return isObj(g) && Array.isArray(g.notes) && g.notes.length; }) : [];
+  var t = clockNow();
+  if (!inGame || !list.length || !sessionMatches(j.sessionId) || notesSession === (gameSession || '') || t == null || t > NOTES_LATEST_SEC) return;
+  notesSession = gameSession || '';
+  notesState = list;
+  notesUntil = performance.now() + 1000 * ((overlaySettings && num(overlaySettings.notesSeconds)) || 25);
+  renderNotes();
+}
+function renderNotes(){
+  var card = document.getElementById('notesCard');
+  if (!card) return;
+  var left = notesUntil - performance.now(), sample = editAll() && !(notesState && left > 0);
+  var list = sample ? SAMPLE_NOTES : notesState;
+  var on = !!list && (sample || (inGame && shown('notes') && left > 0));
+  card.style.display = on ? 'flex' : 'none';
+  if (!on) { if (left <= 0) notesState = null; return; }
+  card.classList.toggle('leaving', !layoutEditMode && left < 800);
+  var life = document.getElementById('notesLife');
+  if (life) life.style.width = sample ? '100%' : clamp(left / (10 * ((overlaySettings && num(overlaySettings.notesSeconds)) || 25)), 0, 100) + '%';
+  var html = list.map(function(g){
+    return '<div class="ngroup ' + esc(String(g.key)) + '"><h3>' + esc(g.title) + '</h3>' + g.notes.map(function(n){
+      return '<p>' + (n.who ? '<b>' + esc(privacyText(n.who, privacyStrict)) + '</b>: ' : '') + esc(privacyText(n.text, privacyStrict)) + '</p>';
+    }).join('') + '</div>';
+  }).join('');
+  if (html === renderedNotesKey) return;
+  renderedNotesKey = html;
+  document.getElementById('notesBody').innerHTML = html;
+}
+function applySettings(j){
+  if (!isObj(j) || !isObj(j.settings)) return;
+  overlaySettings = j.settings;
+  if (document.body) ['medium', 'large'].forEach(function(size){ document.body.classList.toggle('hud-' + size, overlaySettings.size === size); });
+  tick();
 }
 function applyFocus(j){
   var f = isObj(j) && j.ok !== false && isObj(j.focus) ? j.focus : null;
@@ -682,6 +874,7 @@ function fitCards(){
   fitCard('nextrec', 'nextText');
   fitCard('death', 'deathDetail');
   fitCard('infoCard', 'infoBody');
+  fitCard('notesCard', 'notesBody');
 }
 window.__leagueHelperToggleInfo = function(){
   if (overlayPrefs.infoMode === 'off') return;
@@ -692,13 +885,10 @@ window.__leagueHelperToggleInfo = function(){
 function tick(){
   renderOverlayVisibility();
   var t = clockNow();
-  var clockEl = document.getElementById('clock');
-  if (clockEl) {
-    clockEl.textContent = t == null ? '--:--' : fmt(t);
-    clockEl.classList.toggle('stale', inGame && isStale());
-  }
   renderTimers(t);
   renderInfo(t);
+  renderResources();
+  renderNotes();
   paintConn();
   refreshAction();
   fitCards();
@@ -865,7 +1055,7 @@ function refreshAction(){
   var txt = document.getElementById('donowText');
   var a = null;
   try { a = pickAction(performance.now()); } catch (e) { a = null; }
-  if (!a && layoutEditMode && !inGame) a = { text: SAMPLE_ADVICE, priority: 0, kind: 'sample' };
+  if (!a && editAll() && !inGame) a = { text: SAMPLE_ADVICE, priority: 0, kind: 'sample' };
   // The death card already says that the report is being prepared.
   if (a && a.kind === 'death' && / - analyzing$/.test(a.text) && deathCandidate(performance.now())) a = null;
   var alt = '';
@@ -1116,6 +1306,7 @@ function applyGame(j){
     elderNext = o.elderNext;
     baronNext = o.baronNext;
     summaryState = isObj(j.summary) ? j.summary : null;
+    inhibState = isObj(j.objectives) && Array.isArray(j.objectives.inhibitors) ? j.objectives.inhibitors.filter(isObj) : [];
     champNames = [].concat(j.myTeam || [], j.enemyTeam || []).map(function(p){ return isObj(p) ? String(p.champ || '') : ''; }).filter(Boolean);
     if (sessionChanged) infoOverride = null;
     if (!wasInGame || sessionChanged) {
@@ -1136,6 +1327,10 @@ function applyGame(j){
     baronNext = null;
     elderNext = false;
     summaryState = null;
+    inhibState = [];
+    purchaseState = null;
+    notesState = null;
+    notesUntil = 0;
     focusState = null;
     gamePlan = null;
     infoOverride = null;
@@ -1237,6 +1432,28 @@ async function pollGamePlan(){
   } catch (e) {}
 }
 
+async function pollPurchase(){
+  if (!inGame || !shown('resources') || !shown('gold')) return;
+  try {
+    var r = await getJson('/api/purchase', 6000);
+    applyPurchase(r.ok ? r.json : null);
+  } catch (e) { applyPurchase(null); }
+}
+async function pollNotes(){
+  var t = clockNow();
+  if (!inGame || !shown('notes') || t == null || t > NOTES_LATEST_SEC || notesSession === (gameSession || '')) return;
+  try {
+    var r = await getJson('/api/notes', 6000);
+    if (r.ok) applyNotes(r.json);
+  } catch (e) {}
+}
+async function pollSettings(){
+  try {
+    var r = await getJson('/api/overlay-settings', 6000);
+    if (r.ok) applySettings(r.json);
+  } catch (e) {}
+}
+
 async function pollDebug(){
   try {
     var r = await getJson('/api/debug', 6000);
@@ -1273,6 +1490,7 @@ var pollTimelineGuarded = guarded(pollTimeline);
 
 function triggerImmediateRefresh(){
   pollActionGuarded();
+  setTimeout(function(){ pollPurchase(); pollFocus(); pollNotes(); }, 0);
   pollCoachGuarded();
   pollDeathGuarded();
 }
@@ -1286,11 +1504,14 @@ function scheduleLoop(fn, ms){
 }
 
 var layoutEditMode = false;
-var LAYOUT_KEY = 'leaguehelper.overlay.layout.v2';
+var LAYOUT_KEY = 'leaguehelper.overlay.layout.v3';
+var OLD_LAYOUT_KEY = 'leaguehelper.overlay.layout.v2';   // before the timers and the panel became smaller
+var NEW_SIZE_IDS = ['objDragon', 'objBaron', 'infoCard'];
 var LEGACY_LAYOUT_KEY = 'leaguehelper.overlay.cards.v1';
 var RESIZE_DIRS = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'];
-var MIN_SIZE = { ovlTop: [70, 28], connCard: [80, 22], objDragon: [90, 26], objBaron: [90, 26],
-  donow: [180, 60], nextrec: [180, 50], death: [180, 70], diagCard: [160, 40], infoCard: [200, 34] };
+var MIN_SIZE = { connCard: [80, 22], objDragon: [70, 20], objBaron: [70, 20], objInhib: [90, 20],
+  donow: [180, 60], nextrec: [180, 50], death: [180, 70], diagCard: [160, 40], infoCard: [170, 60],
+  resCard: [240, 40], notesCard: [220, 80] };
 var ELEMENT_IDS = Object.keys(MIN_SIZE);
 var layoutNodes = null;
 var savedRects = {};
@@ -1391,24 +1612,33 @@ function viewport(){
 /* Starting layout in CSS pixels. WebView2 reports the viewport already divided
    by the Windows display scale, so 2560x1440 at 100% and at 125% both fit. */
 function defaultRects(name, view){
-  var a = adviceScaleParam, gap = 8, stripH = Math.round(56 * timerScaleParam);
+  var a = adviceScaleParam, gap = 8, stripH = Math.round(26 * Math.max(1, timerScaleParam));
   var big = name === 'second-monitor';
-  // Clock, dragon and baron share one strip as wide as the advice card. Edges are
-  // rounded here so that neighbours touch exactly.
-  function strip(x, y, w, part){
-    var edges = [0, 0.24, 0.62, 1].map(function(f){ return Math.round(x + w * f); });
+  // Dragon, baron and an inhibitor share one narrow strip. Edges are rounded here
+  // so that neighbours touch exactly.
+  var stripW = Math.round(372 * Math.max(1, timerScaleParam));
+  function strip(x, y, part){
+    var edges = [0, 0.34, 0.6, 1].map(function(f){ return Math.round(x + stripW * f); });
     return { x: edges[part], y: y, w: edges[part + 1] - edges[part], h: stripH };
   }
+  // Just above the ability bar of the game, whose height grows with the screen.
+  var left0 = (view.w - Math.min(view.w * 0.45, 900)) / 2;
+  var resW = Math.min(big ? 620 : 540, view.w * 0.4), resH = big ? 70 : 56;
+  var res = { x: (view.w - resW) / 2, y: view.h - Math.max(150, view.h * 0.15) - resH, w: resW, h: resH };
+  if (big) res = { x: 24, y: view.h - 126 - resH, w: Math.min(resW, left0 - 48), h: resH };
+  var notesW = Math.min(460, view.w * 0.3);
+  var notes = { x: (view.w - notesW) / 2, y: view.h * 0.16, w: notesW, h: Math.min(380, view.h * 0.42) };
   if (name === 'strip') {
     var aw = Math.min(620 * a, view.w * 0.5), sx = (view.w - aw) / 2, ay = 12 + stripH + gap, ax = (view.w - aw) / 2;
     return {
-      ovlTop: strip(sx, 12, aw, 0), objDragon: strip(sx, 12, aw, 1), objBaron: strip(sx, 12, aw, 2),
-      connCard: { x: sx + aw + gap, y: 12, w: 130, h: stripH },
+      objDragon: strip(sx, 12, 0), objBaron: strip(sx, 12, 1), objInhib: strip(sx, 12, 2), resCard: res,
+      notesCard: { x: notes.x, y: ay + 260 + gap, w: notes.w, h: Math.min(notes.h, res.y - ay - 276) },
+      connCard: { x: sx + Math.max(aw, stripW) + gap, y: 12, w: 130, h: stripH },
       donow: { x: ax, y: ay, w: aw, h: 260 },
       nextrec: { x: ax + aw + gap, y: ay, w: Math.min(380, view.w * 0.24), h: 160 },
       death: { x: ax - Math.min(420, view.w * 0.24) - gap, y: ay, w: Math.min(420, view.w * 0.24), h: 260 },
       diagCard: { x: 16, y: view.h - 96, w: 420, h: 80 },
-      infoCard: { x: 16, y: ay + 260 + gap, w: 320, h: 270 }
+      infoCard: { x: 16, y: ay + 260 + gap, w: 224, h: 420 }
     };
   }
   var width = big ? Math.min(view.w * 0.45, 900) : Math.min(460 * a, view.w * 0.45);
@@ -1417,18 +1647,17 @@ function defaultRects(name, view){
   if (big) side = left;
   var y1 = 40, y2 = y1 + stripH + gap, adviceH = big ? 420 : 340;
   // Same top line, beside the other cards: enough room to unfold without covering them.
-  var infoX = name === 'default' ? side + width + gap : 24;
-  var infoRoom = name === 'default' ? view.w - infoX - gap : (big ? left : side) - 24 - gap;
-  var infoW = clamp(infoRoom, MIN_SIZE.infoCard[0], big ? 420 : 380);
-  if (!big && name !== 'default') infoX = Math.max(0, side - gap - infoW);
+  var infoW = big ? 300 : 224;
+  // The panel keeps to the free edge of the screen, opposite the advice.
+  var infoX = big ? Math.max(0, left - gap - infoW) : (name === 'default' ? view.w - infoW - 16 : 16);
   return {
-    ovlTop: strip(left, y1, width, 0), objDragon: strip(left, y1, width, 1), objBaron: strip(left, y1, width, 2),
+    objDragon: strip(left, y1, 0), objBaron: strip(left, y1, 1), objInhib: strip(left, y1, 2), resCard: res, notesCard: notes,
     connCard: { x: name === 'default' ? side : left - gap - 150, y: y1, w: 150, h: stripH },
     donow: { x: left, y: y2, w: width, h: adviceH },
     nextrec: { x: left, y: y2 + adviceH + gap, w: width, h: 120 },
     death: { x: side, y: big ? y2 + adviceH + 128 + gap : y2 + 80 + gap, w: width, h: 260 },
     diagCard: { x: big ? 24 : side, y: big ? view.h - 110 : y2, w: big ? 420 : width, h: 80 },
-    infoCard: { x: infoX, y: y1, w: infoW, h: 280 }
+    infoCard: { x: infoX, y: big ? y2 : Math.round(view.h * 0.2), w: infoW, h: big ? 520 : 420 }
   };
 }
 function fitRect(rect, min, view){
@@ -1458,8 +1687,9 @@ function validRect(value){
 function readLayout(){
   var out = {};
   try {
-    var parsed = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
-    ELEMENT_IDS.forEach(function(id){ var rect = validRect(parsed && parsed[id]); if (rect) out[id] = rect; });
+    var saved = localStorage.getItem(LAYOUT_KEY), old = saved == null ? localStorage.getItem(OLD_LAYOUT_KEY) : null;
+    var parsed = JSON.parse(saved || old || '{}');
+    ELEMENT_IDS.forEach(function(id){ var rect = validRect(parsed && parsed[id]); if (rect && !(old && NEW_SIZE_IDS.indexOf(id) >= 0)) out[id] = rect; });
   } catch (e) {}
   return out;
 }
@@ -1477,11 +1707,12 @@ function paintRect(node, rect){
 }
 /* Square off the touching edges of the strip, but only where cards really touch. */
 function joinStrip(){
-  var ids = ['ovlTop', 'objDragon', 'objBaron'];
+  var ids = ['objDragon', 'objBaron', 'objInhib'];
   var rects = ids.map(currentRect);
+  var gone = function(id){ var n = document.getElementById(id); return !n || n.style.display === 'none'; };
   var touch = [0, 1].map(function(i){
     var a = rects[i], b = rects[i + 1];
-    return a.x + a.w === b.x && a.y === b.y && a.h === b.h;
+    return !gone(ids[i]) && !gone(ids[i + 1]) && a.x + a.w === b.x && a.y === b.y && a.h === b.h;
   });
   ids.forEach(function(id, i){
     var node = document.getElementById(id);
@@ -1495,17 +1726,20 @@ function applyLayout(){
   for (var i = 0; i < layoutNodes.length; i++) paintRect(layoutNodes[i], currentRect(layoutNodes[i].id));
   joinStrip();
 }
+function addHandles(node){
+  RESIZE_DIRS.forEach(function(dir){
+    var handle = document.createElement('div');
+    handle.className = 'rz rz-' + dir;
+    handle.dataset.dir = dir;
+    node.appendChild(handle);
+  });
+}
 function installLayoutEditing(){
   layoutNodes = ELEMENT_IDS.map(function(id){ return document.getElementById(id); }).filter(Boolean);
   savedRects = readLayout();
   layoutNodes.forEach(function(node){
     var drag = null;
-    RESIZE_DIRS.forEach(function(dir){
-      var handle = document.createElement('div');
-      handle.className = 'rz rz-' + dir;
-      handle.dataset.dir = dir;
-      node.appendChild(handle);
-    });
+    addHandles(node);
     node.addEventListener('pointerdown', function(event){
       if (!layoutEditMode || event.button !== 0) return;
       event.preventDefault();
@@ -1534,18 +1768,26 @@ function installLayoutEditing(){
   });
   if (window.addEventListener) window.addEventListener('resize', applyLayout);
 }
-function setOverlayEditMode(enabled){
+function setOverlayEditMode(enabled, quick){
   layoutEditMode = !!enabled;
-  if (document.body) document.body.classList.toggle('layout-edit', layoutEditMode);
+  quickEdit = layoutEditMode && quick === true;
+  if (document.body) {
+    document.body.classList.toggle('layout-edit', layoutEditMode);
+    document.body.classList.toggle('quick-edit', quickEdit);
+  }
   applyLayout();
   renderOverlayVisibility();
+  renderTimers(clockNow());
   renderInfo(clockNow());
+  renderResources();
+  renderNotes();
+  joinStrip();
   refreshAction();
 }
 window.__leagueHelperSetEditMode = setOverlayEditMode;
 window.__leagueHelperResetLayout = function(){
   savedRects = {};
-  try { localStorage.removeItem(LAYOUT_KEY); localStorage.removeItem(LEGACY_LAYOUT_KEY); } catch (e) {}
+  try { localStorage.removeItem(LAYOUT_KEY); localStorage.removeItem(OLD_LAYOUT_KEY); localStorage.removeItem(LEGACY_LAYOUT_KEY); } catch (e) {}
   setActionFontSize(DEFAULT_FONT_SIZE);
   applyLayout();
 };
@@ -1554,7 +1796,8 @@ function applyConfig(){
   var body = document.body;
   if (!body) return;
   body.className = 'bg-' + bgMode + ' preset-' + presetName +
-    (privacyStrict ? ' privacy-strict' : '') + (layoutEditMode ? ' layout-edit' : '');
+    (privacyStrict ? ' privacy-strict' : '') + (layoutEditMode ? ' layout-edit' : '') + (quickEdit ? ' quick-edit' : '') +
+    (overlaySettings && overlaySettings.size !== 'small' ? ' hud-' + overlaySettings.size : '');
   var root = document.getElementById('overlay-root');
   if (root) root.style.opacity = String(clamp(overlayPrefs.opacity, 35, 100) / 100);
   try {
@@ -1583,6 +1826,9 @@ function init(){
   scheduleLoop(pollTimelineGuarded, Math.max(pollParam, 5000));
   scheduleLoop(pollFocus, Math.max(pollParam, 5000));
   scheduleLoop(pollGamePlan, Math.max(pollParam, 5000));
+  scheduleLoop(pollPurchase, Math.max(pollParam, 3000));
+  scheduleLoop(pollSettings, 3000);
+  scheduleLoop(pollNotes, 2000);
   scheduleLoop(pollDebug, 30000);
   setInterval(tick, 250);
 }
@@ -1602,7 +1848,7 @@ var testApi = {
   parsePreset: parsePreset,
   defaultRects: defaultRects, fitRect: fitRect, moveRect: moveRect, resizeRect: resizeRect,
   currentRect: currentRect, elementIds: ELEMENT_IDS, minSize: MIN_SIZE,
-  applyPlan: applyPlan,
+  applyPlan: applyPlan, applyPurchase: applyPurchase, applyNotes: applyNotes, applySettings: applySettings, clockNow: clockNow,
   setDebug: function(value){ debugMode = !!value; renderDiagnostics(); },
   privacyText: privacyText,
   sessionMatches: sessionMatches,

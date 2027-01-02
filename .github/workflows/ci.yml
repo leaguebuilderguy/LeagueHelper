@@ -151,6 +151,8 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
+          & ./.venv-desktop/Scripts/python.exe -m unittest tests.test_overlay_input tests.test_spell_timer
+          if ($LASTEXITCODE -ne 0) { throw 'Spell timer or experience bar tests failed' }
           & ./.venv-desktop/Scripts/python.exe tests/check_spell_timer.py (Resolve-Path './dist/LeagueHelper/LeagueHelper.exe').Path
           if ($LASTEXITCODE -ne 0) { throw 'The spell timer check failed.' }
       - name: Smoke-test frozen server and AppData paths

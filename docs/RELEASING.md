@@ -129,7 +129,7 @@ assets added/removed after publication.
 - Because releases are immutable, you cannot replace an asset. If a release is
   broken, fix forward: bump `VERSION` to the next patch, tag, and publish.
 - The previous stable release remains downloadable by tag, e.g.
-  `https://github.com/leaguebuilderguy/LeagueHelper/releases/download/v1.2.2/LeagueHelper-win-x64-v1.2.2.zip`.
+  `https://github.com/leaguebuilderguy/LeagueHelper/releases/download/v1.3.0/LeagueHelper-win-x64-v1.3.0.zip`.
 - Users can still roll back manually: download the older ZIP by tag and extract
   it over the install directory. `install.ps1` always installs the latest
   stable release, so it is not a rollback tool.
