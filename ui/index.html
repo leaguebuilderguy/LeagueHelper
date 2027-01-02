@@ -54,8 +54,8 @@
 
   /* Tabular numbers on all numeric outputs */
   body { font-variant-numeric: tabular-nums; }
-  .mono, #clock, .val, .kda, .kda span, .gnext, .hcost .amount,
-  .obj .val, .lvl, .trrow > span:last-child, .tlentry b,
+  .mono, #clock, .val, .gnext, .hcost .amount,
+  .obj .val, .trrow > span:last-child, .tlentry b,
   #costTotal, #costSub {
     font-variant-numeric: tabular-nums;
   }
@@ -267,8 +267,7 @@
 
   .shell.stale #clock { opacity: .6; }
   .shell.stale .obj .val, .shell.stale .obj i { color: var(--dim) !important; opacity: .45; animation: none; }
-  .shell.stale .teams, .shell.stale .hcost .amount { opacity: .55; }
-  .shell.stale .eventsline { opacity: .55; }
+  .shell.stale .hcost .amount { opacity: .55; }
 
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
 
@@ -427,17 +426,14 @@
   .caption { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--dim); }
   .caption b { color: var(--text); font-weight: 600; }
 
-  /* ─── MAIN SLAB: coach and plan on the left, teams on the right ─ */
+  /* ─── PANES ── */
   #liveView { overflow-y: auto; overflow-x: hidden; gap: 12px; }
   .nextrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding: 0 4px; }
   .nextrow:not(:has(> :not([hidden]):not([style*="display: none"]):not([style*="display:none"]))) { display: none; }
-  .slab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 12px; align-items: stretch; }
   .pane { min-width: 0; display: flex; flex-direction: column; background: var(--card); border-radius: var(--r-lg); padding: 16px 20px 18px; }
   .ptitle { display: flex; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 650; color: var(--strong); }
   .ptitle .age { margin-left: auto; color: var(--dim); font-weight: 400; font-size: 12px; }
   .ptitle .age.ok { color: var(--dim); }
-  .mystats { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--dim); white-space: nowrap; }
-  .mystats b { color: var(--text); font-weight: 600; }
 
   /* ─── COACH READOUT ───────────────────────────────────────── */
   /* Labels share one column with the game plan, so both read as one list. */
@@ -554,38 +550,6 @@
   .homefoot .healthbig { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
   .homefoot .healthbig .hrow b { min-width: 0; }
   .idlemsg { color: var(--text2); font-size: 13px; }
-
-  /* ─── TEAMS ───────────────────────────────────────────────── */
-  /* Both lists use the same five rows, so direct opponents face each other. */
-  .teams { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
-  .tcol { min-width: 0; display: flex; flex-direction: column; }
-  .tlist { flex: 1 1 auto; display: grid; grid-auto-rows: minmax(54px, 1fr); padding-top: 8px; gap: 4px; }
-  .prow {
-    position: relative; overflow: hidden; min-width: 0;
-    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 11px; align-items: center;
-    padding: 4px 10px; margin: 0 -10px; border-radius: 9px;
-  }
-  .prow.me { background: #2A2A2A; }
-  .delta.plus  { color: var(--good); }
-  .delta.minus { color: var(--bad); }
-  .hl-champ, .hl-obj, .hl-item { color: #FFFFFF; font-weight: 600; }
-  .aslot-text :is(.hl-champ, .hl-obj, .hl-item) { font-weight: inherit; }
-  .pline { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-  .pname { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lvl { font-size: 13px; color: var(--dim); }
-  .items { display: flex; gap: 2px; margin-top: 4px; flex-wrap: nowrap; overflow: hidden; }
-  .items img { width: 18px; height: 18px; border-radius: 4px; background: var(--card); }
-  .spells { display: flex; gap: 2px; margin-left: 4px; }
-  .spells img { width: 18px; height: 18px; border-radius: 4px; opacity: .8; }
-  .kda { text-align: right; font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
-  .kda .kda-k { color: var(--faint); font-weight: 400; margin: 0 2px; }
-  .kda .cs { display: block; font-size: 12.5px; color: var(--dim); font-weight: 400; margin-top: 3px; }
-  .kda .delta { margin-left: 7px; }
-
-  /* ─── EVENTS LINE ─────────────────────────────────────────── */
-  .eventsline { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-m); font-size: 13px; color: var(--dim); }
-  .eventsline:empty { display: none; }
-  .ev b { color: var(--text2); font-weight: 600; margin-right: 6px; }
 
   /* ─── TIMELINE STRIP ──────────────────────────────────────── */
   .tlstrip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 12px; color: var(--dim); min-height: 15px; }
@@ -877,11 +841,10 @@
     .aslot-text { font-size: 26px; }
     .aslot-text.mid { font-size: 21px; }
     .actionslot { padding: 14px 20px 16px; }
-    .tlist { grid-auto-rows: minmax(50px, 1fr); }
   }
   @media (max-width: 1080px) {
     /* The sidebar stays in place; the page beside it scrolls. */
-    .slab, .review-body, .homegoal, .pattern { grid-template-columns: minmax(0, 1fr); }
+    .review-body, .homegoal, .pattern { grid-template-columns: minmax(0, 1fr); }
     #gamePlanList { columns: 1; }
     .hero-strip { flex-direction: column; }
     .hero-strip .purchasepanel { width: 100%; }
@@ -892,12 +855,8 @@
   @media (max-width: 720px) {
     /* The sidebar stays in place; the page beside it scrolls. */
     .shell { overflow-y: auto; }
-    .slab { min-height: 70vh; }
     .topbar { gap: 8px; }
     #summoner { max-width: 45vw; }
-    .teams { grid-template-columns: 1fr; }
-    .tcol.enemy { border-left: none; border-top: 1px solid var(--line); }
-    .eventsline { white-space: normal; flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; }
     .aslot-text { font-size: 22px; }
     .purchasepanel .bpurchase { font-size: 16px; }
     .purchasepanel .bpurchase .gnext { font-size: 16px; }
@@ -1088,9 +1047,8 @@
     </div>
     </div>
 
-    <!-- ── Main slab: coach readout + 5v5 teams ─────────────── -->
+    <!-- ── Coach readout ─────────────────────────────────────── -->
     <div class="slab">
-      <!-- Coach pane (left) -->
       <div class="pane">
         <div class="ptitle">
           Coach
@@ -1118,21 +1076,6 @@
         <div id="coach"><div class="coach-wait">Waiting for the first advice.</div></div>
       </div>
 
-      <!-- Teams pane (right) -->
-      <div class="pane">
-        <!-- 5v5 matchup grid -->
-        <div class="teams">
-          <div class="tcol">
-            <div class="ptitle"><span id="teamTitle1">Your team</span><span class="mystats" id="myStats"></span></div>
-            <div class="tlist" id="team1"></div>
-          </div>
-          <div class="tcol enemy">
-            <div class="ptitle"><span id="teamTitle2">Enemy team</span></div>
-            <div class="tlist" id="team2"></div>
-          </div>
-        </div>
-        <div class="eventsline" id="events" aria-live="polite" aria-atomic="false"></div>
-      </div>
     </div>
 
     <!-- ── AI game plan and who matters now ───────────────── -->
@@ -1511,10 +1454,6 @@
 <script>
 const FALLBACK_CDN_VERSION = '16.19.1';
 const FRESH_WINDOW_MS = 6000;
-const SPELL_ICONS = { Flash:'SummonerFlash', Ignite:'SummonerDot', Teleport:'SummonerTeleport', Smite:'SummonerSmite',
-  Ghost:'SummonerHaste', Heal:'SummonerHeal', Exhaust:'SummonerExhaust', Barrier:'SummonerBarrier',
-  Cleanse:'SummonerBoost', Snowball:'SummonerSnowball', Clarity:'SummonerMana' };
-const POS = { MIDDLE:'MID', BOTTOM:'BOT', UTILITY:'SUP', JUNGLE:'JGL', TOP:'TOP', NONE:'' };
 
 // Words in the AI's answer, and the plain label shown for each.
 const COACH_LABELS = {
@@ -2777,63 +2716,6 @@ document.addEventListener('error', ev => {
   }
 }, true);
 
-function itemImgs(items, spells){
-  let h = '<div class="items">';
-  for (const it of (Array.isArray(items) ? items : [])) {
-    if (!isObj(it)) continue;
-    const id = safeId(it.id);
-    if (id == null) continue;
-    const name = typeof it.n === 'string' && it.n ? it.n : 'item';
-    h += `<img src="${cdnUrl('/img/item/' + id + '.png')}" title="${esc(name)}" alt="${esc(name)}">`;
-  }
-  if (Array.isArray(spells) && spells.length) {
-    h += '<span class="spells">';
-    for (const sp of spells) {
-      const f = SPELL_ICONS[sp];
-      if (f) h += `<img src="${cdnUrl('/img/spell/' + f + '.png')}" title="${esc(sp)}" alt="summoner spell ${esc(sp)}">`;
-    }
-    h += '</span>';
-  }
-  h += '</div>';
-  return h;
-}
-
-function playerCard(p, opp){
-  if (!isObj(p)) return '';
-  const pos = POS[p.pos] ?? p.pos;
-  const goldN = num(p.gold);
-  let deltaTxt = '', tip = '';
-  if (isObj(opp)) {
-    const pv = num(p.value), ov = num(opp.value);
-    if (pv != null && ov != null) {
-      const dv = pv - ov, ad = Math.abs(dv);
-      if (ad >= 150) {
-        const v = ad >= 1000 ? (ad / 1000).toFixed(1) + 'k' : String(ad);
-        deltaTxt = ` <span class="delta ${dv > 0 ? 'plus' : 'minus'}">${dv > 0 ? '+' : '-'}${v}</span>`;
-        const kind = p.valueKind === 'inventory_catalog_value' ? 'inventory catalog value' : 'item value';
-        tip = ` title="${kind} vs ${esc(opp.champ)}: ${dv > 0 ? '+' : ''}${Math.round(dv)} (not total gold)"`;
-      }
-    }
-  }
-  const valueLabel = deltaTxt && isObj(opp) ? (', item value ' + (num(p.value) - num(opp.value) >= 0 ? 'ahead of ' : 'behind ') + String(opp.champ || 'opponent') + ' by ' + Math.abs(Math.round(num(p.value) - num(opp.value)))) : '';
-  const kdaLabel = 'Kills ' + numTxt(p.k, 'unknown') + ', deaths ' + numTxt(p.d, 'unknown') + ', assists ' + numTxt(p.a, 'unknown') +
-    ', ' + numTxt(p.cs, 'unknown') + ' creep score' + (goldN != null ? ', ' + Math.round(goldN) + ' gold available' : '') + valueLabel;
-  return `<div class="prow${p.me ? ' me' : ''}"${tip}>
-    <div>
-      <div class="pline"><span class="pname" title="${esc(p.champ + (pos ? ', ' + pos : '') + (p.me ? ', you' : ''))}">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span></div>
-      ${itemImgs(p.items, p.spells)}
-    </div>
-    <div class="kda" role="group" aria-label="${esc(kdaLabel)}"><span class="k">${numTxt(p.k, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="d">${numTxt(p.d, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="a">${numTxt(p.a, '–')}</span><span class="cs">${numTxt(p.cs, '–')} CS${deltaTxt}</span></div>
-  </div>`;
-}
-function renderMyStats(me){
-  const el = document.getElementById('myStats');
-  if (!el) return;
-  const gold = me ? num(me.gold) : null, a = me && isObj(me.abil) ? me.abil : null;
-  const ranks = a ? ['Q', 'W', 'E', 'R'].filter(k => num(a[k]) != null).map(k => k + num(a[k])).join(' ') : '';
-  el.innerHTML = (gold != null ? '<b>' + Math.round(gold).toLocaleString('en-US') + '</b> gold' : '') + (ranks ? '&ensp;' + ranks : '');
-  el.title = me && me.keystone ? String(me.keystone) : '';
-}
 function explicitSoul(s){
   let raw;
   if (typeof s.soulTeam === 'string') raw = s.soulTeam;
@@ -2923,27 +2805,6 @@ function renderTopbar(s, now, stale){
       } else prep.hidden = true;
     } else prep.hidden = true;
   }
-}
-
-function renderEvents(ev){
-  const el = document.getElementById('events');
-  const out = [];
-  const who = v => (typeof v === 'string' && v) ? v : 'unknown';
-  for (const e of (Array.isArray(ev) ? ev : [])) {
-    if (!isObj(e) || num(e.t) == null) continue;
-    let txt = null;
-    if (e.n === 'ChampionKill') txt = `${who(e.killer)} killed ${who(e.victim)}`;
-    else if (e.n === 'DragonKill') txt = `${who(e.dragon)} dragon slain by ${who(e.killer)}`;
-    else if (e.n === 'BaronKill') txt = `Baron slain by ${who(e.killer)}`;
-    else if (e.n === 'HeraldKill') txt = 'Rift Herald slain';
-    else if (e.n === 'HordeKill') txt = 'Voidgrub slain';
-    else if (e.n === 'TurretKilled') txt = 'Turret destroyed';
-    else if (e.n === 'InhibKilled') txt = 'Inhibitor destroyed';
-    else if (e.n === 'Ace') txt = 'Ace';
-    else if (e.n === 'FirstBlood') txt = 'First blood';
-    if (txt) out.push(`<span class="ev"><b>${fmt(e.t)}</b>${esc(txt)}</span>`);
-  }
-  el.innerHTML = out.slice(-5).join('');
 }
 
 function showPlanError(msg){
@@ -3149,18 +3010,16 @@ function pickTeams(s){
     if (mySide) {
       mine = players.filter(p => normalizeTeam(p.team) === mySide);
       foe = players.filter(p => normalizeTeam(p.team) !== mySide);
-      return { mine, foe, resolved: true, mineLabel: 'Your team', foeLabel: 'Enemy team' };
+      return { mine, foe, resolved: true };
     }
     const order = players.filter(p => normalizeTeam(p.team) === 'ORDER');
     const chaos = players.filter(p => normalizeTeam(p.team) === 'CHAOS');
-    return { mine: order, foe: chaos, resolved: false, mineLabel: 'ORDER', foeLabel: 'CHAOS' };
+    return { mine: order, foe: chaos, resolved: false };
   }
   if (!resolved) {
-    const mineSide = mine.length ? normalizeTeam(mine[0].team) : null;
-    const foeSide = foe.length ? normalizeTeam(foe[0].team) : null;
-    return { mine, foe, resolved: false, mineLabel: mineSide || 'Team 1', foeLabel: foeSide || 'Team 2' };
+    return { mine, foe, resolved: false };
   }
-  return { mine, foe, resolved: true, mineLabel: 'Your team', foeLabel: 'Enemy team' };
+  return { mine, foe, resolved: true };
 }
 
 function renderIdle(kind, msg){
@@ -3185,11 +3044,6 @@ function renderIdle(kind, msg){
     el.classList.remove('up', 'soon');
     el.title = '';
   }
-  document.getElementById('team1').innerHTML = '';
-  document.getElementById('team2').innerHTML = '';
-  document.getElementById('teamTitle1').textContent = 'Your team';
-  document.getElementById('teamTitle2').textContent = 'Enemy team';
-  document.getElementById('events').innerHTML = '';
   document.getElementById('buildStrip').style.display = 'none';
   document.getElementById('buildItems').innerHTML = '';
   document.getElementById('buildErr').textContent = '';
@@ -3206,7 +3060,6 @@ function renderIdle(kind, msg){
   document.getElementById('liveView').classList.add('is-pregame');
   document.getElementById('idleMsg').style.display = kind === 'no_game' ? 'none' : 'block';  // the top bar already says so
   document.getElementById('idleMsg').innerHTML = esc(msg);
-  document.querySelector('.teams').style.display = 'none';
   document.querySelector('.shell').classList.remove('stale');
   renderReview();
   renderUpdateBanner();
@@ -3231,25 +3084,15 @@ function render(s){
   state.stale = false;
   document.getElementById('liveView').classList.remove('is-pregame');
   document.getElementById('idleMsg').style.display = 'none';
-  document.querySelector('.teams').style.display = 'grid';
   const all = [...teams.mine, ...teams.foe];
   const me = all.find(p => isObj(p) && p.me);
   document.getElementById('summoner').textContent = me ? (me.name || me.champ || '—') : (teams.resolved ? '—' : 'identity unresolved');
   ensurePack(me && me.champ, me && me.pos);
-  document.getElementById('teamTitle1').textContent = teams.mineLabel;
-  document.getElementById('teamTitle2').textContent = teams.foeLabel;
   buildKeywords();
-  const mineByPos = {}, foeByPos = {};
-  for (const p of teams.mine) if (p.pos && p.pos !== 'NONE') mineByPos[p.pos] = p;
-  for (const p of teams.foe) if (p.pos && p.pos !== 'NONE') foeByPos[p.pos] = p;
-  document.getElementById('team1').innerHTML = teams.mine.map(p => playerCard(p, foeByPos[p.pos])).join('');
-  document.getElementById('team2').innerHTML = teams.foe.map(p => playerCard(p, mineByPos[p.pos])).join('');
   const t = num(s.time);
   document.getElementById('clock').textContent = t == null ? '--:--' : fmt(t);
   document.getElementById('clock').classList.remove('stale');
-  renderMyStats(me);
   renderTopbar(s, t);
-  renderEvents(s.events);
   renderPlan(lastPlanItems);
   const mode = typeof s.mode === 'string' && s.mode ? s.mode : 'live';
   if (!teams.resolved) setStatus('wait', 'Live, but your player was not recognised');
