@@ -10,8 +10,8 @@ More of the app is built than proven, so real games with marked calls come befor
 
 | Work | Ticket | Who | Depends on |
 | --- | --- | --- | --- |
-| Save every call and mark it after a game (built, not released) | [#44](https://github.com/leaguebuilderguy/LeagueHelper/issues/44) | Owner: check in one game | a release |
-| Baseline of ranked games: measure only, no tuning | [#45](https://github.com/leaguebuilderguy/LeagueHelper/issues/45) | Owner: play | release of #44 |
+| Save every call and mark it after a game (built, not released) | [#44](https://github.com/leaguebuilderguy/LeagueHelper/issues/44) | Release it, then the owner checks one game | a release |
+| Baseline of ranked games: measure only, no tuning | [#45](https://github.com/leaguebuilderguy/LeagueHelper/issues/45) | Owner: play | nothing; mark by hand until #44 is released |
 | Design the replay check (a regression comparison, not proof of winning) | [#46](https://github.com/leaguebuilderguy/LeagueHelper/issues/46) | Approval | better with marks |
 | Fix the cut-off Neeko jungle sheet | [#47](https://github.com/leaguebuilderguy/LeagueHelper/issues/47) | Claude | nothing |
 | Design strategic calls (live changes wait for the baseline) | [#48](https://github.com/leaguebuilderguy/LeagueHelper/issues/48) | Approval | nothing |
