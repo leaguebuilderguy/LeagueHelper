@@ -781,7 +781,7 @@ function renderResources(){
     m.low ? 'No mana for a full combo' : (m.combo ? 'Full combo costs ' + m.combo : ''), m.low ? 'no' : '');
   var x = isObj(s.xp) ? s.xp : null;
   if (x && shown('xp')) html += cell('Level ' + (x.level + 1), x.percent + '%', x.percent / 100,
-    'about ' + x.melee + ' melee or ' + x.caster + ' caster', '');
+    '~' + x.melee + ' melee or ' + x.caster + ' caster', '');
   card.style.display = html && (editAll() || (inGame && shown('resources'))) ? 'flex' : 'none';
   if (html === renderedResKey) return;
   renderedResKey = html;
