@@ -148,6 +148,33 @@ References:
 - https://static.developer.riotgames.com/docs/lol/liveclientdata_events.json (documented event sample)
 
 
+[HEAVY TASK]
+1v1 matchup cheat sheets for lane and jungle (requested by the owner, 2027-01-01).
+
+Status: Proposed. Research and product direction only; no implementation approved. Separate from drafting.
+
+Desired behavior:
+A compact overlay card for the player's champion against the direct enemy laner or jungler: what to do, when and why.
+- Lane: levels 1, 2, 3, 4-5 and 6, ability rank breakpoints, first and later items; trades, kill windows, spacing, all-ins and disengages; what each side wants.
+- Jungle: clear speed and routes, early pathing, duel strength, invade openings and risk, gank and counter-gank chances, tempo and objective contests. Observed and predicted information stay separate (ADR-008, ADR-024).
+- A line is shown only if an above-average player would not already know it.
+
+Existing: curated packs hold three matchup lines each (`counters`), the champion pool and compiler exist, and the app knows the direct opponent, levels and items. Missing: entries per matchup and level, and the card.
+
+Staged approach:
+1. Write one matchup by hand and let the owner mark each line right, wrong or obvious.
+2. Calculate damage and health per level from Riot's game data.
+3. Extend the existing champion packs and compiler. Do not add a second knowledge store. This needs a contract review: the compiler requires exactly three matchup entries per pack, and the live pack budget is 3,000 characters.
+4. Add the overlay card and test it in real games. Overlay text cannot be scrolled in a game.
+5. Scale in batches only after steps 1 to 4 hold up.
+
+References for structure and ideas, not authorities: OneTricks, LoLMatchups, MatchupCoach (its win rates come from Lolalytics) and QueryLoL (names OP.GG as a data source; how its per-level values are made is unchecked). Do not integrate or depend on them. The owner rejects win-rate sites as evidence.
+
+Acceptance (proposed targets, no baseline yet): 85% of lines marked right, below 10% marked obvious, no prediction shown as fact.
+
+[IDEA]
+Draft and counterplay engine. Parked by the owner (2027-01-01) until they ask for it. An independent subsystem, not based on win rates or the player's own match record. No algorithm or weighting has been agreed.
+
 [BACKLOG]
 Improve dynamic item advice when enemy threats justify meaningful adjustments.
 
@@ -705,13 +732,19 @@ The next major development phase is coaching intelligence.
 
 Do not reopen implemented infrastructure without a demonstrated defect or meaningful benefit. Keep outstanding physical verification visible; do not confuse it with new feature development.
 
-Recommended immediate direction:
+Priority order set by the owner (2027-01-01). Notes marked "Added" are suggestions the owner has not confirmed.
 
-1. Understand the current intelligence pipeline in depth.
-2. Identify the highest-value improvements that do not require premature architectural changes.
-3. Improve meaningful recommendations and game-winning decision quality.
-4. Build a reliable evaluation foundation before modifying fragile detectors.
-5. Schedule the four Priority 2 HEAVY TASKS through the formal research and validation process.
+1. Get the current version stable: merge, build, install and a long real-game test. Added: mark each call right, wrong or obvious from the first game, because steps 2 to 5 depend on it.
+2. Core coaching intelligence: game-state understanding, meaningful decisions, jungle intelligence and recommendation quality.
+3. Champion mastery and matchup intelligence: specialist knowledge, 1v1 matchup cheat sheets and advice per level. Added: prove the method on one champion before scaling.
+4. Contextual strategic coaching: Baron, objectives, itemization, invades and punish windows. Added: reuse the matchup knowledge from step 3.
+5. Quality and personalization: evaluation, feedback, calibration, patch freshness and adapting to the player. The four Priority 2 HEAVY TASKS are tuned here, from marked games.
+6. Product polish, where it materially improves usability.
+7. Future experimental projects: counterplay and drafting. Parked.
+
+This order decides what to work on next. It does not replace the Priority 1 to 3 classification or the HEAVY TASK protocol.
+
+Built once and shared: marked games (steps 2, 4, 5), one research method (champions, cheat sheets, later drafting), matchup facts per level (cheat sheets, live calls, items, later drafting), and source and patch dates on every claim.
 
 ---
 

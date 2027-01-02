@@ -53,7 +53,7 @@ Make better game decisions through useful, contextual and timely recommendations
 
 The application should identify situations that actually affect the outcome of games.
 
-The target is a skilled ranked solo-queue player with specialties who wants to carry, climbing up to Masters. Ranked Summoner's Rift only, and an AI key is expected. See ADR-001 in docs/DECISIONS.md.
+The target is a skilled ranked solo-queue player with specialties who wants to carry and can reach Grandmaster with effort. Ranked Summoner's Rift only, and an AI key is expected. See ADR-001 in docs/DECISIONS.md.
 
 Prioritize:
 - Game-state understanding.
