@@ -791,10 +791,8 @@
   .updatebanner .mbtn { min-height: 26px; }
   .setupcard .checkrow { display: flex; align-items: center; gap: 12px; font-size: var(--t-body); color: var(--text); }
   .setupcard .hrow { align-items: center; gap: 12px; font-size: var(--t-small); }
-  .updatecard .healthbig .hrow b { min-width: 84px; }
   .spellopts { display: flex; flex-direction: column; gap: 8px; }
   .spellopts[hidden] { display: none; }
-  .spellopts .hrow b { min-width: 44px; }
   .spelltest { border-left: 2px solid var(--bad); padding-left: 12px; }
   .spelltest > summary { cursor: pointer; color: var(--dim); padding: 8px 0; }
 
@@ -4442,7 +4440,7 @@ function renderUpdate(){
   const autoCheckEl = document.getElementById('updateAutoCheck');
   if (autoCheckEl) {
     autoCheckEl.disabled = managed;
-    const autoCheckRow = autoCheckEl.closest('.hrow');
+    const autoCheckRow = autoCheckEl.closest('.setrow');
     if (autoCheckRow) autoCheckRow.hidden = managed;
   }
   const st = updateStatusLine(info);
