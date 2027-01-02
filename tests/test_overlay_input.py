@@ -3,7 +3,10 @@ import threading
 import unittest
 from unittest import mock
 
-from PIL import Image, ImageDraw
+try:
+    from PIL import Image, ImageDraw
+except ImportError:
+    Image = None
 
 from tools import desktop_app, game_keys, xp_reader
 
@@ -114,6 +117,7 @@ def bar_picture(width, height, scale, share):
     return image
 
 
+@unittest.skipIf(Image is None, 'Pillow is not installed')
 class ExperienceBarTests(unittest.TestCase):
     def test_reads_the_bar_at_different_screens_and_interface_sizes(self):
         for width, height in ((2560, 1440), (1920, 1080), (3440, 1440), (3840, 2160)):
