@@ -162,7 +162,7 @@ This decision records the product's intended technical boundary. Current Riot th
 
 Status: Accepted
 
-The following features are explicitly excluded. ADR-029 allows one narrow, optional exception: enemy summoner spell timers.
+The following features are explicitly excluded. ADR-029 (enemy summoner spell timers) and ADR-032 (the player's own experience bar) are the only, narrow exceptions.
 
 ### No enemy cooldown tracking
 
@@ -471,7 +471,8 @@ A transparent click-through overlay must never trap the player behind an immovab
 
 The Windows desktop app provides redundant access to overlay visibility and edit mode:
 - System tray menu.
-- Ctrl+Shift+F9 to fold/unfold the game summary.
+- Hold Ctrl+Alt to move cards.
+- Ctrl+Shift+F9 to fold/unfold the main panel.
 - Ctrl+Shift+F10 to show/hide.
 - Ctrl+Shift+F11 to enter/exit edit mode.
 
@@ -654,3 +655,17 @@ Decision:
 - OpenCode may use the user's Claude plan only through its own Claude Agent provider, which runs the user's unmodified Claude Code. LeagueHelper has no Claude sign-in and never reads, stores or passes on its tokens.
 - Coaching through a Claude plan uses that plan's limits and is a grey area in Anthropic's terms. The user knows this. Review the terms again before sharing the app.
 - OpenCode version 2 is required.
+
+## ADR-032: One Main Panel, One Resource Group, and the Player's Own Experience Bar
+
+Status: Accepted (requested by the user, 2027-01-02)
+
+Decision:
+
+- The overlay has one main panel whose parts cannot be detached, and exactly one other group for the player's own resources (next buy and recall, mana, experience). There is no clock, because League shows one.
+- What is shown is chosen in Setup, not by adding more cards. New numbers need a decision they help with.
+- The experience bar may be read from the screen, because Riot's local interface does not give it. Only the small area beside the player's own portrait, only while League is in front, only during a match, strictly read-only. The picture is never saved, logged or sent. No game file or memory is read. It can be switched off.
+- This permission does not extend to anything else on the screen. Reading enemies from the minimap (as the app Wardian does) stays excluded by ADR-007.
+- Shortcuts read the state of their own keys during a match because League swallows normal global hotkeys. No other key is read or recorded and no input is sent.
+- Notes at the start are short, sourced from the player or our own sheets, and fade by themselves.
+- Code adapted from Farmy (MIT) is listed in THIRD_PARTY_NOTICES.md.

@@ -232,6 +232,13 @@ def render_panel(enemies, timers, now, settings, art=None, scale=1.0, need_area=
     for enemy in enemies:
         x = pad
         _tile(image, art, "champion", enemy["key"], enemy["champ"], (x, y), icon)
+        hits.append(((x, y, x + icon, y + icon), "haste", enemy, None))
+        extra = timers.extra.get(enemy["key"], 0)
+        if extra:
+            high = round(icon * 0.42)
+            _box(image, (x, y + icon - high, x + icon, y + icon), (20, 20, 20, 230), radius=max(2, round(3 * scale)))
+            draw.text((x + icon / 2, y + icon - high / 2), "+%d" % extra, font=font(max(8, round(high * 0.72))),
+                      fill=TEXT, anchor="mm")
         x += icon + gap
         for spell in enemy["spells"]:
             end = timers.ends.get((enemy["key"], spell["id"]))
@@ -800,6 +807,8 @@ class SpellTimerApp:
         if event == "right":
             if action == "spell":
                 self.timers.reset((enemy["key"], spell))
+            elif action == "haste":
+                self.timers.add_haste(enemy, -spelltimer.EXTRA_HASTE_STEP, now)
         elif action == "drag":
             # Where the press happened, not where a fast mouse is by now.
             self._grab = (x, y)
@@ -808,6 +817,8 @@ class SpellTimerApp:
             self.timers.start(enemy, spell, now)
             if self.timers.left((enemy["key"], spell), now) > 0:
                 self.open_late((enemy["key"], spell), row)
+        elif action == "haste":
+            self.timers.add_haste(enemy, spelltimer.EXTRA_HASTE_STEP, now)
         elif action == "cosmic":
             self.timers.toggle_cosmic(enemy, now)
         elif action == "area":

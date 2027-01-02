@@ -57,8 +57,8 @@ function makeEl(id) {
   };
 }
 
-const IDS = ['dragonLab', 'donowKind', 'donowCall', 'donowSure', 'clock', 'conn', 'sources', 'donow', 'donowText', 'death', 'deathText',
-  'deathDetail', 'nextrec', 'nextText', 'ovlTop', 'connCard', 'diagCard', 'coachNotice', 'overlay-root',
+const IDS = ['dragonLab', 'donowKind', 'donowCall', 'donowSure', 'conn', 'sources', 'donow', 'donowText', 'death', 'deathText',
+  'deathDetail', 'nextrec', 'nextText', 'objInhib', 'inhibLab', 'inhibVal', 'inhibState', 'resCard', 'notesCard', 'notesBody', 'notesLife', 'connCard', 'diagCard', 'coachNotice', 'overlay-root',
   'infoCard', 'infoSlim', 'infoBody', 'infoGoal',
   'objDragon', 'dragonVal', 'dragonState', 'objBaron', 'baronVal', 'baronState'];
 
@@ -134,7 +134,7 @@ if (T) {
 
   T.applyGame({ status: 'live', inGame: true, time: 125, dragonKills: [{ t: 60, type: 'Fire' }], baronKills: [{ t: 400 }] });
   assert(T.src.game === 'ok' && T.inGame === true, 'applyGame marks live source ok');
-  assert(/^\d{1,2}:\d{2}$/.test(els.clock.textContent), 'game clock rendered');
+  assert(!/id="clock"|data-label="Clock"/.test(html) && T.clockNow() >= 125, 'the clock card is gone, game time is still kept');
   assert(/^\d{1,2}:\d{2}$/.test(els.dragonVal.textContent), 'dragon timer rendered');
   assert(/^\d{1,2}:\d{2}$/.test(els.baronVal.textContent), 'baron timer rendered');
   assert(els.conn.textContent === 'Live', 'connection shows live');
@@ -167,10 +167,10 @@ if (T) {
 
   T.applyGame({ status: 'no_game', inGame: false });
   assert(els.conn.textContent === 'No game', 'connection shows no game');
-  assert(els.clock.textContent === '--:--', 'clock blank with no game');
+  assert(T.clockNow() === null, 'no game time without a game');
 
   T.applyGame({ status: 'live', inGame: true, time: 'not-a-number', dragonKills: 'bad', baronKills: [{ t: 'nope' }] });
-  assert(els.clock.textContent === '--:--', 'invalid game time rejected');
+  assert(T.clockNow() === null, 'invalid game time rejected');
   assert(els.dragonVal.textContent === '--:--', 'invalid dragon kills rejected');
   assert(els.baronVal.textContent === '--:--', 'invalid baron kills rejected');
 
@@ -320,7 +320,6 @@ assert(XE.objDragon.classList.contains('soon'), 'dragon soon class while clock f
 assert(XE.dragonState.textContent === 'Soon', 'dragon soon text state present');
 stale.advance(7000);
 XT.tick();
-assert(XE.clock.classList.contains('stale'), 'clock marked stale after fresh window');
 assert(!XE.objDragon.classList.contains('soon') && !XE.objDragon.classList.contains('up'), 'no up/soon color while clock stale');
 assert(XE.objDragon.classList.contains('stale'), 'dragon timer marked stale');
 assert(XE.dragonState.textContent === 'Old', 'dragon timer text state stale');
@@ -418,8 +417,8 @@ alt.T.applyAction(coachAction);
 assert(alt.altShown(), 'ALT returns after the death report expires');
 
 // Free placement: every element has its own rectangle on the whole display.
-const LAYOUT = 'leaguehelper.overlay.layout.v2';
-const IDS8 = ['ovlTop', 'connCard', 'objDragon', 'objBaron', 'donow', 'nextrec', 'death', 'diagCard'];
+const LAYOUT = 'leaguehelper.overlay.layout.v3';
+const IDS8 = ['connCard', 'objDragon', 'objBaron', 'objInhib', 'donow', 'nextrec', 'death', 'diagCard', 'infoCard', 'resCard'];
 const inside = (r, w, h) => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h;
 const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 for (const [w, h] of [[2560, 1440], [2048, 1152], [3840, 2160], [1920, 1080]]) {
@@ -431,25 +430,31 @@ for (const [w, h] of [[2560, 1440], [2048, 1152], [3840, 2160], [1920, 1080]]) {
   }
 }
 const layout = loadOverlay('', { [LAYOUT]: JSON.stringify({
-  ovlTop: { x: 2300, y: 1300, w: 200, h: 80 }, donow: { x: 30, y: 900, w: 700, h: 400 }, death: { x: 'bad' } }) });
-assert(layout.els.ovlTop.style.transform === 'translate3d(2300px,1300px,0)', 'clock restores a position beyond the old 1400x1000 limit');
+  objDragon: { x: 2300, y: 1300, w: 200, h: 80 }, donow: { x: 30, y: 900, w: 700, h: 400 }, death: { x: 'bad' } }) });
+assert(layout.els.objDragon.style.transform === 'translate3d(2300px,1300px,0)', 'a card restores a position beyond the old 1400x1000 limit');
 assert(layout.els.donow.style['--w'] === '700px' && layout.els.donow.style['--h'] === '400px', 'coaching card restores its own size');
 assert(layout.T.currentRect('death').w > 0, 'a damaged saved rectangle falls back to the default');
 const smaller = loadOverlay('', layout.storage, [1920, 1080]);
-assert(inside(smaller.T.currentRect('ovlTop'), 1920, 1080), 'saved layout is pulled back onto a smaller display');
+assert(inside(smaller.T.currentRect('objDragon'), 1920, 1080), 'saved layout is pulled back onto a smaller display');
 
-// Clock, dragon and baron form one strip until the player moves one of them.
+// Dragon, baron and an inhibitor form one strip until the player moves one of them.
 for (const [w, h] of [[2560, 1440], [1920, 1080], [1707, 960]]) {
   for (const preset of ['corner', 'default', 'strip', 'second-monitor']) {
     const o = loadOverlay('?preset=' + preset, null, [w, h]);
-    const [c, d, b] = ['ovlTop', 'objDragon', 'objBaron'].map(id => o.T.currentRect(id));
+    const [c, d, b] = ['objDragon', 'objBaron', 'objInhib'].map(id => o.T.currentRect(id));
     assert(c.x + c.w === d.x && d.x + d.w === b.x && c.y === d.y && d.y === b.y && c.h === b.h,
       preset + ' timers form one strip at ' + w + 'x' + h);
   }
 }
-const joined = loadOverlay('?preset=corner', null, [2560, 1440]).els;
-assert(joined.objDragon.classList.contains('join-left') && joined.objDragon.classList.contains('join-right'), 'touching timers are joined');
-assert(!layout.els.objDragon.classList.contains('join-left') && layout.els.objBaron.classList.contains('join-left'), 'a clock moved away leaves the strip');
+const strip3 = loadOverlay('?preset=corner', null, [2560, 1440]), joined = strip3.els;
+strip3.T.applyGame({ status: 'live', inGame: true, time: 1500, sessionId: 's1', objectives: { dragonNext: 1600, baronNext: 1700 } });
+assert(joined.objBaron.classList.contains('join-left') && !joined.objBaron.classList.contains('join-right') && joined.objInhib.style.display === 'none', 'touching timers are joined and no inhibitor is shown while all stand');
+strip3.T.applyGame({ status: 'live', inGame: true, time: 1500, sessionId: 's1', objectives: { dragonNext: 1600, baronNext: 1700,
+  inhibitors: [{ side: 'mine', lane: 'mid', back: 1560 }, { side: 'enemy', lane: 'top', back: 1700 }] } });
+assert(joined.objBaron.classList.contains('join-right') && joined.inhibVal.textContent === '1:00' && joined.inhibLab.textContent === 'Your mid inhib' && joined.inhibState.textContent === '+1' && joined.objInhib.classList.contains('bad'), 'a fallen inhibitor joins the strip with its side, lane and time');
+assert(!layout.els.objBaron.classList.contains('join-left'), 'a timer moved away leaves the strip');
+const moved = loadOverlay('', { 'leaguehelper.overlay.layout.v2': JSON.stringify({ donow: { x: 30, y: 900, w: 700, h: 400 }, objDragon: { x: 5, y: 5, w: 300, h: 90 } }) });
+assert(moved.T.currentRect('donow').w === 700 && moved.T.currentRect('objDragon').h < 40, 'an older layout keeps its cards but takes the smaller timers');
 
 for (const id of IDS8) {
   const dirs = layout.els[id].children.map(c => c.dataset.dir).sort().join();
@@ -497,7 +502,7 @@ const live = { status: 'live', inGame: true, time: 168, sessionId: 's1' };
 sep.T.applyGame(live);
 sep.T.applyCoach({ text: 'OUT OF GAME', age: 900, status: 'ok', sessionId: null, availability: 'not_reporting',
   notice: 'Game is live, but the coach has not reported yet. Check AutoCoach.', worker: { status: 'no_game' } });
-assert(sep.T.connInfo().text === 'Live' && sep.els.clock.textContent === '2:48', 'a silent coach does not make a 2:48 game look idle');
+assert(sep.T.connInfo().text === 'Live' && Math.floor(sep.T.clockNow()) === 168, 'a silent coach does not make a 2:48 game look idle');
 assert(/has not reported/.test(sep.els.coachNotice.textContent) && sep.els.diagCard.style.display === 'flex', 'a silent coach is reported during the game');
 sep.T.applyCoach({ text: 'DO NOW: hold', age: 1, status: 'ok', sessionId: 's1', availability: 'fresh', notice: '', worker: { status: 'ok' } });
 assert(sep.els.diagCard.style.display === 'none' && sep.els.donow.style.display === 'flex', 'fresh advice shows without a notice');
@@ -520,17 +525,74 @@ const infoGame = extra => Object.assign({ status: 'live', inGame: true, time: 70
     opponent: { champ: '<b>Zed', csDiff: -12, levelDiff: 1, itemGoldDiff: null } } }, extra);
 const isOpen = () => info.els.infoCard.classList.contains('open');
 info.T.applyGame(infoGame({ time: 20 }));
-assert(info.els.infoCard.style.display === 'flex' && isOpen(), 'summary opens at the start of the game');
+assert(info.els.infoCard.style.display === 'flex' && isOpen(), 'the panel opens its plan at the start of the game');
 info.T.applyGame(infoGame());
-assert(!isOpen() && /5\u20137/.test(info.els.infoSlim.innerHTML) && /\u22122\.1k/.test(info.els.infoSlim.innerHTML), 'summary folds to one line while playing');
-assert(info.els.infoBody.innerHTML.indexOf('<b>Zed') < 0 && info.els.infoBody.innerHTML.indexOf('Item gold vs') < 0, 'summary escapes names and leaves unknown values out');
-const withJungler = j => { const g = infoGame(); g.summary = Object.assign({ jungler: j }, g.summary); return g; };
+assert(!isOpen() && /5\u20137/.test(info.els.infoSlim.innerHTML) && /\u22122\.1k/.test(info.els.infoSlim.innerHTML) && /5 v 4/.test(info.els.infoSlim.innerHTML), 'team kills, items and players alive lead the panel');
+const panel = () => info.els.infoBody.innerHTML;
+assert(panel().indexOf('<b>Zed') < 0 && /CS<\/span><b class="minus">\u221212/.test(panel()) && !/Items<\/span>/.test(panel()), 'the panel escapes names and leaves unknown values out');
+assert(!/5\u20137|\u22122\.1k/.test(panel()), 'team totals are not repeated below');
+const withNumbers = extra => { const g = infoGame(); g.summary = Object.assign({}, g.summary, extra); return g; };
+info.T.applyGame(withNumbers({ farm: { cs: 90, perMin: 7.5 }, lanes: [{ label: 'Top', kills: [1, 2], levelDiff: 1, itemGoldDiff: 800 }, { label: 'Mid', me: true, kills: [3, 3] }],
+  enemyDamage: { physical: 58, magic: 36, true: 6, carry: { champ: 'Zed' } } }));
+assert(/7\.5<\/b> \/ 8/.test(panel()) && /Top/.test(panel()) && !/>Mid</.test(panel()) && /~58%<\/b> physical/.test(panel()) && /~6%<\/b> true/.test(panel()), 'farm, other lanes and enemy damage are shown, your own lane only once');
+info.T.applySettings({ settings: { lanes: false, damage: false, farmTarget: 9 } });
+assert(!/Top/.test(panel()) && !/physical/.test(panel()) && /\/ 9/.test(panel()), 'parts of the panel can be switched off');
+info.T.applySettings({ settings: {} });
+const withJungler = j => withNumbers({ jungler: j });
 info.T.applyGame(withJungler({ champ: 'Lee Sin', dead: false, t: 665, what: 'kill on Ahri' }));
-assert(/Jungler <b class="">kill on Ahri, 0:3[56] ago/.test(info.els.infoSlim.innerHTML), 'the enemy jungler sighting is on the slim line');
+assert(/Lee Sin <b[^>]*>kill on Ahri, 0:3[56] ago/.test(panel()), 'the enemy jungler sighting is in the panel');
 info.T.applyGame(withJungler({ champ: 'Lee Sin', dead: false, t: 500, what: 'Dragon' }));
-assert(/<b class="old">Dragon, 3:2/.test(info.els.infoSlim.innerHTML), 'an old sighting is dimmed');
+assert(/class="old">Dragon, 3:2/.test(panel()), 'an old sighting is dimmed');
 info.T.applyGame(withJungler({ champ: 'Lee Sin', dead: true, backAt: 725, t: 695, what: 'died' }));
-assert(/dead until 12:05/.test(info.els.infoSlim.innerHTML), 'a dead jungler shows when they are back');
+assert(/dead until 12:05/.test(panel()), 'a dead jungler shows when they are back');
+
+// The resource group is one card with three sections.
+const res = () => info.els.resCard.innerHTML;
+const buy = (gold, left) => ({ status: 'ok', sessionId: 's1', gold, assetVersion: '16.18.1', next: { id: 3152, name: 'Rocketbelt', cost: 2600, goldToComplete: left },
+  summary: { nextRecall: { kind: 'component', name: 'Alternator' } } });
+info.T.applyGame(withNumbers({ mana: { value: 100, max: 400, combo: 210, low: true }, xp: { level: 7, percent: 43, melee: 9, caster: 17 } }));
+info.T.applyPurchase(buy(692.4, 2600));
+assert(/\u22121,908/.test(res()) && /You can buy Alternator/.test(res()) && /img\/item\/3152\.png/.test(res()) && /No mana for a full combo/.test(res()) && /Level 8/.test(res()) && /43%/.test(res()), 'next buy, mana and experience share one card');
+info.T.applyPurchase(buy(2700, 2600));
+assert(/Recall now/.test(res()) && /Ready/.test(res()), 'the card says when the item is paid for');
+info.T.applySettings({ settings: { mana: false } });
+assert(!/Mana/.test(res()) && /Level 8/.test(res()), 'one section can be switched off');
+info.T.applySettings({ settings: { resources: false } });
+assert(info.els.resCard.style.display === 'none' && info.els.infoCard.style.display === 'flex', 'the group can be switched off on its own');
+info.T.applySettings({ settings: {} });
+info.window.__leagueHelperSetEditMode(true);
+const panelAt = JSON.stringify(info.T.currentRect('infoCard'));
+gesture(info, 'resCard', info.els.resCard, 40, -60);
+assert(JSON.stringify(info.T.currentRect('infoCard')) === panelAt && JSON.parse(info.storage[LAYOUT]).resCard, 'the group moves as one, apart from the panel, and is remembered');
+info.window.__leagueHelperSetEditMode(false);
+
+// Notes: once per game, for a few seconds.
+const nt = loadOverlay('');
+const noteGroups = { sessionId: 's1', opening: [{ key: 'against', title: 'Against them', notes: [{ who: 'Zed', text: '<i>Hold W' }] }] };
+nt.T.applyGame({ status: 'live', inGame: true, time: 5, sessionId: 's1' });
+nt.T.applyNotes(noteGroups);
+assert(nt.els.notesCard.style.display === 'flex' && /Zed<\/b>: &lt;i&gt;Hold W/.test(nt.els.notesBody.innerHTML), 'notes appear at the start, escaped');
+nt.advance(24500); nt.T.tick();
+assert(nt.els.notesCard.classList.contains('leaving'), 'notes fade before they go');
+nt.advance(1000); nt.T.tick();
+assert(nt.els.notesCard.style.display === 'none', 'notes leave after 25 seconds');
+nt.T.applyNotes(noteGroups);
+assert(nt.els.notesCard.style.display === 'none', 'notes do not come back in the same game');
+const late = loadOverlay('');
+late.T.applyGame({ status: 'live', inGame: true, time: 400, sessionId: 's1' });
+late.T.applyNotes(noteGroups);
+assert(late.els.notesCard.style.display === 'none', 'no notes when joining a running game');
+
+// Ctrl+Alt: cards move, but no toolbar and no sample cards appear.
+const quick = loadOverlay('');
+quick.T.applyGame({ status: 'live', inGame: true, time: 400, sessionId: 's1' });
+quick.window.__leagueHelperSetEditMode(true, true);
+assert(quick.body.classList.contains('quick-edit') && quick.els.notesCard.style.display === 'none', 'holding the keys shows no samples');
+gesture(quick, 'objDragon', quick.els.objDragon, 10, 200);
+assert(JSON.parse(quick.storage[LAYOUT]).objDragon.y > 200, 'holding the keys moves a card');
+quick.window.__leagueHelperSetEditMode(false, false);
+assert(!quick.body.classList.contains('quick-edit') && !quick.body.classList.contains('layout-edit'), 'letting go locks the cards');
+
 info.T.applyGame(infoGame());
 info.window.__leagueHelperToggleInfo();
 assert(isOpen(), 'the shortcut unfolds the summary');
@@ -561,7 +623,7 @@ const thePlan = { ok: true, sessionId: 's1', plan: { gameTime: 60, lines: [
   { key: 'win', label: 'WIN', text: '<b>Fight at level 6' }, { key: 'swing', label: 'SWING PLAY', text: 'Flank mid' }] } };
 pl.T.applyGame(planGame(70));
 pl.T.applyPlan(thePlan);
-assert(/Fight at level 6/.test(planBody()) && planBody().indexOf('<b>Fight') < 0 && planBody().indexOf('Team kills') < 0, 'the plan replaces the empty scoreboard at the start, escaped');
+assert(/Fight at level 6/.test(planBody()) && planBody().indexOf('<b>Fight') < 0 && planBody().indexOf('CS per minute') < 0, 'the plan replaces the empty scoreboard at the start, escaped');
 pl.T.applyGame(planGame(140));
 assert(pl.els.infoCard.classList.contains('open'), 'a late plan stays open long enough to read');
 pl.T.applyGame(planGame(700, { meDead: true, keyPlayers: { carry: { champ: 'Neeko', me: true, k: 6, d: 1, lead: 1800 }, threat: null,

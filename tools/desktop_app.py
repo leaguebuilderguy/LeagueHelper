@@ -30,8 +30,8 @@ if not getattr(sys, "frozen", False):
     if _SOURCE_ROOT not in sys.path:
         sys.path.insert(0, _SOURCE_ROOT)
 
-from tools import dashboard_window, desktop_diagnostics, installer_updater, single_instance
-from ui import debugmode, spelltimer
+from tools import dashboard_window, desktop_diagnostics, game_keys, installer_updater, single_instance, xp_reader
+from ui import debugmode, overlaysettings, spelltimer
 
 APP_NAME = "LeagueHelper"
 DEFAULT_PORT = 7777
@@ -868,7 +868,7 @@ def windows_is_shutting_down():
     return os.name == "nt" and bool(ctypes.windll.user32.GetSystemMetrics(0x2000))
 
 
-def overlay_extended_style(current, interactive=False):
+def overlay_extended_style(current, interactive=False, keep_focus=False):
     """Return extended window styles for a tray-only, editable/click-through overlay."""
     layered, tool_window, app_window = 0x00080000, 0x00000080, 0x00040000
     transparent, no_activate = 0x00000020, 0x08000000
@@ -878,12 +878,14 @@ def overlay_extended_style(current, interactive=False):
         # A layered window passes clicks through its transparent pixels, so cards
         # could not be grabbed reliably while editing.
         current &= ~(layered | transparent | no_activate)
+        if keep_focus:
+            current |= no_activate    # moving a card with Ctrl+Alt must not take the focus from League
     else:
         current |= layered | transparent | no_activate
     return current
 
 
-def set_overlay_interactive_styles(hwnd, interactive=False):
+def set_overlay_interactive_styles(hwnd, interactive=False, keep_focus=False):
     """Switch the overlay between editable input and League click-through mode."""
     if os.name != "nt" or not hwnd:
         return False
@@ -905,7 +907,7 @@ def set_overlay_interactive_styles(hwnd, interactive=False):
     last_error = ctypes.get_last_error()
     if current == 0 and last_error:
         raise ctypes.WinError(last_error)
-    current = overlay_extended_style(current, interactive=interactive)
+    current = overlay_extended_style(current, interactive=interactive, keep_focus=keep_focus)
     ctypes.set_last_error(0)
     previous = int(set_long(hwnd, exstyle, current))
     last_error = ctypes.get_last_error()
@@ -967,6 +969,8 @@ class DesktopApplication:
         self._pending_ui_actions = []
         self._ui_ready_thread = None
         self._overlay_edit_mode = False
+        self._overlay_hold = False
+        self._shortcut_once = game_keys.Once()
         self._dashboard_requested = False
         self._backend_ready = False
         self.dashboard = dashboard_window.DashboardWindow(
@@ -1230,14 +1234,16 @@ class DesktopApplication:
             self.supervisor.logger.warning("Overlay HWND not found; click-through styles were not applied")
             return
         try:
-            if set_overlay_interactive_styles(hwnd, interactive=self._overlay_edit_mode):
+            if set_overlay_interactive_styles(hwnd, interactive=self._overlay_edit_mode,
+                                              keep_focus=getattr(self, "_overlay_hold", False)):
                 mode = "edit mode" if self._overlay_edit_mode else "click-through"
                 self.supervisor.logger.info("Overlay %s styles applied to HWND %s", mode, hwnd)
                 self._record_debug_event("overlay_native_styles_applied", mode=mode)
             if self.window is not None:
                 try:
-                    self.window.evaluate_js("window.__leagueHelperSetEditMode(%s)" %
-                                            ("true" if self._overlay_edit_mode else "false"))
+                    self.window.evaluate_js("window.__leagueHelperSetEditMode(%s, %s)" % (
+                        "true" if self._overlay_edit_mode else "false",
+                        "true" if getattr(self, "_overlay_hold", False) else "false"))
                 except Exception:
                     pass
         except Exception:
@@ -1436,13 +1442,45 @@ class DesktopApplication:
         return self._dispatch_ui(self._toggle_overlay_edit_mode_ui)
 
     def _toggle_overlay_edit_mode_ui(self):
+        if getattr(self, "_overlay_hold", False):
+            self._overlay_hold = False     # the shortcut during Ctrl+Alt keeps edit mode on
+            return self._set_overlay_edit_mode_ui(True)
         return self._set_overlay_edit_mode_ui(not self._overlay_edit_mode)
 
     def _set_overlay_edit_mode(self, enabled):
         """Request a pointer-editing state change on the WebView2 UI thread."""
         return self._dispatch_ui(self._set_overlay_edit_mode_ui, bool(enabled))
 
-    def _set_overlay_edit_mode_ui(self, enabled):
+    def _shortcut(self, action):
+        """One overlay shortcut, from the registered hotkey or from the key state."""
+        if action in ("hold", "release"):
+            self._dispatch_ui(self._hold_overlay_edit_ui, action == "hold")
+            return
+        if not self._shortcut_once(action):
+            return
+        names = {"info": "Ctrl+Shift+F9", "show": "Ctrl+Shift+F10", "edit": "Ctrl+Shift+F11"}
+        self._record_debug_event("overlay_hotkey_pressed", hotkey=names[action])
+        {"info": self._toggle_overlay_info, "show": self._toggle_overlay,
+         "edit": self._toggle_overlay_edit_mode}[action]()
+
+    def _hold_overlay_edit_ui(self, holding):
+        """Cards can be moved while Ctrl+Alt is held. Edit mode itself stays as it is."""
+        if holding:
+            if self._overlay_edit_mode or not self._overlay_visible:
+                return
+            self._overlay_hold = True
+            self._set_overlay_edit_mode_ui(True, quick=True)
+        elif self._overlay_hold:
+            self._overlay_hold = False
+            self._set_overlay_edit_mode_ui(False, quick=True)
+
+    def _xp_reading_wanted(self):
+        if not self._overlay_game_active or not self._overlay_visible:
+            return False
+        settings = overlaysettings.read(self.supervisor.data_dir)
+        return settings["resources"] and settings["xp"]
+
+    def _set_overlay_edit_mode_ui(self, enabled, quick=False):
         self._overlay_edit_mode = bool(enabled)
         if self.window is None:
             self._overlay_edit_mode = False
@@ -1467,7 +1505,8 @@ class DesktopApplication:
                 self._record_debug_event("overlay_hidden_no_game")
             except Exception:
                 self.supervisor.logger.exception("Could not hide overlay after exiting edit mode")
-        timer = threading.Timer(0.25, self._apply_overlay_clickthrough)
+        delay = 0.03 if quick else 0.25
+        timer = threading.Timer(delay, self._apply_overlay_clickthrough)
         timer.daemon = True
         timer.start()
         self.supervisor.logger.info("Overlay layout edit mode %s",
@@ -1788,15 +1827,9 @@ class DesktopApplication:
                 if result <= 0:
                     break
                 if message.message == 0x0312:  # WM_HOTKEY
-                    if message.wParam == 1:
-                        self._record_debug_event("overlay_hotkey_pressed", hotkey="Ctrl+Shift+F10")
-                        self._toggle_overlay()
-                    elif message.wParam == 2:
-                        self._record_debug_event("overlay_hotkey_pressed", hotkey="Ctrl+Shift+F11")
-                        self._toggle_overlay_edit_mode()
-                    elif message.wParam == 3:
-                        self._record_debug_event("overlay_hotkey_pressed", hotkey="Ctrl+Shift+F9")
-                        self._toggle_overlay_info()
+                    action = {1: "show", 2: "edit", 3: "info"}.get(message.wParam)
+                    if action:
+                        self._shortcut(action)
         except Exception:
             self.supervisor.logger.exception("Global overlay hotkey loop failed")
         finally:
@@ -1829,6 +1862,11 @@ class DesktopApplication:
                 target=self._hotkey_loop, name="LeagueHelperOverlayHotkeys", daemon=True
             )
             self._hotkey_thread.start()
+            # League swallows registered hotkeys while it is in front.
+            threading.Thread(
+                target=game_keys.watch, args=(self._quit_event, lambda: bool(self._overlay_game_active), self._shortcut),
+                name="LeagueHelperGameKeys", daemon=True
+            ).start()
 
             try:
                 self.supervisor.start()
@@ -1848,6 +1886,10 @@ class DesktopApplication:
                 target=self._game_visibility_loop, name="LeagueHelperGameWatch", daemon=True
             )
             self._game_watch_thread.start()
+            threading.Thread(
+                target=xp_reader.watch, args=(self._quit_event, self._xp_reading_wanted, self.supervisor.port),
+                name="LeagueHelperExperience", daemon=True
+            ).start()
             self._set_tray_status("running")
             # Shown as soon as the WebView2 GUI thread below is running.
             if self._dashboard_requested:

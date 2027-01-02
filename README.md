@@ -27,11 +27,16 @@ A local League of Legends coaching dashboard. It reads Riot's official Live Clie
 
 The Windows desktop app starts the transparent overlay hidden. Use the LeagueHelper tray icon or these recovery shortcuts:
 
-- **Ctrl+Shift+F9:** fold/unfold the game summary card.
+- **Hold Ctrl+Alt:** move and resize cards in a game. Release to lock them.
+- **Ctrl+Shift+F9:** fold/unfold the main panel.
 - **Ctrl+Shift+F10:** show/hide the overlay.
 - **Ctrl+Shift+F11:** enter/exit overlay edit mode.
 
 The overlay covers one whole display (any resolution, including 2560x1440 and larger). In edit mode, drag any card to move it anywhere on the screen, and drag any of its edges or corners to resize it. Advice text has its own size control (14-30px). **Next display** moves the overlay to another monitor. The editor also exposes opacity, layout presets and optional hiding outside a live game. Select **Done** to restore normal click-through behavior.
+
+What the overlay shows, and the notes at the start of a game, are in Setup under Overlay and Notes at the start.
+
+Parts are adapted from other open-source work, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Debug mode
 

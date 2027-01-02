@@ -48,6 +48,7 @@ UNLEASHED_AT = 600
 UNLEASHED_LEVEL_1, UNLEASHED_LEVEL_18, TOP_QUEST_REDUCTION = 330, 240, 30
 
 COSMIC_INSIGHT_HASTE = 18
+EXTRA_HASTE_STEP, EXTRA_HASTE_MAX = 5, 50   # added by hand on an enemy's portrait
 INSPIRATION_TREE = 8300
 # Used only until the item list has been downloaded.
 BOOTS_HASTE = {3158: 10, 3171: 10}
@@ -226,11 +227,13 @@ class Timers:
     def __init__(self):
         self.ends = {}       # (champion key, spell id) -> game time it is back
         self.cosmic = set()  # champion keys ticked by the player
+        self.extra = {}      # champion key -> haste added by hand
         self.bases = {}
 
     def clear(self):
         self.ends.clear()
         self.cosmic.clear()
+        self.extra.clear()
 
     def start(self, enemy, spell, now, used_at=None, remaining=None):
         """Start one timer. Returns False when it is running or cannot be timed."""
@@ -242,7 +245,7 @@ class Timers:
             seconds = remaining or ultimate_cooldown(enemy['ultimate'][0], enemy.get('level'), enemy.get('ultimateHaste') or 0)
         else:
             seconds = remaining or cooldown(spell, used_at, enemy.get('level'), enemy.get('role'),
-                                            enemy.get('boots') or 0, enemy['key'] in self.cosmic, self.bases)
+                                            self.haste(enemy), enemy['key'] in self.cosmic, self.bases)
         if not seconds or used_at + seconds <= now:
             return False
         self.ends[key] = used_at + seconds
@@ -262,21 +265,32 @@ class Timers:
     def left(self, key, now):
         return max(0.0, self.ends.get(key, 0.0) - now)
 
-    def toggle_cosmic(self, enemy, now):
-        """Tick or untick Cosmic Insight and correct timers that are already running."""
-        def factor(ticked):
-            return 100 / (100 + (enemy.get('boots') or 0) + (COSMIC_INSIGHT_HASTE if ticked else 0))
+    def haste(self, enemy):
+        """Summoner spell haste from boots plus what the player added."""
+        return (enemy.get('boots') or 0) + self.extra.get(enemy['key'], 0)
 
-        before = enemy['key'] in self.cosmic
-        self.cosmic.symmetric_difference_update({enemy['key']})
-        for spell in enemy['spells']:
-            if spell['id'] == ULTIMATE:
-                continue   # the rune is for summoner spells only
-            key = (enemy['key'], spell['id'])
-            full = cooldown(spell['id'], now, enemy.get('level'), enemy.get('role'),
-                            enemy.get('boots') or 0, before, self.bases)
-            if self.left(key, now) > 0 and full:
-                self.ends[key] += full * (factor(not before) / factor(before) - 1)
+    def _correct(self, enemy, now, change):
+        """Make a change to haste and correct timers that are already running."""
+        def full(spell):
+            return cooldown(spell, now, enemy.get('level'), enemy.get('role'), self.haste(enemy),
+                            enemy['key'] in self.cosmic, self.bases)
+
+        # Haste from items and the rune is for summoner spells only, not for ultimates.
+        running = {s['id']: full(s['id']) for s in enemy['spells']
+                   if s['id'] != ULTIMATE and self.left((enemy['key'], s['id']), now) > 0}
+        change()
+        for spell, before in running.items():
+            if before:
+                self.ends[(enemy['key'], spell)] += full(spell) - before
+
+    def toggle_cosmic(self, enemy, now):
+        """Tick or untick Cosmic Insight."""
+        self._correct(enemy, now, lambda: self.cosmic.symmetric_difference_update({enemy['key']}))
+
+    def add_haste(self, enemy, step, now):
+        """Add haste by hand in steps, from 0 to EXTRA_HASTE_MAX."""
+        value = min(EXTRA_HASTE_MAX, max(0, self.extra.get(enemy['key'], 0) + step))
+        self._correct(enemy, now, lambda: self.extra.update({enemy['key']: value}))
 
 
 # ── chat pings ──────────────────────────────────────────────────────────────

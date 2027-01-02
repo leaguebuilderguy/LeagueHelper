@@ -684,6 +684,8 @@ Important GET endpoints include:
 - /api/pack
 - /api/coach-modes
 - /api/spell-timer
+- /api/overlay-settings
+- /api/notes
 - /api/gemini/status
 - /api/ai-provider
 - /api/update
@@ -717,6 +719,9 @@ Supported POST endpoints:
 - /api/advice/explain
 - /api/game-review
 - /api/spell-timer
+- /api/overlay-settings
+- /api/notes
+- /api/experience
 
 Do not silently rename endpoints or change request and response structures.
 
@@ -779,6 +784,22 @@ GET /api/spell-timer returns settings, preview (boolean), running (the timer win
 POST /api/spell-timer takes any of the settings, plus preview (true shows example timers for two minutes) and status (sent by the timer window). It returns the same structure. An unknown or invalid value is a 400 and changes nothing.
 
 Each player in GET /api/game also has spellIds (Data Dragon ids in slot order, null when unknown), treeIds (primary and secondary rune tree ids) spellHaste (summoner spell haste from items) and ultimateHaste (haste on ultimates from items).
+
+### Overlay panel, settings and notes (additive)
+
+GET /api/game also returns:
+- objectives.inhibitors: inhibitors that are down, `{side, lane, back}`. side is mine, enemy or null, lane is top, mid, bot or empty, back is a game time. An InhibRespawned event ends one early.
+- summary.lanes: `{pos, label, me, you, enemy, itemGoldDiff}` for each role with exactly one player per team. you and enemy have champ, level, k, d and a.
+- summary.farm: cs and perMin (null before 2:00), or null for supports.
+- summary.enemyDamage: physical, magic and true in percent, and carry (`{champ, kind}` or null), or null when nothing is known. An estimate.
+- summary.mana: value, max, combo (cost of every learned ability once, or null) and low, or null for champions without mana.
+- summary.xp: level, percent, melee and caster (minions alone to the next level), or null without a reading younger than 12 seconds.
+
+GET /api/overlay-settings returns settings. POST takes any of them; an unknown or invalid value is a 400 and changes nothing.
+
+GET /api/notes returns notes, hidden (a count), suggestions, champions, sessionId and opening: the groups for the current game (key, title, notes with text, own and who), empty outside a game. POST /api/notes takes exactly one of add `{scope, key, text}`, remove (id), hide (text) or show (true, brings hidden suggestions back) and returns the same structure. scope is general, role, champion, enemy or ally; text has at most 160 characters.
+
+POST /api/experience with `{"share": 0.42}` is sent by the desktop app. It is kept in memory only.
 
 ### HTTP security
 
@@ -1011,6 +1032,14 @@ Optional file in user storage: `{"x", "y", "width", "height", "maximized"}` in p
 ### spell_timer.json
 
 Optional file in user storage, written by the server only. Fields: enabled (false), chat (true), ask (true), ultimates (false, test only), display (left or back), size (small, medium or large), locked (false), x and y (screen pixels or null), chatArea ([left, top, right, bottom] in screen pixels or null). Missing or invalid fields use the default.
+
+### overlay_settings.json
+
+Optional file in user storage, written by the server. Switches (all true by default): panel, opponent, farm, lanes, damage, jungler, goal, resources, gold, mana, xp, dragon, baron, inhibitors, notes. Also farmTarget (6 to 10, default 8), notesSeconds (15, 25, 40 or 60) and size (small, medium or large). Missing or invalid fields use the default.
+
+### game_notes.json
+
+Optional file in user storage, written by the server: notes (`{id, scope, key, text}`) and hidden suggestions. Unreadable entries are skipped. It is the player's own text, so updates must never replace it.
 
 ### ai_provider.json
 
