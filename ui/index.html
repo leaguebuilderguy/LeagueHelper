@@ -528,8 +528,6 @@
   .homewatch span { color: var(--dim); font-size: 13.5px; }
   .homeprep { background: var(--card); border-radius: var(--r-lg); padding: 20px 22px 22px; }
   .prephead { display: flex; align-items: center; gap: 14px; }
-  .prephead img { width: 52px; height: 52px; border-radius: var(--r-md); display: block; }
-  .prephead img[hidden] { display: none; }
   .prephead .mbtn { margin-left: auto; }
   .prephead select {
     margin: 0 0 0 -4px; padding: 2px 4px; max-width: 100%;
@@ -564,15 +562,14 @@
   .tlist { flex: 1 1 auto; display: grid; grid-auto-rows: minmax(54px, 1fr); padding-top: 8px; gap: 4px; }
   .prow {
     position: relative; overflow: hidden; min-width: 0;
-    display: grid; grid-template-columns: 38px minmax(0,1fr) auto; gap: 11px; align-items: center;
-    padding: 4px 10px 4px 7px; margin: 0 -7px; border-radius: 9px;
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 11px; align-items: center;
+    padding: 4px 10px; margin: 0 -10px; border-radius: 9px;
   }
   .prow.me { background: #2A2A2A; }
   .delta.plus  { color: var(--good); }
   .delta.minus { color: var(--bad); }
   .hl-champ, .hl-obj, .hl-item { color: #FFFFFF; font-weight: 600; }
   .aslot-text :is(.hl-champ, .hl-obj, .hl-item) { font-weight: inherit; }
-  .prow img.champ { width: 38px; height: 38px; border-radius: 8px; display: block; background: var(--card); }
   .pline { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
   .pname { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lvl { font-size: 13px; color: var(--dim); }
@@ -1040,7 +1037,6 @@
       </section>
       <section class="homeprep" aria-labelledby="homePrepLabel">
         <div class="prephead">
-          <img id="prepArt" alt="" hidden>
           <div>
             <div class="eyebrow" id="homePrepLabel">Champion prep</div>
             <select id="prepChampion" aria-label="champion to prepare"></select>
@@ -1608,10 +1604,6 @@ const cdnUrl = p => 'https://ddragon.leagueoflegends.com/cdn/' + cdnVersion + p;
 const safeId = v => {
   const n = num(v);
   return (n != null && Number.isInteger(n) && n > 0 && n < 100000000) ? n : null;
-};
-const safeChampKey = v => {
-  const s = String(v == null ? '' : v).replace(/[^A-Za-z0-9_]/g, '');
-  return s || 'Unknown';
 };
 const normalizeTeam = t => {
   const v = String(t == null ? '' : t).toUpperCase();
@@ -2823,14 +2815,12 @@ function playerCard(p, opp){
       }
     }
   }
-  const key = safeChampKey(p.key || p.champ);
   const valueLabel = deltaTxt && isObj(opp) ? (', item value ' + (num(p.value) - num(opp.value) >= 0 ? 'ahead of ' : 'behind ') + String(opp.champ || 'opponent') + ' by ' + Math.abs(Math.round(num(p.value) - num(opp.value)))) : '';
   const kdaLabel = 'Kills ' + numTxt(p.k, 'unknown') + ', deaths ' + numTxt(p.d, 'unknown') + ', assists ' + numTxt(p.a, 'unknown') +
     ', ' + numTxt(p.cs, 'unknown') + ' creep score' + (goldN != null ? ', ' + Math.round(goldN) + ' gold available' : '') + valueLabel;
   return `<div class="prow${p.me ? ' me' : ''}"${tip}>
-    <img class="champ" src="${cdnUrl('/img/champion/' + key + '.png')}" data-fallback="${cdnUrl('/img/champion/Unknown.png')}" title="${esc(p.champ + (pos ? ', ' + pos : '') + (p.me ? ', you' : ''))}" alt="${esc(p.champ)}">
     <div>
-      <div class="pline"><span class="pname">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span></div>
+      <div class="pline"><span class="pname" title="${esc(p.champ + (pos ? ', ' + pos : '') + (p.me ? ', you' : ''))}">${esc(p.champ)}</span><span class="lvl" title="level">${numTxt(p.level)}</span></div>
       ${itemImgs(p.items, p.spells)}
     </div>
     <div class="kda" role="group" aria-label="${esc(kdaLabel)}"><span class="k">${numTxt(p.k, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="d">${numTxt(p.d, '–')}</span><span class="kda-k" aria-hidden="true">/</span><span class="a">${numTxt(p.a, '–')}</span><span class="cs">${numTxt(p.cs, '–')} CS${deltaTxt}</span></div>
@@ -4102,14 +4092,12 @@ async function renderPrep(report){
   }
   if (select.value === prepLoaded && prepLoaded) return;
   const [champ, role] = select.value.split('|');
-  const art = document.getElementById('prepArt'), body = document.getElementById('prepBody');
-  art.hidden = !champ;
+  const body = document.getElementById('prepBody');
   if (!champ) { prepLoaded = ''; body.innerHTML = '<p class="homenote">Pick a champion to see its key rules, dangerous matchups and your build path.</p>'; return; }
   const wanted = select.value;
   const r = await fetchJson(`/api/pack?champ=${encodeURIComponent(champ)}&role=${encodeURIComponent(role)}`, 8000);
   if (select.value !== wanted) return;
   const pack = isObj(r.json) ? r.json : {};
-  art.src = cdnUrl('/img/champion/' + champ.replace(/ &.*/, '').replace(/[^A-Za-z]/g, '') + '.png');
   // Packs write "**AVOID** mark duels \u2014 bring a lane first." Show it as two sentences.
   const sentence = t => String(t || '').replace(/\*\*(.+?)\*\*/g, (_, w) => /[a-z]/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())
     .replace(/\s+\u2014\s+(\S)/g, (_, c) => '. ' + c.toUpperCase());

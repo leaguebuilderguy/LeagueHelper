@@ -517,6 +517,10 @@ Objective reminders still outrank fresher coach advice for up to 60 seconds. Cha
 
 Each round gets one dated entry: what was asked, what was built, what is not verified, what is next. Newest first.
 
+### 2027-01-02, after v1.3.0 (not released yet)
+
+Removed the champion pictures from the LeagueHelper window. The user sees them as a generic feature without coaching value. Names stay.
+
 ### 2027-01-02, v1.3.0: overlay, notes and Setup
 
 Asked: notes at the start of a game, a Farmy-style overlay, shortcuts that work in a game, a cleaner Setup, inhibitor timers, enemy damage types, manual haste in the spell timers.
