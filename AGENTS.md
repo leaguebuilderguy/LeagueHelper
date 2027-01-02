@@ -26,6 +26,8 @@ For roadmap, priorities and development tasks, also read:
 
 4. docs/NOTES_TEMPLATE.md
 
+Also follow the permanent Reuse-First rule in CLAUDE.md: search for existing solutions, then reuse, adapt and improve what is permitted before building from scratch.
+
 These documents establish the product direction, architectural boundaries, contracts and development priorities.
 
 Do not start modifying code before understanding the relevant existing system.
